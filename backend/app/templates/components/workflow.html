@@ -1,0 +1,12 @@
+<ol class="steps">
+  {% for symbol, title, text in [
+    ('file-earmark-arrow-up','Submit documents','Add a synthetic claim form and hospital bill.'),
+    ('list-columns','Extract details','Read dates, amounts and invoice references into fields.'),
+    ('journal-text','Find policy clauses','Match the claim to wording in the selected policy version.'),
+    ('sliders','Check the rules','Compare dates and totals, then flag discrepancies.'),
+    ('person-check','Review evidence','A reviewer checks the documents, fields and citations.'),
+    ('shield-check','Simulate settlement','Only verified, eligible cases can reach a simulated settlement.')
+  ] %}
+  <li><span class="tile">{{ ui.icon(symbol) }}</span><div><h3>{{ title }}</h3><p>{{ text }}</p></div></li>
+  {% endfor %}
+</ol>

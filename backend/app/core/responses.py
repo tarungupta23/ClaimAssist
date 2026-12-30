@@ -1,0 +1,69 @@
+"""Keep browser errors readable and API responses machine-readable."""
+from collections.abc import Awaitable, Callable
+from http import HTTPStatus
+
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import HTMLResponse, JSONResponse
+from starlette.exceptions import HTTPException
+
+from app.core.database import DatabaseUnavailable
+from app.routers.web import health_partial, health_report, templates
+from app.schemas.system import DatabaseFailure
+
+
+def is_web(request: Request) -> bool:
+    return request.url.path.split("/", 2)[1] == "app"
+
+
+def error_response(request: Request, code: int) -> Response:
+    try:
+        title = HTTPStatus(code).phrase
+    except ValueError:
+        title = "Request failed"
+    if not is_web(request):
+        return JSONResponse({"detail": title}, status_code=code)
+    if request.headers.get("HX-Request") == "true" or request.scope.get("endpoint") is health_partial:
+        return HTMLResponse("<p role='alert'>Request failed. Please try again.</p>", status_code=code)
+    return templates.TemplateResponse(
+        request, "pages/error.html", {"code": code, "title": title}, status_code=code
+    )
+
+
+def configure_responses(api: FastAPI) -> None:
+    @api.exception_handler(HTTPException)
+    async def http_error(request: Request, exc: HTTPException) -> Response:
+        response = error_response(request, exc.status_code)
+        for name, value in (exc.headers or {}).items():
+            if name.lower() in {"allow", "retry-after", "www-authenticate"}:
+                response.headers[name] = value
+        return response
+
+    @api.exception_handler(DatabaseUnavailable)
+    async def unavailable(request: Request, exc: DatabaseUnavailable) -> Response:
+        if request.scope.get("endpoint") is health_partial:
+            return health_report(request, connected=False)
+        if is_web(request):
+            return error_response(request, 503)
+        return JSONResponse(DatabaseFailure().model_dump(), status_code=503)
+
+    @api.middleware("http")
+    async def safe_responses(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        try:
+            response = await call_next(request)
+        except Exception:
+            # Keep unexpected exception text out of responses and server tracebacks.
+            response = error_response(request, 500)
+
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        if is_web(request):
+            response.headers["Cache-Control"] = "no-store"
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; "
+                "base-uri 'none'; form-action 'self'; object-src 'none'"
+            )
+        return response

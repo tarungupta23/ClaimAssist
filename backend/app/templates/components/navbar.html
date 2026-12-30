@@ -1,0 +1,8 @@
+{% from "components/ui.html" import brand, icon %}
+<header class="public-bar">
+  <nav class="wrap" aria-label="Main">
+    {{ brand() }}
+    <div class="links"><a href="/app#workflow">How it works</a><a href="/app#capabilities">Capabilities</a></div>
+    <a class="btn btn-outline-primary" href="/app/reviewer">Reviewer preview {{ icon('arrow-up-right') }}</a>
+  </nav>
+</header>

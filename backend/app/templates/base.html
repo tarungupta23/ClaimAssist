@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false}'>
+  <title>{% block title %}ClaimAssist{% endblock %}</title>
+  <link rel="icon" href="data:,">
+  {% for file in ['vendor/bootstrap/css/bootstrap.min.css', 'vendor/bootstrap-icons/bootstrap-icons.min.css', 'css/main.css'] %}
+  <link rel="stylesheet" href="/static/{{ file }}">
+  {% endfor %}
+  <script defer src="/static/vendor/htmx/htmx.min.js"></script>
+  {% if development %}<script defer src="/static/js/health.js"></script>{% endif %}
+</head>
+<body>
+  <a class="visually-hidden-focusable skip" href="#main">Skip to content</a>
+  {% block layout %}
+  {% include "components/navbar.html" %}
+  <main id="main">{% block content %}{% endblock %}</main>
+  {% include "components/footer.html" %}
+  {% endblock %}
+</body>
+</html>

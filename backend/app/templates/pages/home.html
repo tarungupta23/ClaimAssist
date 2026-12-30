@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% block title %}ClaimAssist | Health insurance claim review{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="wrap split">
+    <div>
+      <span class="tag teal">Demo in development</span>
+      <h1>Health claims,<br> <span>clear evidence.</span></h1>
+      <p>Explore how a reviewer could check a health claim against policy clauses, trace discrepancies and explain a simulated settlement.</p>
+      <div class="actions">{{ ui.action('dashboard', 'Explore Dashboard') }}
+        <a href="#workflow">How it works {{ ui.icon('arrow-down') }}</a>
+      </div>
+      <small>{{ ui.icon('shield-lock') }} Synthetic documents only</small>
+    </div>
+    <img src="/static/images/claim.svg" width="500" height="380" alt="Illustration of a medical claim document and verification shield">
+  </div>
+</section>
+<section class="wrap section" id="workflow">
+  <span class="eyebrow">Planned workflow</span><h2>How it works</h2>
+  {% include "components/workflow.html" %}
+</section>
+<section class="features" id="capabilities">
+  <div class="wrap section">
+    <span class="eyebrow">In development</span><h2>Key capabilities</h2>
+    <div class="feature-grid">
+    {% for name, text in [('Policy citations','Follow a finding to the exact page and clause in the fictional policy.'),('Discrepancy checks','See which missing documents or conflicting amounts need attention.'),('Reviewer verification','Keep uncertain cases in review until a person confirms the evidence.')] %}
+      <div><h3>{{ name }}</h3><p>{{ text }}</p></div>
+    {% endfor %}
+    </div>
+  </div>
+</section>
+{% if development %}
+<details class="wrap dev">
+  <summary>Development check</summary>
+  <button type="button" id="refresh" class="btn btn-outline-primary" hx-get="/app/health"
+          hx-target="#result" hx-swap="innerHTML" hx-disabled-elt="this"
+          hx-request='{"timeout":20000}' aria-controls="result">
+    <span class="spinner-border spinner-border-sm htmx-indicator" aria-hidden="true"></span>Refresh status
+  </button>
+  <div role="status" aria-live="polite" aria-atomic="true" class="mt-3" id="result">Application and database not checked yet.</div>
+</details>
+{% endif %}
+{% endblock %}

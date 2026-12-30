@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 380" fill="none">
+<defs>
+ <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.6" fill="#aac7f7"/></pattern>
+ <filter id="lift" x="-40%" width="180%" y="-30%" height="180%"><feDropShadow dx="0" dy="12" stdDeviation="13" flood-color="#123d92" flood-opacity=".16"/></filter>
+</defs>
+<circle cx="248" cy="191" r="164" fill="#e2edff"/>
+<circle cx="248" cy="191" r="185" stroke="#bfd6fa" stroke-dasharray="4 8"/>
+<path fill="url(#dots)" d="M34 68h99v84H34zM376 229h100v98H376z"/>
+<g filter="url(#lift)">
+ <rect x="140" y="51" width="211" height="264" rx="17" transform="rotate(12 245 183)" fill="#b6d1ff" stroke="#83affc"/>
+ <g transform="rotate(-7 240 183)">
+  <rect x="126" y="40" width="220" height="282" rx="16" fill="white" stroke="#b0ccff" stroke-width="2"/>
+  <rect x="151" y="66" width="49" height="49" rx="11" fill="#ccf5ef"/>
+  <path d="M175 78v24m-12-12h24" stroke="#0d9488" stroke-width="9"/>
+  <path d="M220 83h93" stroke="#193867" stroke-width="10" stroke-linecap="round"/>
+  <path d="M220 102h64M155 160h151m-151 21h103m-103 44h110m-110 21h148m-148 21h75" stroke="#c0d4f3" stroke-width="8" stroke-linecap="round"/>
+  <path d="M151 136h168" stroke="#deebfc" stroke-width="2"/>
+ </g>
+</g>
+<g filter="url(#lift)">
+ <path d="M339 154q35 22 79 27v46q0 60-79 102-79-42-79-102v-46q44-5 79-27" fill="#2563eb" stroke="white" stroke-width="6"/>
+ <path d="M339 167q33 20 67 24v36q0 52-67 88" fill="#1d50be"/>
+ <path d="m304 234 24 24 48-52" stroke="white" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g stroke="#0d9488" stroke-linecap="round" stroke-width="5"><path d="M413 79v24m-12-12h24M77 244v16m-8-8h16"/></g>
+</svg>

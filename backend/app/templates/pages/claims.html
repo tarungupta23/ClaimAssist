@@ -1,0 +1,9 @@
+{% extends "workspace.html" %}
+{% set heading = "My claims" %}
+{% set intro = "Preview your claim history and future requests for corrections." %}
+{% block workspace %}
+{{ ui.claims('Claim history','Use New Claim to preview the fields. Submissions are disabled.') }}
+<section class="panel inset"><h2>Status guide</h2>
+  <div class="legend">{% for label in ['Pending','Under review','Missing information','Discrepancy flagged','Eligible','Simulated settlement'] %}{{ ui.status(label) }}{% endfor %}</div>
+</section>
+{% endblock %}

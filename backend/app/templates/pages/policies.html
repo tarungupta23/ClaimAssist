@@ -1,0 +1,9 @@
+{% extends "workspace.html" %}
+{% set heading = "Policies" %}
+{% set intro = "Preview where you’ll find the fictional policy and its coverage terms." %}
+{% block workspace %}
+<section class="panel">
+  <div class="section-title"><h2>Policy library</h2></div>
+  {{ ui.empty('journal-text','No policy available','A verified policy version will appear here with coverage dates, limits and required documents.') }}
+</section>
+{% endblock %}

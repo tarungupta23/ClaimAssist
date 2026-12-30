@@ -1,0 +1,6 @@
+{% extends "workspace.html" %}
+{% set heading = "Review queue" %}
+{% set intro = "Preview the workspace for checking assigned claims and supporting evidence." %}
+{% block workspace %}
+{{ ui.claims('Assigned claims','Reviewer authorization will be required to view case documents and record decisions.', queue=true) }}
+{% endblock %}

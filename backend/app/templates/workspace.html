@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% set space = 'Reviewer' if reviewer else 'Applicant' %}
+{% block title %}{{ heading }} | ClaimAssist{% endblock %}
+{% block layout %}
+<div class="workspace {{ 'review' if reviewer else '' }}">
+  {% include "components/sidebar.html" %}
+  <div class="body-area">
+    <header class="topline"><span>{{ space }} workspace</span><span class="tag {{ 'teal' if reviewer else 'blue' }}">Demo preview</span></header>
+    <main id="main" class="wrap work">
+      <div class="page-head">
+        <div><h1>{{ heading }}</h1><p>{{ intro }}</p></div>
+        {% if page in ['claims','dashboard'] %}{{ ui.action('claims/new','New Claim','plus-lg') }}{% endif %}
+      </div>
+      {% block workspace %}{% endblock %}
+    </main>
+    {% include "components/footer.html" %}
+  </div>
+</div>
+{% endblock %}

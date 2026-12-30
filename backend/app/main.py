@@ -1,0 +1,36 @@
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+
+from app.core.config import Settings
+from app.core.database import lifespan
+from app.core.responses import configure_responses
+from app.routers.system import router
+from app.routers.web import APP_DIR, diagnostics, router as web_router
+
+
+def create_app(settings: Settings) -> FastAPI:
+    api = FastAPI(
+        debug=False,
+        lifespan=lifespan,
+        title=settings.app_name,
+        version="0.1.0",
+        description=(
+            "ClaimAssist supports review of synthetic health claims against a "
+            "fictional policy. This initial API provides service information "
+            "and separate liveness and database readiness checks."
+        ),
+    )
+    api.state.database_url = settings.database_url
+
+    api.state.development = settings.app_env == "development"
+    configure_responses(api)
+    if api.state.development:
+        api.include_router(diagnostics)
+
+    api.include_router(router)
+    api.mount("/static", StaticFiles(directory=APP_DIR / "static"), name="static")
+    api.include_router(web_router)
+    return api
+
+
+app = create_app(Settings())

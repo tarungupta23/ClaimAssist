@@ -1,0 +1,31 @@
+{% extends "workspace.html" %}
+{% set heading = "New Claim" %}
+{% set intro = "Preview the information needed for a synthetic health claim." %}
+{% block workspace %}
+<div class="notice">{{ ui.icon('info-circle') }} Preview only. Entry, uploads and submission are disabled.</div>
+<form class="panel inset">
+  <fieldset disabled>
+    <legend><h2>Claim details</h2></legend>
+    <div class="fields">
+      <div><label for="policy">Policy</label><select class="form-select" id="policy" disabled><option>Select a policy</option></select></div>
+      {{ ui.field('amount','Claim amount (INR)','number','Enter amount') }}
+      {{ ui.field('start','Treatment start date','date') }}
+      {{ ui.field('end','Treatment end date','date') }}
+    </div>
+  </fieldset>
+  <fieldset disabled>
+    <legend><h2>Supporting documents</h2></legend>
+    <div class="fields">
+      <label class="upload" for="documents">{{ ui.icon('cloud-arrow-up') }} Upload documents
+        <span>Text PDFs only · Up to 5 MB each</span>
+        <input class="visually-hidden" type="file" id="documents" accept="application/pdf" multiple disabled>
+      </label>
+      <div class="checklist"><h3>Required documents</h3>
+        <label><input type="checkbox" disabled> Claim form</label>
+        <label><input type="checkbox" disabled> Hospital bill</label>
+      </div>
+    </div>
+  </fieldset>
+  <div class="submit"><button type="submit" class="btn btn-primary" disabled>Submit claim</button></div>
+</form>
+{% endblock %}

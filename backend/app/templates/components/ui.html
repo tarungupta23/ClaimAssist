@@ -1,0 +1,60 @@
+{% macro icon(name) -%}
+<i class="bi bi-{{ name }}" aria-hidden="true"></i>
+{%- endmacro %}
+
+{% macro brand() %}
+<a class="brand" href="/app">
+  <svg width="34" height="38" viewBox="0 0 34 38" fill="none" aria-hidden="true">
+    <path fill="#2563eb" d="M17 1 33 7v11Q32 30 17 37 2 30 1 18V7Z"/>
+    <path fill="white" d="M10 9h10l5 5v13H10Z"/>
+    <path fill="#93c5fd" d="M20 9v6h5Z"/>
+    <path d="m13 20 3 3 6-6" stroke="#0f766e" stroke-width="2.4" stroke-linejoin="round"/>
+  </svg><span>Claim<b>Assist</b></span>
+</a>
+{% endmacro %}
+
+{% macro action(url, text, symbol='arrow-right') %}
+<a href="/app/{{ url }}" class="btn btn-primary">{{ text }} {{ icon(symbol) }}</a>
+{% endmacro %}
+
+{% macro status(label) %}
+{% set tones = {'Pending':'amber', 'Under review':'blue', 'Missing information':'amber',
+ 'Discrepancy flagged':'red', 'Eligible':'green', 'Simulated settlement':'teal'} %}
+<span class="tag {{ tones.get(label, 'blue') }}">{{ label }}</span>
+{% endmacro %}
+
+{% macro summary(items) %}
+<dl class="metrics panel">
+  {% for symbol, label in items %}
+  <div><dt><span class="tile">{{ icon(symbol) }}</span>{{ label }}</dt>
+    <dd><span aria-hidden="true">—</span><span class="visually-hidden">Unavailable</span></dd></div>
+  {% endfor %}
+</dl>
+{% endmacro %}
+
+{% macro empty(symbol, heading, text) %}
+<div class="empty">
+  <span class="tile">{{ icon(symbol) }}</span>
+  <h3>{{ heading }}</h3><p>{{ text }}</p>
+</div>
+{% endmacro %}
+
+{% macro claims(title, text, queue=false, recent=false) %}
+<section class="panel">
+  <div class="section-title"><h2>{{ title }}</h2>
+    {% if recent %}<a href="/app/{{ 'review-queue' if queue else 'claims' }}">{{ 'Open queue' if queue else 'View all' }} {{ icon('arrow-right') }}</a>{% endif %}
+  </div>
+  <div class="table-responsive" tabindex="0" role="region" aria-label="{{ title }}">
+    <table><caption class="visually-hidden">{{ title }}</caption>
+      <thead><tr>{% for label in ['Claim ID', 'Policy', 'Submitted', 'Amount', 'Status'] %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  {{ empty('inbox', 'No reviews to display' if queue else 'No claims to display', text) }}
+</section>
+{% endmacro %}
+
+{% macro field(id, label, type, placeholder='') %}
+<div><label for="{{ id }}">{{ label }}</label>
+<input class="form-control" id="{{ id }}" type="{{ type }}" placeholder="{{ placeholder }}" disabled></div>
+{% endmacro %}

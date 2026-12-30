@@ -1,0 +1,10 @@
+{% extends "workspace.html" %}
+{% set heading = "Applicant dashboard" %}
+{% set intro = "Preview how you’ll track claims. Live data is unavailable during development." %}
+{% block workspace %}
+{{ ui.summary([('files','Total claims'),('clock','Pending reviews'),('check2-circle','Reviewed claims')]) }}
+{{ ui.claims('Recent claims','Open New Claim to explore the planned submission form.', recent=true) }}
+<section class="panel inset"><h2>How claim verification will work</h2>
+  {% include "components/workflow.html" %}
+</section>
+{% endblock %}

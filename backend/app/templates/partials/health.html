@@ -1,0 +1,3 @@
+<div>Application: {{ health.service }} is {{ health.status }}. Version {{ health.version }}</div>
+<div>Database: {% if connected %}Connected{% else %}Unavailable. Select Refresh status to retry.{% endif %}</div>
+<div>Last checked: {{ checked }}</div>

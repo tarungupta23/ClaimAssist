@@ -1,0 +1,18 @@
+{% set items = [('reviewer','grid','Reviewer overview'),('review-queue','inbox','Review queue')] if reviewer else [
+ ('dashboard','grid','Dashboard'),('policies','journal-text','Policies'),
+ ('claims','files','My claims'),('claims/new','plus-circle','New Claim')] %}
+{% macro menu() %}
+<nav aria-label="{{ space }}">
+  {% for slug, symbol, text in items %}
+  <a href="/app/{{ slug }}" {% if page == slug.split('/')[-1] %}aria-current="page"{% endif %}>{{ ui.icon(symbol) }} {{ text }}</a>
+  {% endfor %}
+  <a href="/app">{{ ui.icon('arrow-left') }} Back to home</a>
+</nav>
+{% endmacro %}
+<aside>
+  {{ ui.brand() }}
+  <div class="desktop-menu"><p>{{ space }}</p>{{ menu() }}</div>
+  <details class="mobile-menu">
+    <summary>{{ ui.icon('list') }} Menu</summary>{{ menu() }}
+  </details>
+</aside>

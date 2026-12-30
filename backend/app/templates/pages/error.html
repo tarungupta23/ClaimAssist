@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}ClaimAssist | {{ title }}{% endblock %}
+{% block content %}
+<section class="wrap section">
+  <span class="eyebrow">Error {{ code }}</span>
+  <h1 class="mt-2">{{ title }}</h1>
+  {% if code == 404 %}
+    <p>We couldn’t find this page. Check the address or choose a destination below.</p>
+  {% elif code == 503 %}
+    <p>This service is temporarily unavailable. Please try again in a moment.</p>
+  {% else %}
+    <p>We couldn’t complete your request. Please return home or try again later.</p>
+  {% endif %}
+  <div class="actions">
+    <a class="btn btn-primary" href="/app">Return home</a>
+    <a href="/app/dashboard">Return to dashboard</a>
+    {% if code in [500, 503] and request.method == 'GET' %}<a href="">Retry</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

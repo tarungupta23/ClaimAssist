@@ -1,0 +1,17 @@
+{% extends "workspace.html" %}
+{% set heading = "Reviewer overview" %}
+{% set intro = "Explore the planned review process. This public preview contains no applicant data." %}
+{% block workspace %}
+{{ ui.claims('Pending reviews','Assigned cases will appear here after authorized reviewer access is available.', queue=true, recent=true) }}
+<section class="panel inset"><h2>Review checklist</h2>
+  <ul class="steps">
+  {% for symbol, title, text in [
+    ('file-earmark-check','Document verification','Compare extracted fields with the original form and bill.'),
+    ('book','Evidence review','Check the cited clauses and policy version.'),
+    ('flag','Discrepancy screening','Resolve missing or conflicting information.'),
+    ('shield-check','Settlement review','Verify eligibility and remaining coverage before simulation.')] %}
+    <li><span class="tile">{{ ui.icon(symbol) }}</span><div><h3>{{ title }}</h3><p>{{ text }}</p></div></li>
+  {% endfor %}
+  </ul>
+</section>
+{% endblock %}

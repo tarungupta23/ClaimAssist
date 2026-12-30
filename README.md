@@ -1,0 +1,148 @@
+# ClaimAssist
+
+ClaimAssist is a student engineering project exploring how a reviewer could verify a health insurance claim against specific clauses in one fictional policy. The current application is a working web prototype with an operational database readiness check.
+
+**Synthetic data only.** Never use real medical records. All proposed balances and settlements are fictional. A discrepancy calls for review. It does not establish fraud. This project provides no medical advice, insurance adjudication or payments.
+
+## Current status
+
+| Implemented | Planned |
+|---|---|
+| Seven server-rendered pages, including separate applicant and reviewer previews | Authenticated accounts, role checks and claim ownership |
+| Disabled claim form, empty tables and unavailable statistics | Private uploads, corrections and review history |
+| JSON health endpoints and a development-only HTMX status panel | Structured extraction, hybrid policy search, reranking and cited explanations |
+| Read-only Neon connection checks and Alembic configuration | Application tables, reviewed migrations and deterministic claim rules |
+| Automated tests for routing, safety boundaries and failures | Offline benchmarks, sanitized monitoring, private dashboard and native release |
+
+There are no live claims, deployed services or measured AI results. A browser and Python are enough to explore the previews without credentials.
+
+## Technology and architecture
+
+- **Server** — Python 3.11, FastAPI, Uvicorn, Pydantic and Pydantic Settings.
+- **Interface** — Jinja2, HTML, CSS, locally hosted Bootstrap 5, Bootstrap Icons and HTMX. A small script handles diagnostic failures.
+- **Database** — Neon PostgreSQL with pgvector, synchronous SQLAlchemy and psycopg 3. Alembic is initialized with no revisions.
+- **Testing** — pytest and HTTPX via FastAPI TestClient.
+
+```mermaid
+flowchart LR
+    Browser -->|Same origin| API["FastAPI"]
+    API --> Pages["Jinja2 pages and HTMX fragments"]
+    API --> JSON["JSON API"]
+    API --> Assets["Local CSS, fonts and scripts"]
+    API -->|Explicit readiness check| DB["Neon PostgreSQL + pgvector"]
+    Probe["Optional read-only probe"] -->|Pooled and direct| DB
+```
+
+One native Python service will serve HTML, static assets and JSON. The [architecture decision](docs/ARCHITECTURE_DECISIONS.md) explains why this project uses server rendering. No frontend build step is required.
+
+### Repository layout
+
+```text
+backend/
+  app/
+    main.py                  Application factory
+    core/                    Settings, sessions and safe responses
+    routers/                 JSON and web handlers
+    schemas/                 Typed response models
+    templates/               Pages, layouts, components and fragments
+    static/                  Local public assets and vendor licenses
+    models/ services/ observability/   Reserved packages
+  alembic/                   Migration environment and template
+  alembic.ini                Migration settings without credentials
+  evaluation/                Reserved for offline experiments
+  tests/                     Offline application tests
+  check_database.py          Opt-in development probe
+  requirements*.txt          Pinned runtime and test packages
+  .env.example               Safe settings template
+docs/                        Design, setup and learning guides
+```
+
+## Run locally on Windows
+
+Use PowerShell at the repository root. Prerequisites are Python 3.11 with the Windows Python launcher, pip, a browser and network access for the initial package installation. Git is useful for obtaining the source. A PostgreSQL server is optional for the preview.
+
+### 1. Create the environment and install dependencies
+
+```powershell
+if (-not (Test-Path .\backend\.venv)) {
+    py -3.11 -m venv backend\.venv
+}
+.\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements-dev.txt
+.\backend\.venv\Scripts\python.exe -m pip check
+```
+
+The [development requirements](backend/requirements-dev.txt) include the [runtime requirements](backend/requirements.txt). Invoking the interpreter directly keeps packages in the project environment without changing PowerShell activation settings.
+
+### 2. Configure local settings
+
+The preview works with defaults. To create a private configuration file on a fresh checkout, copy the example only if the destination is absent.
+
+```powershell
+if (-not (Test-Path .\backend\.env)) {
+    Copy-Item .\backend\.env.example .\backend\.env
+}
+git check-ignore backend/.env
+```
+
+In a Git checkout the last command should return the ignored path. Keep credentials out of the example, terminal output and Git.
+
+| Setting | Purpose |
+|---|---|
+| `APP_NAME` | Defaults to ClaimAssist |
+| `APP_ENV` | Defaults to development. Set explicitly to production before deployment to remove the HTML diagnostic route |
+| `DEBUG` | Leave false. Framework debug pages are disabled |
+| `DATABASE_URL` | Optional pooled development connection for readiness |
+| `DIRECT_DATABASE_URL` | Direct connection for the optional probe and future migrations |
+| `JWT_SECRET`, `GEMINI_API_KEY` | Reserved for later phases. Leave blank |
+
+### 3. Start the application
+
+```powershell
+.\backend\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+Visit [the local home page](http://127.0.0.1:8000/app). Choose **Explore Dashboard** or **Reviewer preview**. Press **Ctrl+C** in the server terminal to stop it.
+
+| GET path | Purpose |
+|---|---|
+| `/app` | Landing page and planned workflow |
+| `/app/dashboard`, `/app/policies`, `/app/claims`, `/app/claims/new` | Applicant previews |
+| `/app/reviewer`, `/app/review-queue` | Public layouts with no case data or reviewer privileges |
+| `/app/health` | Development-only HTML fragment requested by **Refresh status** |
+| `/`, `/health` | API welcome and independent application liveness |
+| `/health/db` | Pooled database query. Returns 200 when connected and 503 when unavailable |
+| `/docs`, `/redoc`, `/openapi.json` | Swagger UI, ReDoc and API schema |
+
+Without database settings, a healthy application and an unavailable database are expected. Loading the home page performs no database query. Expand **Development check** to request a check explicitly.
+
+### 4. Run offline tests
+
+```powershell
+.\backend\.venv\Scripts\python.exe -m pytest -q backend/tests
+```
+
+No running server or live credentials are needed. The pinned Starlette TestClient currently issues an HTTPX deprecation warning. See the [frontend guide](docs/FRONTEND_GUIDE.md) for the HTMX lifecycle, accessibility and error behavior.
+
+### 5. Optional live development database check
+
+Follow [database setup](docs/DATABASE_SETUP.md) to select an isolated Neon development database, enable the vector extension and configure the pooled and direct settings privately with TLS. Confirm current quotas and costs first. Run the following only when both connections are configured.
+
+```powershell
+.\backend\.venv\Scripts\python.exe backend/check_database.py
+```
+
+The probe runs read-only checks for connectivity, PostgreSQL and extension versions, and vector distance. No application tables are required.
+
+## Roadmap and evaluation boundaries
+
+1. Introduce reviewed migrations, synthetic accounts, secure sign-in, ownership checks and private text PDFs up to 5 MB each.
+2. Combine keyword and vector retrieval, rerank clauses and check citations against the authorized policy version.
+3. Use Python and Decimal for validation. Require verified evidence, reviewer confirmation and no unresolved flags. Limit automatic simulation to eligible cases within the inclusive INR 25,000 cap and deduct fictional coverage at most once.
+4. Compare retrieval variants on isolated synthetic datasets. Keep labels, private reports and detailed monitoring outside the public application. The planned local Streamlit dashboard will bind to 127.0.0.1 and read only sanitized views over TLS and local reports. Live signals cannot establish accuracy.
+5. Verify safety and reproducibility before a native release. No deployment has taken place.
+
+## Project documentation
+
+[Roadmap](PROJECT_PLAN.md) · [Progress](PROGRESS.md) · [Requirements](docs/REQUIREMENTS.md) · [Architecture](docs/ARCHITECTURE.md) · [Database design](docs/DATABASE_DESIGN.md) · [Contributor instructions](AGENTS.md)
+
+Third-party assets retain their upstream notices for [Bootstrap](backend/app/static/vendor/bootstrap/LICENSE), [Bootstrap Icons](backend/app/static/vendor/bootstrap-icons/LICENSE) and [HTMX](backend/app/static/vendor/htmx/LICENSE).
