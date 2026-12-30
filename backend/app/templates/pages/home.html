@@ -8,7 +8,10 @@
       <span class="tag teal">Demo in development</span>
       <h1>Health claims,<br> <span>clear evidence.</span></h1>
       <p>Explore how a reviewer could check a health claim against policy clauses, trace discrepancies and explain a simulated settlement.</p>
-      <div class="actions">{{ ui.action('dashboard', 'Explore Dashboard') }}
+      <div class="actions">{% if identity %}
+        <a class="btn btn-primary" href="{{ workspace }}">Open workspace {{ ui.icon('arrow-right') }}</a>
+        {% elif request.app.state.auth_enabled %}{{ ui.action('login','Sign in') }}
+        {% else %}{{ ui.action('dashboard', 'Explore Dashboard') }}{% endif %}
         <a href="#workflow">How it works {{ ui.icon('arrow-down') }}</a>
       </div>
       <small>{{ ui.icon('shield-lock') }} Synthetic documents only</small>

@@ -1,10 +1,23 @@
 {% extends "base.html" %}
 {% block title %}ClaimAssist | {{ title }}{% endblock %}
 {% block content %}
+{% if code == 403 and request.app.state.auth_enabled %}
+<section class="denied">
+  <div class="panel">
+    <span class="tile"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+    <p class="eyebrow">Error 403</p>
+    <h1>Access denied</h1>
+    <p>You don’t have access to this page or the form has expired. Return home to open your workspace or sign in again.</p>
+    <a href="/app" class="btn btn-primary">Return home</a>
+  </div>
+</section>
+{% else %}
 <section class="wrap section">
   <span class="eyebrow">Error {{ code }}</span>
   <h1 class="mt-2">{{ title }}</h1>
-  {% if code == 404 %}
+  {% if code == 403 %}
+    <p>This page is restricted or the form has expired. Return home to continue with your current access.</p>
+  {% elif code == 404 %}
     <p>We couldn’t find this page. Check the address or choose a destination below.</p>
   {% elif code == 503 %}
     <p>This service is temporarily unavailable. Please try again in a moment.</p>
@@ -13,8 +26,9 @@
   {% endif %}
   <div class="actions">
     <a class="btn btn-primary" href="/app">Return home</a>
-    <a href="/app/dashboard">Return to dashboard</a>
+    {% if not request.app.state.auth_enabled %}<a href="/app/dashboard">Return to dashboard</a>{% endif %}
     {% if code in [500, 503] and request.method == 'GET' %}<a href="">Retry</a>{% endif %}
   </div>
 </section>
+{% endif %}
 {% endblock %}

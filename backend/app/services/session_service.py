@@ -23,6 +23,7 @@ def _dummy() -> str:
 class Grant:
     access: tokens.Access
     proof: str
+    role: str
 
 
 def login(db: Session, data: LoginRequest, settings: Settings, *, scope: UUID,
@@ -59,7 +60,7 @@ def login(db: Session, data: LoginRequest, settings: Settings, *, scope: UUID,
             expires_at=datetime.fromtimestamp(access.expires, timezone.utc),
             csrf_digest=csrf.digest(proof),
         ))
-    return Grant(access, proof)
+    return Grant(access, proof, user.role)
 
 
 @dataclass(frozen=True, repr=False)

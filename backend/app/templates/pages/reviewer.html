@@ -1,8 +1,8 @@
 {% extends "workspace.html" %}
 {% set heading = "Reviewer overview" %}
-{% set intro = "Explore the planned review process. This public preview contains no applicant data." %}
+{% set intro = "Review assigned claims and check supporting evidence when records become available." if identity else "Explore the planned review process. This public preview contains no applicant data." %}
 {% block workspace %}
-{{ ui.claims('Pending reviews','Assigned cases will appear here after authorized reviewer access is available.', queue=true, recent=true) }}
+{{ ui.claims('Pending reviews','Assigned cases will appear here when claim records are available.', queue=true, recent=true) }}
 <section class="panel inset"><h2>Review checklist</h2>
   <ul class="steps">
   {% for symbol, title, text in [

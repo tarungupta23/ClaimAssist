@@ -1,4 +1,4 @@
-{% set items = [('reviewer','grid','Reviewer overview'),('review-queue','inbox','Review queue')] if reviewer else [
+{% set items = [('admin','shield-lock','Administration')] if page == 'admin' else [('reviewer','grid','Reviewer overview'),('review-queue','inbox','Review queue')] if reviewer else [
  ('dashboard','grid','Dashboard'),('policies','journal-text','Policies'),
  ('claims','files','My claims'),('claims/new','plus-circle','New Claim')] %}
 {% macro menu() %}

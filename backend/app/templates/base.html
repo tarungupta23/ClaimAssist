@@ -9,10 +9,14 @@
   {% for file in ['vendor/bootstrap/css/bootstrap.min.css', 'vendor/bootstrap-icons/bootstrap-icons.min.css', 'css/main.css'] %}
   <link rel="stylesheet" href="/static/{{ file }}">
   {% endfor %}
+  {% if request.app.state.auth_enabled %}
+  <link rel="stylesheet" href="/static/css/auth.css">
+  <script defer src="/static/js/auth.js"></script>
+  {% endif %}
   <script defer src="/static/vendor/htmx/htmx.min.js"></script>
   {% if development %}<script defer src="/static/js/health.js"></script>{% endif %}
 </head>
-<body>
+<body{% if request.app.state.auth_enabled %} hx-history="false"{% endif %}>
   <a class="visually-hidden-focusable skip" href="#main">Skip to content</a>
   {% block layout %}
   {% include "components/navbar.html" %}

@@ -3,6 +3,16 @@
   <nav class="wrap" aria-label="Main">
     {{ brand() }}
     <div class="links"><a href="/app#workflow">How it works</a><a href="/app#capabilities">Capabilities</a></div>
+    {% if code and request.app.state.auth_enabled %}
+    <a href="/app">{{ icon('arrow-left') }} Back to home</a>
+    {% elif identity %}
+    <a href="{{ workspace }}">My workspace</a>
+    {% include "components/account.html" %}
+    {% elif request.app.state.auth_enabled %}
+    <div class="auth-nav"><a href="/app/login">Sign in</a>
+      <a class="btn btn-primary" href="/app/register">Create account</a></div>
+    {% else %}
     <a class="btn btn-outline-primary" href="/app/reviewer">Reviewer preview {{ icon('arrow-up-right') }}</a>
+    {% endif %}
   </nav>
 </header>

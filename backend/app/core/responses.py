@@ -3,9 +3,10 @@ from collections.abc import Awaitable, Callable
 from http import HTTPStatus
 
 from fastapi import FastAPI, Request, Response
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from starlette.exceptions import HTTPException
 
+from app.core.cookies import name as cookie_name
 from app.core.database import DatabaseUnavailable
 from app.core.tokens import InvalidAccess
 from app.services.auth_service import RateLimited
@@ -22,6 +23,8 @@ def error_response(request: Request, code: int) -> Response:
         title = HTTPStatus(code).phrase
     except ValueError:
         title = "Request failed"
+    if code == 403 and is_web(request):
+        title = 'Access denied'
     if not is_web(request):
         return JSONResponse({"detail": title}, status_code=code)
     if request.headers.get("HX-Request") == "true" or request.scope.get("endpoint") is health_partial:
@@ -34,6 +37,13 @@ def error_response(request: Request, code: int) -> Response:
 def configure_responses(api: FastAPI) -> None:
     @api.exception_handler(InvalidAccess)
     async def denied(request: Request, exc: InvalidAccess) -> Response:
+        if is_web(request):
+            settings = request.app.state.auth_settings
+            expired = cookie_name(settings, "access") in request.cookies
+            path = "/app/login/expired" if expired else "/app/login"
+            if request.headers.get("HX-Request") == "true":
+                return Response(status_code=200, headers={"HX-Redirect": path})
+            return RedirectResponse(path, status_code=303)
         return error_response(request, 401)
 
     @api.exception_handler(RateLimited)
@@ -77,6 +87,8 @@ def configure_responses(api: FastAPI) -> None:
         if request.url.path.startswith("/auth/"):
             response.headers["Cache-Control"] = "no-store"
         if is_web(request):
+            if request.app.state.auth_enabled:
+                response.headers["Referrer-Policy"] = "same-origin"
             response.headers["Cache-Control"] = "no-store"
             response.headers["Content-Security-Policy"] = (
                 "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; "

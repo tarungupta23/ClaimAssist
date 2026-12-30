@@ -8,9 +8,9 @@ ClaimAssist is a student engineering project exploring how a reviewer could veri
 
 | Implemented | Planned |
 |---|---|
-| [Local applicant registration](docs/REGISTRATION_GUIDE.md) with Argon2id, throttling and atomic auditing | Registration and login screens |
-| [Opt-in local JWT, revocable sessions and CSRF](docs/AUTHENTICATION_GUIDE.md) | Dashboard authorization and production hardening |
-| Seven server-rendered pages, including separate applicant and reviewer previews | Authenticated accounts, role checks and claim ownership |
+| [Local applicant registration](docs/REGISTRATION_GUIDE.md) with Argon2id, throttling and atomic auditing | Account administration |
+| [Opt-in local JWT, revocable sessions and CSRF](docs/AUTHENTICATION_GUIDE.md) | Production hardening |
+| [Authentication forms and role-protected workspaces](docs/AUTH_FRONTEND_GUIDE.md) | Individual claim ownership checks |
 | Disabled claim form, empty tables and unavailable statistics | Private uploads, corrections and review history |
 | JSON health endpoints and a development-only HTMX status panel | Structured extraction, hybrid policy search, reranking and cited explanations |
 | Development database with [three account tables](docs/MODELS_GUIDE.md) and readiness checks | Additional business tables and deterministic claim rules |
@@ -109,13 +109,15 @@ In a Git checkout the last command should return the ignored path. Keep credenti
 .\backend\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000 --no-access-log --no-proxy-headers
 ```
 
-Visit [the local home page](http://127.0.0.1:8000/app). Choose **Explore Dashboard** or **Reviewer preview**. Press **Ctrl+C** in the server terminal to stop it.
+Visit [the local home page](http://127.0.0.1:8000/app). With AUTH_ENABLED=true choose **Sign in** for your existing synthetic account. In disabled mode choose **Explore Dashboard** or **Reviewer preview** for data-free layouts. Press **Ctrl+C** in the server terminal to stop it.
 
 | Endpoint (GET unless specified) | Purpose |
 |---|---|
 | `/app` | Landing page and planned workflow |
-| `/app/dashboard`, `/app/policies`, `/app/claims`, `/app/claims/new` | Applicant previews |
-| `/app/reviewer`, `/app/review-queue` | Public layouts with no case data or reviewer privileges |
+| `/app/dashboard`, `/app/policies`, `/app/claims`, `/app/claims/new` | Applicant only when enabled |
+| `/app/reviewer`, `/app/review-queue` | Reviewer only when enabled. No cases |
+| GET and POST `/app/register`, `/app/login` | Enabled only. Applicant registration and local sign-in |
+| POST `/app/logout`, GET `/app/admin` | Enabled only. Current session sign-out and admin-only placeholder |
 | `/app/health` | Development-only HTML fragment requested by **Refresh status** |
 | `/`, `/health` | API welcome and independent application liveness |
 | `GET /auth/csrf`, `POST /auth/register`, `POST /auth/login` | Opt-in development only. Obtain CSRF proof before submitting synthetic JSON credentials |
@@ -123,7 +125,7 @@ Visit [the local home page](http://127.0.0.1:8000/app). Choose **Explore Dashboa
 | `/health/db` | Pooled database query. Returns 200 when connected and 503 when unavailable |
 | `/docs`, `/redoc`, `/openapi.json` | Swagger UI, ReDoc and API schema |
 
-Without database settings, a healthy application and an unavailable database are expected. Loading the home page performs no database query. Expand **Development check** to request a check explicitly.
+Without database settings, a healthy application and an unavailable database are expected. The preview home page performs no database query. Signed-in pages verify the database session. Expand **Development check** to request a check explicitly.
 
 ### 4. Run offline tests
 
@@ -145,7 +147,7 @@ The probe runs read-only checks for connectivity, PostgreSQL and extension versi
 
 ## Roadmap and evaluation boundaries
 
-1. After separate authorization, introduce authentication forms, ownership checks and private text PDFs up to 5 MB each.
+1. After separate authorization, plan administrator provisioning, ownership checks and private text PDFs up to 5 MB each.
 2. Combine keyword and vector retrieval, rerank clauses and check citations against the authorized policy version.
 3. Use Python and Decimal for validation. Require verified evidence, reviewer confirmation and no unresolved flags. Limit automatic simulation to cases with sufficient coverage and both requested and verified eligible amounts within the inclusive INR 25,000 cap and deduct fictional coverage at most once.
 4. Compare retrieval variants on isolated synthetic datasets. Keep labels, private reports and detailed monitoring outside the public application. The planned local Streamlit dashboard will bind to 127.0.0.1 and read only sanitized views over TLS and local reports. Live signals cannot establish accuracy.

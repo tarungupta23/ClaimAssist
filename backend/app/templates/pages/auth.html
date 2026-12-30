@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui %}
+{% set signup = mode == 'register' %}
+{% set heading = 'Create account' if signup else 'Welcome back' %}
+{% block title %}{{ heading }} | ClaimAssist{% endblock %}
+{% macro password_field(name, label) %}
+<div>
+  <label for="{{ name }}">{{ label }}</label>
+  <div class="secret-field">
+    <input type="password" class="form-control" id="{{ name }}" name="{{ name }}" required
+           autocomplete="{{ 'new-password' if signup else 'current-password' }}"
+           {% if signup and name == 'password' %}aria-describedby="requirements"{% endif %}>
+    <button type="button" hidden aria-controls="{{ name }}" aria-label="Show {{ label|lower }}"
+            data-visibility="{{ label|lower }}">{{ ui.icon('eye') }}</button>
+  </div>
+  {% if signup and name == 'password' %}<small id="requirements">Use 15–128 characters. Spaces are welcome. Avoid common phrases.</small>{% endif %}
+</div>
+{% endmacro %}
+{% block layout %}
+<header class="public-bar"><nav class="wrap" aria-label="Main">
+  {{ ui.brand() }}<a href="/app">{{ ui.icon('arrow-left') }} Back to home</a>
+</nav></header>
+<main class="auth-layout" id="main">
+  <section class="auth-art" aria-label="About the demo">
+    <div>
+      <span class="tag teal">{{ ui.icon('shield-check') }} Synthetic data only</span>
+      <h2>Health claims,<br><span>clear evidence.</span></h2>
+      <p>Explore claim review with a fictional policy and synthetic documents.</p>
+      <img src="/static/images/claim.svg" width="500" height="380" alt="">
+    </div>
+  </section>
+  <section class="auth-box" aria-labelledby="form-title">
+    <div class="auth-card">
+      <h1 id="form-title">{{ heading }}</h1>
+      <p>{{ 'Join the demo as an applicant.' if signup else 'Sign in to your ClaimAssist workspace.' }}</p>
+      {% if notice %}<div class="notice" role="status">{{ notice }}</div>{% endif %}
+      {% if error %}<div class="auth-error" role="alert" id="form-error" tabindex="-1" autofocus>{{ error }}</div>{% endif %}
+      <form method="post" action="/app/{{ mode }}" data-once {% if error %}aria-describedby="form-error"{% endif %}>
+        <input type="hidden" name="csrf_token" value="{{ proof }}">
+        <div>
+          <label for="email">Synthetic email</label>
+          <input class="form-control" id="email" name="email" type="email" required autocomplete="username"
+                 placeholder="applicant@example.test" maxlength="320" aria-describedby="email-help">
+          <small id="email-help">Use a fictional address ending in .test.</small>
+        </div>
+        {{ password_field('password','Password') }}
+        {% if signup %}{{ password_field('confirm_password','Confirm password') }}{% endif %}
+        <button type="submit" class="btn btn-primary">{{ 'Create account' if signup else 'Sign in' }} {{ ui.icon('arrow-right') }}</button>
+        <span role="status" class="visually-hidden"></span>
+      </form>
+      <p class="switch-auth">{% if signup %}Already have an account? <a href="/app/login">Sign in</a>
+        {% else %}New to ClaimAssist? <a href="/app/register">Create account</a>{% endif %}</p>
+      <p class="auth-note">{{ ui.icon('shield-lock') }} Synthetic data only. Never use personal details.</p>
+    </div>
+  </section>
+</main>
+{% endblock %}

@@ -38,9 +38,17 @@ async def credentials(request: Request, schema: type[Credentials]) -> Credential
         raise HTTPException(403)
     csrf.check_anonymous(request.app.state.auth_settings, cookie(request, "anonymous"),
                          csrf.submitted(request))
+    body = await bounded_body(request, "application/json")
+    try:
+        return schema.model_validate_json(body)
+    except ValidationError:
+        raise HTTPException(422) from None
+
+
+async def bounded_body(request: Request, media_type: str) -> bytearray:
     headers = request.headers
     if (len(headers.getlist("content-type")) != 1
-            or headers["content-type"].partition(";")[0].strip().lower() != "application/json"
+            or headers["content-type"].partition(";")[0].strip().lower() != media_type
             or "content-encoding" in headers):
         raise HTTPException(415)
     size = headers.get("content-length", "0")
@@ -53,11 +61,7 @@ async def credentials(request: Request, schema: type[Credentials]) -> Credential
         if len(body) + len(chunk) > MAX_BODY:
             raise HTTPException(413)
         body.extend(chunk)
-    try:
-        return schema.model_validate_json(body)
-    except ValidationError:
-        # Never serialize validation details or raw input, even for invalid JSON.
-        raise HTTPException(422) from None
+    return body
 
 
 async def registration_body(request: Request) -> RegistrationRequest:
@@ -119,6 +123,11 @@ def login(request: Request, response: Response, settings: Local,
           data: Annotated[LoginRequest, Depends(login_body)], db: DB) -> dict[str, str]:
     grant = sessions.login(db, data, settings, scope=DEVELOPMENT_SCOPE,
                            ip=request.client.host, limiter=request.app.state.login_limiter)
+    set_session(response, settings, grant)
+    return {"message": "Signed in."}
+
+
+def set_session(response: Response, settings: Settings, grant: sessions.Grant) -> None:
     token = tokens.issue(settings, grant.access)
     remaining = grant.access.expires - tokens.now()
     if remaining <= 0:
@@ -126,7 +135,6 @@ def login(request: Request, response: Response, settings: Local,
     cookies.write(response, settings, "anonymous")
     cookies.write(response, settings, "access", token, remaining)
     cookies.write(response, settings, "companion", grant.proof, remaining)
-    return {"message": "Signed in."}
 
 
 @router.get("/me")
@@ -137,10 +145,15 @@ def me(identity: Annotated[sessions.Identity, Depends(current_user)]) -> dict[st
 @router.post("/logout", status_code=204, openapi_extra=documentation())
 def logout(request: Request, settings: Local, db: DB) -> Response:
     response = Response(status_code=204)
+    return end_session(request, settings, db, response)
+
+
+def end_session(request: Request, settings: Settings, db: Session, response: Response,
+                form_value: str | None = None) -> Response:
     token = cookie(request, "access")
     if not token:
         return response  # Already signed out. No state change.
-    proof = csrf.submitted(request)
+    proof = csrf.submitted(request, form_value)
     try:
         access = tokens.verify(settings, token)
         sessions.logout(db, access, DEVELOPMENT_SCOPE, cookie(request, "companion"), proof)

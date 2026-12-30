@@ -1,6 +1,6 @@
 # Authentication design
 
-**Phases 3.4 and 3.5 add opt-in [local authentication and CSRF](AUTHENTICATION_GUIDE.md) to [registration](REGISTRATION_GUIDE.md). Browser forms remain planned.** Authentication proves which account is making a request. [Authorization](ACCESS_CONTROL.md) decides whether that account may open this claim. Future HTML forms should reuse the JSON API's server-side checks.
+**Phases 3.4 and 3.5 add opt-in [local authentication and CSRF](AUTHENTICATION_GUIDE.md) to [registration](REGISTRATION_GUIDE.md). [Browser forms](AUTH_FRONTEND_GUIDE.md) are available locally.** Authentication proves which account is making a request. [Authorization](ACCESS_CONTROL.md) decides whether that account may open this claim. HTML forms reuse the JSON API's server-side checks.
 
 ## Libraries and policy
 
@@ -38,7 +38,7 @@ An **HttpOnly cookie** travels with matching requests but ordinary page scripts 
 
 See [cookie attributes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie) and [OWASP CSRF guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
 
-1. Protect login and registration too. Issue a short-lived anonymous, signed, host-only HttpOnly cookie containing a fresh nonce and expiry, bound to a separate CSRF signing key. GET /auth/csrf returns the nonce. Future forms will render it as a hidden field. Check signature, expiry and equality before login. Discard it on success. Do not promote an anonymous grant.
-2. For an authenticated session issue a new random CSRF value, store its SHA-256 digest in auth_sessions and keep the original in a companion cookie with the access cookie protections. GET /auth/csrf returns this value. Future forms will render it into protected fields. This is the only browser-visible verification value. Never expose the JWT or signing key.
+1. Protect login and registration too. Issue a short-lived anonymous, signed, host-only HttpOnly cookie containing a fresh nonce and expiry, bound to a separate CSRF signing key. GET /auth/csrf returns the nonce. Forms render it as a hidden field. Check signature, expiry and equality before login. Discard it on success. Do not promote an anonymous grant.
+2. For an authenticated session issue a new random CSRF value, store its SHA-256 digest in auth_sessions and keep the original in a companion cookie with the access cookie protections. GET /auth/csrf returns this value. Forms render it into protected fields. This is the only browser-visible verification value. Never expose the JWT or signing key.
 3. For POST, PUT, PATCH and DELETE including HTMX, JSON, uploads and logout, check exact trusted Origin or same-origin Referer fallback. Reject absent or mismatched proof. Send the CSRF value via hidden form field or X-CSRF-Token header, including HTMX requests. Compare its digest against the active session in constant time. Never rely on the presence of a cookie, HX-Request or SameSite alone. Return a generic 403 on failure. Keep GET free of business changes.
 4. Rotate on login, new session or privilege changes. Protect personalized responses with no-store, disable HTMX history snapshots for sensitive screens, and exclude secrets from request logging and error pages. Keep Jinja escaping enabled. Test expired sessions, replay after logout, tampering, wrong origins, missing CSRF, cross-scope requests and disabled accounts on real browser and JSON paths.

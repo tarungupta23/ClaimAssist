@@ -1,6 +1,6 @@
 # Local authentication and CSRF
 
-Authentication establishes which account is making a request. Authorization checks what that account may do with a particular resource. The backend now supports the former. The preview dashboards still provide no access to private cases. Enforce role, ownership, assignment and demo scope in future services.
+Authentication establishes which account is making a request. Authorization checks what that account may do with a particular resource. Local browser routes now enforce both at workspace level. The preview dashboards still provide no access to private cases. Enforce role, ownership, assignment and demo scope in future services.
 
 ## Enable locally
 
@@ -94,6 +94,6 @@ try {
 
 ## Next browser integration
 
-Create same-origin Jinja forms in a later phase. Render only the verification value in an escaped hidden field and call `submitted(request, form_value)` after bounded form parsing. HTMX can send the header instead. Never send both. Rotate the proof after login, disable personalized HTMX history snapshots, show safe correction and expiration states, and enforce authorization in each business service. Current credential routes accept JSON only.
+[Jinja forms](AUTH_FRONTEND_GUIDE.md) use same-origin native POST. Render only the verification value in an escaped hidden field and call `submitted(request, form_value)` after bounded form parsing. HTMX can send the header instead. Never send both. Rotate the proof after login, disable personalized HTMX history snapshots, show safe correction and expiration states, and enforce authorization in each business service. The /auth credential routes still accept JSON only.
 
 References include [PyJWT verification](https://pyjwt.readthedocs.io/en/stable/api.html), [FastAPI security](https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/), OWASP guidance on [authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html), [sessions](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) and [CSRF](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html), and [MDN cookie attributes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie).

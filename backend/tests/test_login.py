@@ -15,7 +15,7 @@ from tests.test_registration_service import DATA
 @pytest.fixture
 def setup(monkeypatch):
     db = MagicMock()
-    row = SimpleNamespace(id=uuid4(), password_hash="old", active=True)
+    row = SimpleNamespace(id=uuid4(), password_hash="old", active=True, role="applicant")
     db.execute.return_value.one_or_none.return_value = row
     db.scalar.return_value = SimpleNamespace(**vars(row))
     monkeypatch.setattr(service, "_dummy", lambda: "dummy")

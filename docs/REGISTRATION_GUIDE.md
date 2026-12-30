@@ -61,4 +61,4 @@ Execute once, then repeat with uppercase email to check the identical HTTP 200 r
 {"message":"Registration request received. You can continue to sign in when available."}
 ~~~
 
-[Opt-in integration tests](../backend/tests/test_registration_live.py) instead use a verified disposable branch with rollback-only outer transactions. Competing inserts demonstrate lock contention and successful retry after rollback. A concurrent winner committing permanently is outside that test. Login, JWT verification, session revocation and CSRF are enabled together for local use. HTML forms remain deferred.
+[Opt-in integration tests](../backend/tests/test_registration_live.py) instead use a verified disposable branch with rollback-only outer transactions. Competing inserts demonstrate lock contention and successful retry after rollback. A concurrent winner committing permanently is outside that test. Login, JWT verification, session revocation and CSRF are enabled together for local use. [Browser registration](AUTH_FRONTEND_GUIDE.md) shares the same service and limits.

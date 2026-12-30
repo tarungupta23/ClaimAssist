@@ -1,0 +1,9 @@
+{% from "components/ui.html" import icon %}
+<div class="account">
+  <span class="tag teal">{{ identity.role|capitalize }}</span>
+  <span class="account-name">{{ identity.email }}</span>
+  <form method="post" action="/app/logout" data-once>
+    <input type="hidden" name="csrf_token" value="{{ session_proof }}">
+    <button type="submit" class="btn btn-outline-primary">{{ icon('box-arrow-right') }} Sign out</button>
+  </form>
+</div>
