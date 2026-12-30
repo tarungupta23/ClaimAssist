@@ -11,7 +11,7 @@ ClaimAssist is a student engineering project exploring how a reviewer could veri
 | Seven server-rendered pages, including separate applicant and reviewer previews | Authenticated accounts, role checks and claim ownership |
 | Disabled claim form, empty tables and unavailable statistics | Private uploads, corrections and review history |
 | JSON health endpoints and a development-only HTMX status panel | Structured extraction, hybrid policy search, reranking and cited explanations |
-| Read-only Neon connection checks and [three account models](docs/MODELS_GUIDE.md) registered with Alembic | Application tables, reviewed migrations and deterministic claim rules |
+| Development database with [three account tables](docs/MODELS_GUIDE.md) and readiness checks | Additional business tables and deterministic claim rules |
 | Automated tests for routing, safety boundaries and failures | Offline benchmarks, sanitized monitoring, private dashboard and native release |
 
 There are no live claims, deployed services or measured AI results. A browser and Python are enough to explore the previews without credentials.
@@ -20,7 +20,7 @@ There are no live claims, deployed services or measured AI results. A browser an
 
 - **Server** — Python 3.11, FastAPI, Uvicorn, Pydantic and Pydantic Settings.
 - **Interface** — Jinja2, HTML, CSS, locally hosted Bootstrap 5, Bootstrap Icons and HTMX. A small script handles diagnostic failures.
-- **Database** — Neon PostgreSQL with pgvector, synchronous SQLAlchemy and psycopg 3. Alembic is initialized with no revisions.
+- **Database** — Neon PostgreSQL with pgvector, synchronous SQLAlchemy and psycopg 3. One [reviewed Alembic revision](docs/MIGRATIONS_GUIDE.md) was rehearsed on migration-test and then applied to development. Production has no migration target.
 - **Testing** — pytest and HTTPX via FastAPI TestClient.
 
 ```mermaid
@@ -92,7 +92,10 @@ In a Git checkout the last command should return the ignored path. Keep credenti
 | `APP_ENV` | Defaults to development. Set explicitly to production before deployment to remove the HTML diagnostic route |
 | `DEBUG` | Leave false. Framework debug pages are disabled |
 | `DATABASE_URL` | Optional pooled development connection for readiness |
-| `DIRECT_DATABASE_URL` | Direct connection for the optional probe and future migrations |
+| `DIRECT_DATABASE_URL` | Direct connection for development Alembic and the optional probe |
+| `DEVELOPMENT_BRANCH_ID` | Private expected development identity. Both distinct IDs and both branches’ connection settings are required for online migration checks |
+| `MIGRATION_TEST_BRANCH_ID` | Private expected branch identity for test-only migrations and integration checks |
+| `MIGRATION_TEST_DATABASE_URL` | Optional isolated direct connection for rehearsals, live tests and endpoint comparison |
 | `JWT_SECRET`, `GEMINI_API_KEY` | Reserved for later phases. Leave blank |
 
 ### 3. Start the application
@@ -135,7 +138,7 @@ The probe runs read-only checks for connectivity, PostgreSQL and extension versi
 
 ## Roadmap and evaluation boundaries
 
-1. Introduce reviewed migrations, synthetic accounts, secure sign-in, ownership checks and private text PDFs up to 5 MB each.
+1. After separate authorization, introduce synthetic accounts, secure sign-in, ownership checks and private text PDFs up to 5 MB each.
 2. Combine keyword and vector retrieval, rerank clauses and check citations against the authorized policy version.
 3. Use Python and Decimal for validation. Require verified evidence, reviewer confirmation and no unresolved flags. Limit automatic simulation to cases with sufficient coverage and both requested and verified eligible amounts within the inclusive INR 25,000 cap and deduct fictional coverage at most once.
 4. Compare retrieval variants on isolated synthetic datasets. Keep labels, private reports and detailed monitoring outside the public application. The planned local Streamlit dashboard will bind to 127.0.0.1 and read only sanitized views over TLS and local reports. Live signals cannot establish accuracy.

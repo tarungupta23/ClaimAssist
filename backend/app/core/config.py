@@ -20,5 +20,8 @@ class Settings(BaseSettings):
     debug: bool = False
     database_url: SecretStr | None = None
     direct_database_url: SecretStr | None = None
+    migration_test_database_url: SecretStr | None = None
+    development_branch_id: SecretStr | None = None
+    migration_test_branch_id: SecretStr | None = None
     jwt_secret: SecretStr | None = None
     gemini_api_key: SecretStr | None = None

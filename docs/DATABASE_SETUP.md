@@ -27,14 +27,17 @@ Expect one version row and a Euclidean distance of 5. These are example expectat
 
 ## Private configuration
 
-Keep the three defaults in `backend/.env.example` and all four credential fields empty there. On a fresh checkout, copy it to `backend/.env` only if absent. Never overwrite an existing local file. Configure database access privately. Keep debug mode off.
+Keep the three defaults in `backend/.env.example` and all private fields empty there. On a fresh checkout, copy it to `backend/.env` only if absent. Never overwrite an existing local file. Configure database access privately. Keep debug mode off.
 
 Use Neon’s connection settings for the same development branch and database. Preserve TLS settings. See [Neon connection pooling](https://neon.com/docs/connect/connection-pooling).
 
 | Variable | Use |
 |---|---|
 | `DATABASE_URL` | Pooled endpoint for normal SQLAlchemy requests. Neon reuses server connections across transactions. Avoid relying on session state between transactions. |
-| `DIRECT_DATABASE_URL` | Direct endpoint for Alembic migrations. It bypasses the transaction pooler so migration operations can retain one session. |
+| `DIRECT_DATABASE_URL` | Direct development endpoint for Alembic, the opt-in probe and collision checks. |
+| `DEVELOPMENT_BRANCH_ID` | Private development identity from the Neon console. Both distinct IDs are required for verified online operations. |
+| `MIGRATION_TEST_BRANCH_ID` | Private expected branch ID copied independently from the Neon console. Required for online Alembic and opt-in live tests only. |
+| `MIGRATION_TEST_DATABASE_URL` | Optional direct endpoint for the isolated migration-test branch. See [migration targeting](MIGRATIONS_GUIDE.md). |
 
 Use a limited application role and restrict schema changes to a migration role. Keep URLs, JWT secrets and API keys in private backend configuration. Never put them in frontend variables, logs, screenshots, chat or Git. Verify that `git check-ignore backend/.env` returns the path before adding any secrets.
 
@@ -46,9 +49,11 @@ Connection pooling lets requests reuse open connections. The local pool permits 
 
 A session groups database work for one request. The get_db dependency closes it even if a query fails. Closing releases its connection and rolls back uncommitted changes. The ORM (object-relational mapper) connects Python classes to rows. Base collects their table definitions as metadata. No tables are created on startup.
 
-Alembic 1.20.1 manages migrations, versioned scripts describing schema changes. Its online environment uses the direct connection without pooling. The configuration file holds no credentials. alembic/env.py imports the [account model package](MODELS_GUIDE.md). Register future models in that package before comparing Base.metadata with an isolated development database. Review generated changes against the [planned schema](DATABASE_DESIGN.md) and test rollback in isolation.
+Alembic 1.20.1 manages migrations, versioned scripts describing schema changes. Its online environment requires explicit development or migration-test selection and a direct connection without pooling. The configuration file holds no credentials. alembic/env.py imports the [account model package](MODELS_GUIDE.md). Register future models in that package before comparing Base.metadata with an isolated development database. Review generated changes against the [planned schema](DATABASE_DESIGN.md) and test rollback in isolation.
 
 ## Verification
+
+Each migration connection validates the actual server branch ID against the expected private setting on every connection before releasing it to Alembic or integration tests. The selector checks all three URL settings locally for collisions. Only the selected migration target is contacted. Development preflight separately confirmed the pooled application and direct migration connections reached the same expected branch and logical database. See [inspection commands](MIGRATIONS_GUIDE.md). The development probe below is separate.
 
 Run the [opt-in check](../README.md) only against development. It opens read-only transactions on both connections and checks the queries above. The pgvector Python package (0.5.1) and PostgreSQL extension have independent versions. No live access is needed for pytest.
 

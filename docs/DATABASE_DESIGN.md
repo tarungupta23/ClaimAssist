@@ -1,6 +1,6 @@
 # ClaimAssist database design
 
-**Phase 3.2A, 30 December 2026.** The [three account mappings](MODELS_GUIDE.md) exist in Python only. This is a target design, not an inventory of deployed tables. Only the [first migration slice](../PROJECT_PLAN.md) is recommended next. See [connection setup](DATABASE_SETUP.md) for existing infrastructure.
+**Phase 3.2D, 30 December 2026.** The [three account mappings](MODELS_GUIDE.md) share one [reviewed revision](MIGRATIONS_GUIDE.md). Development contains users, auth_sessions, account-only audit_logs and alembic_version. The ten remaining application tables, additional audit references and monitoring remain planned. [Isolated enforcement tests](../PROJECT_PLAN.md) passed on migration-test only. See [connection setup](DATABASE_SETUP.md) for existing infrastructure.
 
 ## How this maps to the specification
 

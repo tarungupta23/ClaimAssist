@@ -2,7 +2,7 @@
 
 Build a small working claim flow first. Extend it one tested step at a time. Read [requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [database design](docs/DATABASE_DESIGN.md), [working rules](AGENTS.md) and [progress](PROGRESS.md).
 
-Phase 2 is complete by owner confirmation, including the first local commit and GitHub push. Phase 3.1 design approved. Phase 3.2A adds [account mappings](docs/MODELS_GUIDE.md) only. Preserve the [server-rendered frontend](docs/ARCHITECTURE_DECISIONS.md). Wait for authorization before Phase 3.2B. The owner handles staging, commits and pushes in PowerShell.
+Phase 2 is complete by owner confirmation, including the first local commit and GitHub push. Phase 3.1 design approved. Phase 3.2A adds [account mappings](docs/MODELS_GUIDE.md) only. Preserve the [server-rendered frontend](docs/ARCHITECTURE_DECISIONS.md). Phase 3.2C passed on migration-test. Phase 3.2D applied the same revision to development. Pause before authentication. The owner handles staging, commits and pushes in PowerShell.
 
 | Phase | Work and learning goal | Acceptance criteria before moving on |
 |---|---|---|
@@ -25,7 +25,9 @@ Use the [schema dictionary](docs/DATABASE_DESIGN.md) and [integration review](do
 | Order | Dependencies and scope | Acceptance |
 |---|---|---|
 | 3.2A Account models | Shared Base, named constraints, users, auth_sessions and account-only audit_logs. | Offline mapper, metadata, PostgreSQL compilation and regression tests. |
-| 3.2B Identity migration | One reviewed initial revision in dependency order, users first. No authentication routes, credentials, seed records or claim tables. | Fresh isolated upgrade. Reject invalid roles, duplicate scoped emails, invalid session lifetimes and orphan grants. Check UTC timestamps, rollback, downgrade and re-upgrade. |
+| 3.2B Identity migration | [Initial revision](docs/MIGRATIONS_GUIDE.md) with users first. Read-only comparison and offline SQL only. | One head, reviewed SQL both ways, unchanged test catalog. |
+| 3.2C Isolated enforcement (complete) | Verify the disposable branch before applying any revision. | Fresh isolated upgrade. Reject invalid roles, duplicate scoped emails, invalid session lifetimes and orphan grants. Check UTC timestamps, rollback, downgrade and re-upgrade. |
+| 3.2D Development (complete) | Verified both connection paths and applied only eb06819c63cc. | Empty account tables, matching ORM and revision, no drift, API and HTMX connected. |
 | Next in Phase 3 | Implement [sign-in](docs/AUTHENTICATION.md) and [permission checks](docs/ACCESS_CONTROL.md) after identity tests. Provide controlled bootstrap separately. | Test forced applicant registration, invalid JWTs, CSRF, role changes, revocation, throttling and HTMX denial. |
 | Phase 3 submission | Add policies referencing users, claims referencing users and policies, then claim_documents. Extend audit_logs with policy and claim FKs, revision and transition constraints after parents exist. | Idempotent synthetic seed, one submission and restricted [file access](docs/DOCUMENT_STORAGE.md). Keep submissions queued before processing exists. |
 | Phase 4 | Check vector extension. Add policy embedding metadata and policy_chunks after model and measured dimension are pinned. | Check version filtering, exact vector and text baselines and safe reindexing. |
@@ -34,8 +36,8 @@ Use the [schema dictionary](docs/DATABASE_DESIGN.md) and [integration review](do
 
 ### Migration safety
 
-1. Only the existing Neon development branch is in scope. Confirm a disposable test database on that branch and separate restricted application and migration roles. Reject unexpected, missing or production targets before DDL. Stop if isolation cannot be confirmed.
-2. Use direct migration access and pooled runtime access. Recreate the empty versions directory on fresh checkouts. Import introduced models into Alembic metadata and review generated SQL, grants, constraints, indexes, nullability and destructive changes. No startup table creation.
+1. Reserve migration-test for disposable rehearsals. Development allows read-only inspection and only the reviewed initial upgrade on an empty schema. Production is disabled. Confirm branch identity and separate restricted application and migration roles. Reject unexpected, missing or production targets before DDL. Stop if isolation cannot be confirmed.
+2. Use direct migration access and pooled runtime access. Keep reviewed revisions in version control. Import introduced models into Alembic metadata and review generated SQL, grants, constraints, indexes, nullability and destructive changes. No startup table creation.
 3. Check vector in each isolated database. A privileged owner enables it only when needed. Do not drop a shared extension during downgrade. Keep pending policy versions unindexed until complete.
 4. Rehearse fresh upgrade, second no-op upgrade, drift check, invalid fixtures, injected failure rollback, reverse-order downgrade and re-upgrade on disposable synthetic data. Remove dependent FKs and views before parents. Use separate real connections for concurrency.
 5. Before any future production release, verify backups and restore, compatible expansion and backfill before tightening constraints, deployment order and lock timeouts. Use one approved migration job. Prefer corrective forward changes for populated tables. No automatic destructive rollback.
