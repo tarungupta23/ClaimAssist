@@ -7,6 +7,8 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from starlette.exceptions import HTTPException
 
 from app.core.database import DatabaseUnavailable
+from app.core.tokens import InvalidAccess
+from app.services.auth_service import RateLimited
 from app.routers.web import health_partial, health_report, templates
 from app.schemas.system import DatabaseFailure
 
@@ -30,6 +32,16 @@ def error_response(request: Request, code: int) -> Response:
 
 
 def configure_responses(api: FastAPI) -> None:
+    @api.exception_handler(InvalidAccess)
+    async def denied(request: Request, exc: InvalidAccess) -> Response:
+        return error_response(request, 401)
+
+    @api.exception_handler(RateLimited)
+    async def throttled(request: Request, exc: RateLimited) -> Response:
+        response = error_response(request, 429)
+        response.headers["Retry-After"] = str(exc.retry_after)
+        return response
+
     @api.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException) -> Response:
         response = error_response(request, exc.status_code)

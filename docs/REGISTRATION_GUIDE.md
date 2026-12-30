@@ -1,10 +1,10 @@
 # Local applicant registration
 
-Only an explicit APP_ENV=development enables POST /auth/register. Use a single local worker bound to loopback with proxy headers and access logging disabled. There is no sign-in, session cookie, automatic login or registration page yet.
+POST /auth/register requires explicit APP_ENV=development and AUTH_ENABLED=true. Use a single local worker bound to loopback with proxy headers and access logging disabled. Registration does not sign in automatically. See [authentication and CSRF](AUTHENTICATION_GUIDE.md) for the separate sign-in flow.
 
 ## What happens on a request
 
-1. The [router](../backend/app/routers/auth.py) checks the client, Host, optional Origin and browser fetch metadata. It rejects forwarding headers, query parameters, encoded bodies and non-JSON submissions. A client without Origin may call the loopback API. A browser sending Origin must match the local scheme, host and port. No wildcard CORS is configured. This temporary boundary cannot replace authenticated CSRF controls.
+1. The [router](../backend/app/routers/auth.py) checks the client, Host, required origin evidence and browser fetch metadata. It rejects forwarding headers, query parameters, encoded bodies and non-JSON submissions. Supply exact Origin or a matching Referer fallback and X-CSRF-Token from GET /auth/csrf. No wildcard CORS is configured.
 2. The body dependency counts bytes as they arrive, including chunked requests. It stops at 4096 bytes before parsing. [Pydantic](../backend/app/schemas/auth.py) accepts only email and password strings. Both fields are omitted from representations. SecretStr masks the password. The dependency discards error details because raw validation errors can include submitted input.
 3. FastAPI dependency injection supplies the validated request and a SQLAlchemy session through Depends. The session is closed by get_db. The [service](../backend/app/services/auth_service.py) owns the write transaction. The router supplies a stable server-side UUID5 derived from a fixed development namespace. This identifier is public in principle and confers no privileges. Tests use independent synthetic cohorts. Future recruiter sessions require distinct server-issued scopes.
 4. The limiter tracks valid attempts, including duplicates, in rolling 15-minute windows. It allows five per scoped normalized email and 20 per peer IP. A lock protects counter updates. A process-private keyed digest hides raw identifiers in the counters. Expired entries are removed on access. At 4096 keys the process rejects new keys until capacity returns. Retry-After gives a delay in seconds. Restarting clears the limits and multiple workers would multiply them. Require shared enforcement before scaling.
@@ -17,7 +17,7 @@ Passwords require 15–128 Unicode code points. Spaces and capitalization are pr
 
 ## Why Argon2id
 
-Encryption is reversible with a key. A password verifier allows checking a candidate without recovering the original. The library generates a fresh random salt for each hash. Identical passwords therefore produce different encoded strings. Store the complete encoding because it contains the algorithm, parameters, salt and verifier. Never log it. verify_password returns false on mismatch and raises a safe PasswordError on verification failures. Only after a future successful login should needs_rehash inform a parameter upgrade.
+Encryption is reversible with a key. A password verifier allows checking a candidate without recovering the original. The library generates a fresh random salt for each hash. Identical passwords therefore produce different encoded strings. Store the complete encoding because it contains the algorithm, parameters, salt and verifier. Never log it. verify_password returns false on mismatch and raises a safe PasswordError on verification failures. Login checks needs_rehash after successful verification.
 
 We used [argon2-cffi 25.1.0](https://argon2-cffi.readthedocs.io/en/stable/api.html) and the [OWASP storage baseline](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). Memory cost is measured in KiB, time cost counts passes, and parallelism controls lanes per operation. Local median milliseconds on 30 December 2026 follow one warm-up per configuration and six hash/verify pairs per worker-count trial.
 
@@ -49,7 +49,7 @@ Both valid outcomes return HTTP 200 with the same message, so the client cannot 
 
 ## Later authorized Swagger test
 
-**A successful submission can permanently create an account and audit record.** Wait for approval to write development data. Start the [local server](../README.md), open /docs, expand POST /auth/register and choose Try it out. Use a fresh synthetic .test address and a unique disposable passphrase. Never use a personal password. The example below is illustrative.
+**A successful submission can permanently create an account and audit record.** Wait for approval to write development data. Follow the [Swagger sequence](AUTHENTICATION_GUIDE.md) to obtain the anonymous CSRF proof, then supply it in X-CSRF-Token for POST /auth/register. Use a fresh synthetic .test address and a unique disposable passphrase. Never use a personal password. The example below is illustrative.
 
 ~~~json
 {"email":"applicant01@example.test","password":"synthetic example passphrase"}
@@ -61,4 +61,4 @@ Execute once, then repeat with uppercase email to check the identical HTTP 200 r
 {"message":"Registration request received. You can continue to sign in when available."}
 ~~~
 
-[Opt-in integration tests](../backend/tests/test_registration_live.py) instead use a verified disposable branch with rollback-only outer transactions. Competing inserts demonstrate lock contention and successful retry after rollback. A concurrent winner committing permanently is outside that test. Login, JWT verification, session revocation and [CSRF protections](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html) remain future work. Protect anonymous registration and login as well as session-bound forms before browser release.
+[Opt-in integration tests](../backend/tests/test_registration_live.py) instead use a verified disposable branch with rollback-only outer transactions. Competing inserts demonstrate lock contention and successful retry after rollback. A concurrent winner committing permanently is outside that test. Login, JWT verification, session revocation and CSRF are enabled together for local use. HTML forms remain deferred.

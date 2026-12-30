@@ -26,7 +26,7 @@ Laptop only
 
 ## Phase 3.2A implementation review
 
-The UI, API and connection infrastructure are present. [Applicant registration](REGISTRATION_GUIDE.md) is available only in explicit local development. Login, uploads and claims remain planned. Keep synchronous SQLAlchemy 2.x and psycopg 3 with the existing pooled Neon URL, TLS options, short pool wait, pre-ping and lifespan disposal. Direct connections remain reserved for Alembic and explicit diagnostics.
+The UI, API and connection infrastructure are present. [Applicant registration](REGISTRATION_GUIDE.md) is available only in explicit local development. [Authentication](AUTHENTICATION_GUIDE.md) requires an explicit enablement flag. Uploads and claims remain planned. Keep synchronous SQLAlchemy 2.x and psycopg 3 with the existing pooled Neon URL, TLS options, short pool wait, pre-ping and lifespan disposal. Direct connections remain reserved for Alembic and explicit diagnostics.
 
 | Existing behavior | Required integration before use |
 |---|---|
@@ -34,7 +34,7 @@ The UI, API and connection infrastructure are present. [Applicant registration](
 | get_db translates every escaping SQLAlchemyError to DatabaseUnavailable. The global handler assumes a database readiness response. | Handle expected unique, check and stale-write conflicts inside the transaction boundary. Translate only after rollback. Keep the exact /health/db contract and use safe domain errors elsewhere. Validate monetary precision before binding values. |
 | Sessions use expire_on_commit=False and static response schemas. | Never reuse ORM instances as authorization or balance evidence. Refresh locked rows explicitly and serialize minimal role-specific Pydantic responses. Avoid sharing a session across concurrent requests. |
 | Alembic uses Base.metadata with direct NullPool access. The [account models](MODELS_GUIDE.md) register users, auth_sessions and audit_logs without DDL. | The [first revision](MIGRATIONS_GUIDE.md) was rehearsed on migration-test and applied to development. Online Alembic requires explicit target selection and exact server branch ID verification. Never invoke create_all during startup. Keep unrelated schemas out of autogeneration. |
-| Pydantic settings accept empty credentials and default to development. The app currently retains only its pooled credential and development flag. | Validate explicit environment, trusted origin, key material and issuer/audience in private auth configuration before allowing sign-in. Keep the credential-free preview usable. No secrets in template data, frontend assets or validation details. |
+| Pydantic settings accept empty credentials and default to development. Enabled authentication validates private keys, fixed origin, explicit local environment, issuer, audience and lifetime. | Validate explicit environment, trusted origin, key material and issuer/audience in private auth configuration before allowing sign-in. Keep the credential-free preview usable. No secrets in template data, frontend assets or validation details. |
 | Public previews share a fixed route handler. HTMX disables script execution and the health script only accepts marked status fragments. | Split protected routes from public previews before providing records. Share service checks across HTML and JSON. Use a separate CSRF-aware form path, safe 401/403 fragments and no-store pages. Do not reuse the diagnostic swap rule for authentication. |
 
 The [schema dictionary](DATABASE_DESIGN.md) and [migration order](../PROJECT_PLAN.md) are the implementation references. Configuration, metadata imports and error mapping above are review findings, not changes to running code.
@@ -45,7 +45,7 @@ The existing application exposes GET /, GET /health (liveness only), GET /health
 
 | Actor | Routes |
 |---|---|
-| Public and authenticated self | POST /auth/login, GET /auth/me and proposed POST /auth/logout (last two authenticated) |
+| Local auth, implemented without /api/v1 | GET /auth/csrf, POST /auth/register and POST /auth/login use anonymous protection. GET /auth/me loads the active account. POST /auth/logout revokes one session using session-bound proof. |
 | Authorized users | GET /policies, GET /claims, GET /claims/{id}/report, GET /claims/{id}/settlement with scoped fields |
 | Authorized reviewer with policy management permission | POST /policies, POST /policies/{id}/index |
 | Applicant | POST /claims, POST /claims/{id}/documents for own editable claim |
@@ -57,7 +57,7 @@ Proposed additions include PATCH /users/{id}/role and account controls for admin
 
 The app factory disables framework debug output. Set APP_ENV=production explicitly for deployment. The development HTML router is separate from the operational JSON endpoints. The response layer in backend/app/core/responses.py uses safe status text, omits raw exceptions and keeps HTML pages, HTMX fragments and API JSON separate. Unhandled request exceptions are contained before reaching server traceback logging. Keep access logs disabled for local runs. Future diagnostics must use only approved metadata.
 
-All responses deny framing, MIME guessing, referrer disclosure and unused browser permissions. The /app interface also uses no-store and a same-origin content security policy with data images for icons. Swagger and ReDoc retain their existing asset behavior. Before public release verify HTTPS, HSTS at the hosting boundary and documentation exposure. Add session, cookie, role, CSRF and request-budget controls with their corresponding features.
+All responses deny framing, MIME guessing, referrer disclosure and unused browser permissions. The /app interface also uses no-store and a same-origin content security policy with data images for icons. Swagger and ReDoc retain their existing asset behavior. Before public release verify HTTPS, HSTS at the hosting boundary and documentation exposure. Extend the local session and CSRF controls to future forms and add resource authorization and request budgets.
 
 ## Hybrid evaluation boundary
 

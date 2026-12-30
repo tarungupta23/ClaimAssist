@@ -1,9 +1,12 @@
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
+
+
+LOCAL_ORIGIN = "http://127.0.0.1:8000"
 
 
 class Settings(BaseSettings):
@@ -23,5 +26,33 @@ class Settings(BaseSettings):
     migration_test_database_url: SecretStr | None = None
     development_branch_id: SecretStr | None = None
     migration_test_branch_id: SecretStr | None = None
+    auth_enabled: bool = False
+    app_origin: str = LOCAL_ORIGIN
+    jwt_issuer: str = "claimassist-local"
+    jwt_audience: str = "claimassist-browser"
+    jwt_access_minutes: int = 15
+    csrf_secret: SecretStr | None = None
     jwt_secret: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
+
+    @model_validator(mode="after")
+    def validate_auth(self) -> "Settings":
+        if not self.auth_enabled:
+            return self
+        if ("app_env" not in self.model_fields_set or self.app_env != "development"
+                or self.app_origin != LOCAL_ORIGIN or self.jwt_access_minutes != 15
+                or not self.jwt_issuer.strip() or not self.jwt_audience.strip()):
+            raise ValueError("Authentication requires explicit local development settings.")
+        for key in (self.jwt_secret, self.csrf_secret):
+            value = key.get_secret_value() if key else ""
+            if (len(value.encode()) < 32 or len(set(value)) < 12 or value.strip() != value
+                    or value in (value + value)[1:-1]):
+                raise ValueError("Supply strong independent signing keys.")
+        if self.jwt_secret == self.csrf_secret:
+            raise ValueError("Use different signing keys.")
+        return self
+
+    @property
+    def cookie_secure(self) -> bool:
+        return not (self.auth_enabled and self.app_env == "development"
+                    and self.app_origin == LOCAL_ORIGIN)

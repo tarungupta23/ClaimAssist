@@ -1,5 +1,13 @@
 # ClaimAssist progress
 
+**Phases 3.4 and 3.5 complete · 30 December 2026 · local authentication backend**
+
+- Owner confirmed manually registering a synthetic development applicant, verifying the stored Argon2id hash, registration auditing and duplicate behavior, completing the fourth Git commit and GitHub push and privately provisioning separate JWT and CSRF keys. Initial Git status clean. The operator's applicant was never used by automation.
+- Added backend/app/core/cookies.py, csrf.py and tokens.py, backend/app/services/session_service.py, backend/tests/test_auth_api.py, test_auth_core.py, test_auth_live.py, test_csrf.py, test_login.py, test_sessions.py and test_tokens.py, and docs/AUTHENTICATION_GUIDE.md. Updated backend/.env.example, requirements.txt and requirements-dev.txt, app/core/config.py, core/responses.py, main.py, routers/auth.py, schemas/auth.py, tests/test_registration_api.py and test_system.py under backend, README.md, PROJECT_PLAN.md, this log and docs/ACCESS_CONTROL.md, ARCHITECTURE.md, AUTHENTICATION.md and REGISTRATION_GUIDE.md.
+- Installed PyJWT 2.15.1 in backend/.venv only. pip check passed. Auth defaults off. Private settings passed validation with local enablement in memory. Fixed loopback origin, 15-minute HS256 tokens, current database authority, atomic session creation and rehash, independently revocable grants, anonymous and session CSRF and separate bounded login throttling. No fallback signing keys.
+- Sequential targeted checks passed for configuration, JWT, CSRF, login, session state, registration, API, cookie attributes and transaction failure. Final offline run 229 passed, 25 opt-in live tests skipped and one existing Starlette HTTPX warning. One opt-in PostgreSQL workflow passed on verified migration-test with savepoints and outer rollback. Covered registration, login, digest, profile, concurrent independent grants, CSRF mismatch, logout, replay, disabled user and failed session insert. Final independent counts zero users, sessions and audit rows, one tracking row.
+- Headless Chrome on a temporary isolated app with mocked persistence passed login, HttpOnly visibility, rotation, rejection of old proof, profile and logout checks. Loopback Uvicorn preview returned 200 on eight GET checks with connected HTMX and no auth paths. Enabled OpenAPI checked with TestClient. Servers stopped. Verified 144 local links and diagram consistency. No development writes, real applicant login, production access, migration, credential changes or Git writes. No production readiness claim. Await authorization for frontend integration.
+
 **Phase 3.3 complete · 30 December 2026 · local applicant registration**
 
 ## Phase 3.3C — REST API and final verification

@@ -8,7 +8,8 @@ ClaimAssist is a student engineering project exploring how a reviewer could veri
 
 | Implemented | Planned |
 |---|---|
-| [Local applicant registration](docs/REGISTRATION_GUIDE.md) with Argon2id, throttling and atomic auditing | Login, session cookies and CSRF protection |
+| [Local applicant registration](docs/REGISTRATION_GUIDE.md) with Argon2id, throttling and atomic auditing | Registration and login screens |
+| [Opt-in local JWT, revocable sessions and CSRF](docs/AUTHENTICATION_GUIDE.md) | Dashboard authorization and production hardening |
 | Seven server-rendered pages, including separate applicant and reviewer previews | Authenticated accounts, role checks and claim ownership |
 | Disabled claim form, empty tables and unavailable statistics | Private uploads, corrections and review history |
 | JSON health endpoints and a development-only HTMX status panel | Structured extraction, hybrid policy search, reranking and cited explanations |
@@ -92,12 +93,15 @@ In a Git checkout the last command should return the ignored path. Keep credenti
 | `APP_NAME` | Defaults to ClaimAssist |
 | `APP_ENV` | Defaults to development. Set explicitly to production before deployment to remove the HTML diagnostic route |
 | `DEBUG` | Leave false. Framework debug pages are disabled |
-| `DATABASE_URL` | Optional pooled development connection for readiness |
+| `DATABASE_URL` | Pooled development connection for readiness and enabled authentication |
 | `DIRECT_DATABASE_URL` | Direct connection for development Alembic and the optional probe |
 | `DEVELOPMENT_BRANCH_ID` | Private expected development identity. Both distinct IDs and both branches’ connection settings are required for online migration checks |
 | `MIGRATION_TEST_BRANCH_ID` | Private expected branch identity for test-only migrations and integration checks |
 | `MIGRATION_TEST_DATABASE_URL` | Optional isolated direct connection for rehearsals, live tests and endpoint comparison |
-| `JWT_SECRET`, `GEMINI_API_KEY` | Reserved for later phases. Leave blank |
+| `AUTH_ENABLED`, `APP_ORIGIN` | Default off. Local authentication requires explicit development and http://127.0.0.1:8000 |
+| `JWT_SECRET`, `CSRF_SECRET` | Separate private random keys required when enabled. Never put values in the example |
+| `JWT_ISSUER`, `JWT_AUDIENCE`, `JWT_ACCESS_MINUTES` | Local issuer, browser audience and fixed 15-minute lifetime |
+| `GEMINI_API_KEY` | Reserved for future work |
 
 ### 3. Start the application
 
@@ -114,7 +118,8 @@ Visit [the local home page](http://127.0.0.1:8000/app). Choose **Explore Dashboa
 | `/app/reviewer`, `/app/review-queue` | Public layouts with no case data or reviewer privileges |
 | `/app/health` | Development-only HTML fragment requested by **Refresh status** |
 | `/`, `/health` | API welcome and independent application liveness |
-| `POST /auth/register` | Local JSON only with explicit APP_ENV=development. Submissions can create persistent accounts. See [registration guide](docs/REGISTRATION_GUIDE.md) before testing. |
+| `GET /auth/csrf`, `POST /auth/register`, `POST /auth/login` | Opt-in development only. Obtain CSRF proof before submitting synthetic JSON credentials |
+| `GET /auth/me`, `POST /auth/logout` | Current profile and session revocation. See [local testing instructions](docs/AUTHENTICATION_GUIDE.md) before writing data |
 | `/health/db` | Pooled database query. Returns 200 when connected and 503 when unavailable |
 | `/docs`, `/redoc`, `/openapi.json` | Swagger UI, ReDoc and API schema |
 
@@ -140,7 +145,7 @@ The probe runs read-only checks for connectivity, PostgreSQL and extension versi
 
 ## Roadmap and evaluation boundaries
 
-1. After separate authorization, introduce secure sign-in, ownership checks and private text PDFs up to 5 MB each.
+1. After separate authorization, introduce authentication forms, ownership checks and private text PDFs up to 5 MB each.
 2. Combine keyword and vector retrieval, rerank clauses and check citations against the authorized policy version.
 3. Use Python and Decimal for validation. Require verified evidence, reviewer confirmation and no unresolved flags. Limit automatic simulation to cases with sufficient coverage and both requested and verified eligible amounts within the inclusive INR 25,000 cap and deduct fictional coverage at most once.
 4. Compare retrieval variants on isolated synthetic datasets. Keep labels, private reports and detailed monitoring outside the public application. The planned local Streamlit dashboard will bind to 127.0.0.1 and read only sanitized views over TLS and local reports. Live signals cannot establish accuracy.

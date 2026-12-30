@@ -1,37 +1,50 @@
-"""Loopback JSON registration only. No browser session is created."""
-import re
-from typing import Annotated
+"""Same-origin JSON authentication for explicitly enabled local development."""
+from typing import Annotated, TypeVar
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
+from app.core import cookies, csrf, tokens
+from app.core.config import Settings
 from app.core.database import get_db
-from app.schemas.auth import RegistrationRequest, RegistrationResponse
-from app.services.auth_service import DEVELOPMENT_SCOPE, RateLimited, register_applicant
+from app.schemas.auth import LoginRequest, RegistrationRequest, RegistrationResponse
+from app.services import session_service as sessions
+from app.services.auth_service import DEVELOPMENT_SCOPE, register_applicant
 
-router = APIRouter(prefix="/auth", tags=["Local registration"])
+Credentials = TypeVar("Credentials", bound=LoginRequest)
 MAX_BODY = 4096
+DB = Annotated[Session, Depends(get_db)]
 
 
-async def registration_body(request: Request) -> RegistrationRequest:
-    # Enforce the limit while reading, before FastAPI would normally parse the JSON.
-    headers = request.headers
-    host = headers.get("host", "").lower()
-    origins = headers.getlist("origin")
-    if (not request.client or request.client.host not in {"127.0.0.1", "::1"}
-            or len(headers.getlist("host")) != 1
-            or not re.fullmatch(r"(127\.0\.0\.1|localhost|\[::1\])(:[0-9]{1,5})?", host)
-            or origins and origins != [f"{request.url.scheme}://{host}"]
-            or headers.get("sec-fetch-site") not in (None, "same-origin", "none")
-            or any(key == "forwarded" or key.startswith("x-forwarded-") for key in headers)):
+def local(request: Request) -> Settings:
+    settings = request.app.state.auth_settings
+    csrf.check_peer(request, settings)
+    if request.url.query:
+        raise HTTPException(400)
+    return settings
+
+
+Local = Annotated[Settings, Depends(local)]
+router = APIRouter(prefix="/auth", tags=["Local authentication"], dependencies=[Depends(local)])
+
+
+def cookie(request: Request, kind: str) -> str:
+    return request.cookies.get(cookies.name(request.app.state.auth_settings, kind), "")
+
+
+async def credentials(request: Request, schema: type[Credentials]) -> Credentials:
+    if cookie(request, "access"):
         raise HTTPException(403)
+    csrf.check_anonymous(request.app.state.auth_settings, cookie(request, "anonymous"),
+                         csrf.submitted(request))
+    headers = request.headers
     if (len(headers.getlist("content-type")) != 1
             or headers["content-type"].partition(";")[0].strip().lower() != "application/json"
             or "content-encoding" in headers):
         raise HTTPException(415)
     size = headers.get("content-length", "0")
-    if request.url.query or not size.isdecimal() or len(headers.getlist("content-length")) > 1:
+    if not size.isdecimal() or len(headers.getlist("content-length")) > 1:
         raise HTTPException(400)
     if len(size) > 10 or int(size) > MAX_BODY:
         raise HTTPException(413)
@@ -41,28 +54,97 @@ async def registration_body(request: Request) -> RegistrationRequest:
             raise HTTPException(413)
         body.extend(chunk)
     try:
-        return RegistrationRequest.model_validate_json(body)
+        return schema.model_validate_json(body)
     except ValidationError:
         # Never serialize validation details or raw input, even for invalid JSON.
         raise HTTPException(422) from None
 
 
-@router.post(
-    "/register", response_model=RegistrationResponse,
-    openapi_extra={"requestBody": {"required": True, "content": {"application/json": {
-        "schema": RegistrationRequest.model_json_schema(),
-        "example": {"email": "applicant01@example.test", "password": "synthetic example passphrase"},
-    }}}},
-    responses={403: {"description": "Local requests only"}, 413: {"description": "Over 4096 bytes"},
-               415: {"description": "Requires JSON"}, 422: {"description": "Invalid registration"},
-               429: {"description": "Retry later"}, 503: {"description": "Database unavailable"}},
-)
+async def registration_body(request: Request) -> RegistrationRequest:
+    return await credentials(request, RegistrationRequest)
+
+
+async def login_body(request: Request) -> LoginRequest:
+    return await credentials(request, LoginRequest)
+
+
+def documentation(schema: type[LoginRequest] | None = None) -> dict:
+    extra = {"parameters": [{"in": "header", "name": "X-CSRF-Token", "required": True,
+                             "schema": {"type": "string"}, "description": "From GET /auth/csrf"}]}
+    if schema:
+        extra["requestBody"] = {"required": True, "content": {"application/json": {
+            "schema": schema.model_json_schema(),
+            "example": {"email": "applicant01@example.test", "password": "synthetic example passphrase"},
+        }}}
+    return extra
+
+
+def current_user(request: Request, settings: Local, db: DB) -> sessions.Identity:
+    access = tokens.verify(settings, cookie(request, "access"))
+    return sessions.current(db, access, DEVELOPMENT_SCOPE)
+
+
+def clear(response: Response, settings: Settings) -> None:
+    for kind in ("access", "companion", "anonymous"):
+        cookies.write(response, settings, kind)
+
+
+@router.get("/csrf")
+def proof(request: Request, response: Response, settings: Local, db: DB) -> dict[str, str]:
+    if cookie(request, "access"):
+        try:
+            identity = current_user(request, settings, db)
+        except tokens.InvalidAccess:
+            clear(response, settings)
+        else:
+            value = cookie(request, "companion")
+            csrf.check_session(value, value, identity.digest)
+            return {"csrf_token": value}
+    value, signed = csrf.anonymous(settings)
+    cookies.write(response, settings, "anonymous", signed, csrf.ANONYMOUS_TTL)
+    return {"csrf_token": value}
+
+
+@router.post("/register", openapi_extra=documentation(RegistrationRequest))
 def register(request: Request, data: Annotated[RegistrationRequest, Depends(registration_body)],
-             db: Annotated[Session, Depends(get_db)]) -> RegistrationResponse:
-    """Submit a synthetic .test applicant in local development. Existing addresses get the same reply."""
-    try:
-        register_applicant(db, data, ip=request.client.host, scope=DEVELOPMENT_SCOPE,
-                           limiter=request.app.state.registration_limiter)
-    except RateLimited as error:
-        raise HTTPException(429, headers={"Retry-After": str(error.retry_after)}) from None
+             db: DB) -> RegistrationResponse:
+    """Submit a synthetic applicant. Existing addresses receive the same reply."""
+    register_applicant(db, data, ip=request.client.host, scope=DEVELOPMENT_SCOPE,
+                       limiter=request.app.state.registration_limiter)
     return RegistrationResponse()
+
+
+@router.post("/login", openapi_extra=documentation(LoginRequest))
+def login(request: Request, response: Response, settings: Local,
+          data: Annotated[LoginRequest, Depends(login_body)], db: DB) -> dict[str, str]:
+    grant = sessions.login(db, data, settings, scope=DEVELOPMENT_SCOPE,
+                           ip=request.client.host, limiter=request.app.state.login_limiter)
+    token = tokens.issue(settings, grant.access)
+    remaining = grant.access.expires - tokens.now()
+    if remaining <= 0:
+        raise tokens.InvalidAccess()
+    cookies.write(response, settings, "anonymous")
+    cookies.write(response, settings, "access", token, remaining)
+    cookies.write(response, settings, "companion", grant.proof, remaining)
+    return {"message": "Signed in."}
+
+
+@router.get("/me")
+def me(identity: Annotated[sessions.Identity, Depends(current_user)]) -> dict[str, str]:
+    return {"email": identity.email, "role": identity.role}
+
+
+@router.post("/logout", status_code=204, openapi_extra=documentation())
+def logout(request: Request, settings: Local, db: DB) -> Response:
+    response = Response(status_code=204)
+    token = cookie(request, "access")
+    if not token:
+        return response  # Already signed out. No state change.
+    proof = csrf.submitted(request)
+    try:
+        access = tokens.verify(settings, token)
+        sessions.logout(db, access, DEVELOPMENT_SCOPE, cookie(request, "companion"), proof)
+    except tokens.InvalidAccess:
+        pass  # Expired or already revoked. Clear stale cookies only.
+    clear(response, settings)
+    return response

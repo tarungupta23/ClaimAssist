@@ -1,4 +1,4 @@
-# Includes password hashing, database runtime and migration tools for offline tests.
+# Includes JWT, password hashing, database runtime and migration tools for offline tests.
 -r requirements.txt
 pytest==9.2.0
 httpx==0.29.0

@@ -5,7 +5,7 @@ from app.core.config import ENV_FILE, Settings
 from app.main import create_app
 
 CREDENTIALS = ("DATABASE_URL", "DIRECT_DATABASE_URL", "MIGRATION_TEST_DATABASE_URL",
-               "DEVELOPMENT_BRANCH_ID", "MIGRATION_TEST_BRANCH_ID", "JWT_SECRET", "GEMINI_API_KEY")
+               "DEVELOPMENT_BRANCH_ID", "MIGRATION_TEST_BRANCH_ID", "CSRF_SECRET", "JWT_SECRET", "GEMINI_API_KEY")
 
 
 @pytest.fixture

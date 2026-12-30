@@ -7,6 +7,7 @@ from app.core.config import Settings
 from app.core.database import get_db
 from app.main import create_app
 from app.services import auth_service
+from tests.test_auth_core import enabled
 from tests.test_registration_service import DATA, failure
 
 PATH = "/auth/register"
@@ -15,12 +16,14 @@ BASE = "http://127.0.0.1:8000"
 
 @pytest.fixture
 def client(monkeypatch):
-    app = create_app(Settings(_env_file=None, app_env="development", database_url=None))
+    app = create_app(enabled())
     db = MagicMock()
     app.dependency_overrides[get_db] = lambda: db
     monkeypatch.setattr(auth_service, "hash_password", lambda _: "encoded-private-marker")
     with TestClient(app, base_url=BASE, client=("127.0.0.1", 4567)) as browser:
         browser.db = db
+        browser.headers["Origin"] = BASE
+        browser.headers["X-CSRF-Token"] = browser.get("/auth/csrf").json()["csrf_token"]
         yield browser
 
 
@@ -96,12 +99,12 @@ def test_safe_failures(client, caplog):
 
 def test_implicit_environment_disabled(monkeypatch):
     monkeypatch.delenv("APP_ENV", raising=False)
-    app = create_app(Settings(_env_file=None, database_url=None))
+    app = create_app(Settings(_env_file=None, database_url=None, auth_enabled=False))
     assert PATH not in app.openapi()["paths"]
 
 
 def test_disabled_in_production():
-    app = create_app(Settings(_env_file=None, app_env="production", database_url=None))
+    app = create_app(Settings(_env_file=None, app_env="production", database_url=None, auth_enabled=False))
     with TestClient(app) as browser:
         assert browser.post(PATH, json=DATA).status_code == 404
         assert PATH not in browser.get("/openapi.json").json()["paths"]

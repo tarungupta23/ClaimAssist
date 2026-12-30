@@ -8,7 +8,7 @@ _ATOM = r"[a-z0-9!#$%&'*+/=?^_`{|}~-]+"
 _LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
 
 
-class RegistrationRequest(BaseModel):
+class LoginRequest(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid", hide_input_in_errors=True, frozen=True)
 
     email: str = Field(max_length=320, repr=False, description="Synthetic ASCII .test address")
@@ -26,6 +26,15 @@ class RegistrationRequest(BaseModel):
             raise ValueError("Invalid synthetic address.")
         return f"{local}@{domain}"
 
+    @field_validator("password")
+    @classmethod
+    def bounded_password(cls, value: SecretStr) -> SecretStr:
+        if not 1 <= len(value.get_secret_value()) <= 128:
+            raise ValueError("Invalid password length.")
+        return value
+
+
+class RegistrationRequest(LoginRequest):
     @field_validator("password")
     @classmethod
     def password_policy(cls, value: SecretStr) -> SecretStr:
