@@ -44,6 +44,8 @@ def configure_responses(api: FastAPI) -> None:
             return health_report(request, connected=False)
         if is_web(request):
             return error_response(request, 503)
+        if request.url.path.startswith("/auth/"):
+            return error_response(request, 503)
         return JSONResponse(DatabaseFailure().model_dump(), status_code=503)
 
     @api.middleware("http")
@@ -60,6 +62,8 @@ def configure_responses(api: FastAPI) -> None:
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        if request.url.path.startswith("/auth/"):
+            response.headers["Cache-Control"] = "no-store"
         if is_web(request):
             response.headers["Cache-Control"] = "no-store"
             response.headers["Content-Security-Policy"] = (

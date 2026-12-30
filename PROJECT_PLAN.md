@@ -2,7 +2,7 @@
 
 Build a small working claim flow first. Extend it one tested step at a time. Read [requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [database design](docs/DATABASE_DESIGN.md), [working rules](AGENTS.md) and [progress](PROGRESS.md).
 
-Phase 2 is complete by owner confirmation, including the first local commit and GitHub push. Phase 3.1 design approved. Phase 3.2A adds [account mappings](docs/MODELS_GUIDE.md) only. Preserve the [server-rendered frontend](docs/ARCHITECTURE_DECISIONS.md). Phase 3.2C passed on migration-test. Phase 3.2D applied the same revision to development. Pause before authentication. The owner handles staging, commits and pushes in PowerShell.
+Phase 2 is complete by owner confirmation, including the first local commit and GitHub push. Phase 3.1 design approved. Phase 3.2A adds [account mappings](docs/MODELS_GUIDE.md) only. Preserve the [server-rendered frontend](docs/ARCHITECTURE_DECISIONS.md). Phase 3.2C passed on migration-test. Phase 3.2D applied the same revision to development. Phase 3.2E owner verification and push confirmed. Phase 3.3 complete. Pause before Phase 3.4. The owner handles staging, commits and pushes in PowerShell.
 
 | Phase | Work and learning goal | Acceptance criteria before moving on |
 |---|---|---|
@@ -28,7 +28,8 @@ Use the [schema dictionary](docs/DATABASE_DESIGN.md) and [integration review](do
 | 3.2B Identity migration | [Initial revision](docs/MIGRATIONS_GUIDE.md) with users first. Read-only comparison and offline SQL only. | One head, reviewed SQL both ways, unchanged test catalog. |
 | 3.2C Isolated enforcement (complete) | Verify the disposable branch before applying any revision. | Fresh isolated upgrade. Reject invalid roles, duplicate scoped emails, invalid session lifetimes and orphan grants. Check UTC timestamps, rollback, downgrade and re-upgrade. |
 | 3.2D Development (complete) | Verified both connection paths and applied only eb06819c63cc. | Empty account tables, matching ORM and revision, no drift, API and HTMX connected. |
-| Next in Phase 3 | Implement [sign-in](docs/AUTHENTICATION.md) and [permission checks](docs/ACCESS_CONTROL.md) after identity tests. Provide controlled bootstrap separately. | Test forced applicant registration, invalid JWTs, CSRF, role changes, revocation, throttling and HTMX denial. |
+| 3.3 Local registration (complete) | [Password hashing and applicant API](docs/REGISTRATION_GUIDE.md) | Offline API regression and verified rollback-only registration tests passed. |
+| 3.4 (pending approval) | Implement [sign-in](docs/AUTHENTICATION.md) and [permission checks](docs/ACCESS_CONTROL.md) after identity tests. Provide controlled bootstrap separately. | Test forced applicant registration, invalid JWTs, CSRF, role changes, revocation, throttling and HTMX denial. |
 | Phase 3 submission | Add policies referencing users, claims referencing users and policies, then claim_documents. Extend audit_logs with policy and claim FKs, revision and transition constraints after parents exist. | Idempotent synthetic seed, one submission and restricted [file access](docs/DOCUMENT_STORAGE.md). Keep submissions queued before processing exists. |
 | Phase 4 | Check vector extension. Add policy embedding metadata and policy_chunks after model and measured dimension are pinned. | Check version filtering, exact vector and text baselines and safe reindexing. |
 | Phases 5–6 | Add claim_extractions, its audit FK, claim_checks then check_citations. Add reviews after checks, coverage_balances after users and policies, settlements last. | Verify [lifecycle](docs/CLAIM_LIFECYCLE.md), [gate boundaries](docs/BUSINESS_RULES.md), evidence, stale writes, parallel retries and shared balances. |

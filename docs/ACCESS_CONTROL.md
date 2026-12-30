@@ -1,6 +1,6 @@
 # Least-privilege access control
 
-**Required boundaries.** Public registration creates applicants only. Administrators alone assign roles. Authentication does not grant access to arbitrary records. The matrix below is the recommended implementation of those boundaries. No real account or case data is enabled yet.
+**Required boundaries.** Public registration creates applicants only. Administrators alone assign roles. Authentication does not grant access to arbitrary records. The matrix below is the recommended implementation of those boundaries. [Local registration](REGISTRATION_GUIDE.md) fixes role to applicant and active to true in the service. The router supplies a stable local development cohort. Clients cannot submit scope, privileges or account identifiers. No login or case access is granted.
 
 **Role-based access control (RBAC)** answers whether a role may perform an operation. Ownership, reviewer assignment, current status, policy version and trusted demo scope narrow that decision further. Default deny. A reviewer permitted to read claim A cannot replace its id with claim B and inherit access.
 

@@ -1,5 +1,23 @@
 # ClaimAssist progress
 
+**Phase 3.3 complete · 30 December 2026 · local applicant registration**
+
+## Phase 3.3C — REST API and final verification
+
+- Added backend/app/routers/auth.py, backend/tests/test_registration_api.py, backend/tests/test_registration_live.py and docs/REGISTRATION_GUIDE.md. Updated backend/app/main.py, core/responses.py, core/security.py, tests/test_security.py, backend/requirements-dev.txt, README.md, PROJECT_PLAN.md, this handoff and docs/AUTHENTICATION.md, ACCESS_CONTROL.md and ARCHITECTURE.md.
+- Explicit development and loopback only, JSON up to 4096 bytes, generic HTTP 200 for new and duplicate applicants. Fixed local scope, two concurrent Argon2 slots and bounded single-process throttling. Blocklist is project-authored and limited. No JWT, login, frontend form, account provisioning outside rolled-back tests or migrations.
+- API stage passed 24 targeted tests. Final offline suite passed 160 with zero failures and 24 intentional live skips, including all 99 prior tests. Existing Starlette HTTPX warning. pip check clean. Loopback Uvicorn served eight GET checks including Swagger, documented registration, connected health and HTMX. Graceful shutdown. No manual development registration or browser form testing because writes were prohibited and no UI changed.
+- Three opt-in registration tests passed only on verified migration-test. Account and audit atomicity, hash preservation, scoped duplicates and contention verified. Competing insert timed out on lock and succeeded after rollback. Committed-winner contention deferred because only rollback cleanup was authorized. Independent final counts were zero users, sessions and audit rows, one tracking row. No production access, development writes, secret changes or Git writes.
+- Verified 134 local links and diagram consistency. Git whitespace check passed with Windows line-ending notices. No blockers. Wait for Phase 3.4 authorization before JWT authentication.
+
+## Phase 3.3B · 30 December 2026
+
+Added backend/app/schemas/auth.py, services/auth_service.py and backend/tests/test_registration_service.py. 22 offline tests passed covering synthetic validation, atomic account and audit work, scoped duplicate handling and throttling. Live checks deferred until API tests. Next development route.
+
+## Phase 3.2E and 3.3A · 30 December 2026
+
+Owner confirmed manual development table verification and the third commit and GitHub push. Initial local status clean. Added core/security.py and tests/test_security.py under backend, pinned Argon2 dependencies in backend/requirements.txt. pip check clean and 13 password tests passed. Selected 64 MiB, three passes and one lane after serial and two-worker benchmarks. No credentials changed. Next registration service.
+
 **Phase 3.2D complete · 30 December 2026 · development account schema verified**
 
 - Updated backend/.env.example, backend/app/core/config.py, backend/app/core/migration_target.py, backend/alembic/env.py, backend/tests/test_branch.py and test_system.py. Added backend/tests/test_development.py. Updated README.md, PROJECT_PLAN.md, this log and docs/ARCHITECTURE.md, DATABASE_DESIGN.md, DATABASE_SETUP.md, MIGRATIONS_GUIDE.md and MODELS_GUIDE.md.

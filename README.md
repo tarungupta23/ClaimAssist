@@ -8,6 +8,7 @@ ClaimAssist is a student engineering project exploring how a reviewer could veri
 
 | Implemented | Planned |
 |---|---|
+| [Local applicant registration](docs/REGISTRATION_GUIDE.md) with Argon2id, throttling and atomic auditing | Login, session cookies and CSRF protection |
 | Seven server-rendered pages, including separate applicant and reviewer previews | Authenticated accounts, role checks and claim ownership |
 | Disabled claim form, empty tables and unavailable statistics | Private uploads, corrections and review history |
 | JSON health endpoints and a development-only HTMX status panel | Structured extraction, hybrid policy search, reranking and cited explanations |
@@ -101,18 +102,19 @@ In a Git checkout the last command should return the ignored path. Keep credenti
 ### 3. Start the application
 
 ```powershell
-.\backend\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000 --no-access-log
+.\backend\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000 --no-access-log --no-proxy-headers
 ```
 
 Visit [the local home page](http://127.0.0.1:8000/app). Choose **Explore Dashboard** or **Reviewer preview**. Press **Ctrl+C** in the server terminal to stop it.
 
-| GET path | Purpose |
+| Endpoint (GET unless specified) | Purpose |
 |---|---|
 | `/app` | Landing page and planned workflow |
 | `/app/dashboard`, `/app/policies`, `/app/claims`, `/app/claims/new` | Applicant previews |
 | `/app/reviewer`, `/app/review-queue` | Public layouts with no case data or reviewer privileges |
 | `/app/health` | Development-only HTML fragment requested by **Refresh status** |
 | `/`, `/health` | API welcome and independent application liveness |
+| `POST /auth/register` | Local JSON only with explicit APP_ENV=development. Submissions can create persistent accounts. See [registration guide](docs/REGISTRATION_GUIDE.md) before testing. |
 | `/health/db` | Pooled database query. Returns 200 when connected and 503 when unavailable |
 | `/docs`, `/redoc`, `/openapi.json` | Swagger UI, ReDoc and API schema |
 
@@ -138,7 +140,7 @@ The probe runs read-only checks for connectivity, PostgreSQL and extension versi
 
 ## Roadmap and evaluation boundaries
 
-1. After separate authorization, introduce synthetic accounts, secure sign-in, ownership checks and private text PDFs up to 5 MB each.
+1. After separate authorization, introduce secure sign-in, ownership checks and private text PDFs up to 5 MB each.
 2. Combine keyword and vector retrieval, rerank clauses and check citations against the authorized policy version.
 3. Use Python and Decimal for validation. Require verified evidence, reviewer confirmation and no unresolved flags. Limit automatic simulation to cases with sufficient coverage and both requested and verified eligible amounts within the inclusive INR 25,000 cap and deduct fictional coverage at most once.
 4. Compare retrieval variants on isolated synthetic datasets. Keep labels, private reports and detailed monitoring outside the public application. The planned local Streamlit dashboard will bind to 127.0.0.1 and read only sanitized views over TLS and local reports. Live signals cannot establish accuracy.

@@ -26,7 +26,7 @@ Laptop only
 
 ## Phase 3.2A implementation review
 
-The UI, API and connection infrastructure are present. All identity, upload and claim operations below remain planned. Keep synchronous SQLAlchemy 2.x and psycopg 3 with the existing pooled Neon URL, TLS options, short pool wait, pre-ping and lifespan disposal. Direct connections remain reserved for Alembic and explicit diagnostics.
+The UI, API and connection infrastructure are present. [Applicant registration](REGISTRATION_GUIDE.md) is available only in explicit local development. Login, uploads and claims remain planned. Keep synchronous SQLAlchemy 2.x and psycopg 3 with the existing pooled Neon URL, TLS options, short pool wait, pre-ping and lifespan disposal. Direct connections remain reserved for Alembic and explicit diagnostics.
 
 | Existing behavior | Required integration before use |
 |---|---|
@@ -41,11 +41,11 @@ The [schema dictionary](DATABASE_DESIGN.md) and [migration order](../PROJECT_PLA
 
 ## HTTP contract (p. 8)
 
-The existing application exposes GET /, GET /health (liveness only), GET /health/db (pooled database readiness), /docs, /redoc and /openapi.json. The planned business routes below use the /api/v1 prefix. Paths sharing a row inherit the same identity checks.
+The existing application exposes GET /, GET /health (liveness only), GET /health/db (pooled database readiness), /docs, /redoc and /openapi.json. POST /auth/register uses bounded JSON, generic HTTP 200 responses and an atomic applicant and audit transaction. The planned business routes below use the /api/v1 prefix. Paths sharing a row inherit the same identity checks.
 
 | Actor | Routes |
 |---|---|
-| Public and authenticated self | POST /auth/register, POST /auth/login, GET /auth/me and proposed POST /auth/logout (last two authenticated) |
+| Public and authenticated self | POST /auth/login, GET /auth/me and proposed POST /auth/logout (last two authenticated) |
 | Authorized users | GET /policies, GET /claims, GET /claims/{id}/report, GET /claims/{id}/settlement with scoped fields |
 | Authorized reviewer with policy management permission | POST /policies, POST /policies/{id}/index |
 | Applicant | POST /claims, POST /claims/{id}/documents for own editable claim |
