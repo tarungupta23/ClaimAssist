@@ -5,7 +5,8 @@ from alembic.util import CommandError
 from app.core.config import Settings
 from app.core.database import Base, build_engine
 
-# Import future model modules here to register their tables before autogeneration.
+from app import models  # noqa: F401 - register mappings on the shared Base
+
 target_metadata = Base.metadata
 
 

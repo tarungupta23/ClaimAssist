@@ -11,7 +11,7 @@ ClaimAssist is a student engineering project exploring how a reviewer could veri
 | Seven server-rendered pages, including separate applicant and reviewer previews | Authenticated accounts, role checks and claim ownership |
 | Disabled claim form, empty tables and unavailable statistics | Private uploads, corrections and review history |
 | JSON health endpoints and a development-only HTMX status panel | Structured extraction, hybrid policy search, reranking and cited explanations |
-| Read-only Neon connection checks and Alembic configuration | Application tables, reviewed migrations and deterministic claim rules |
+| Read-only Neon connection checks and [three account models](docs/MODELS_GUIDE.md) registered with Alembic | Application tables, reviewed migrations and deterministic claim rules |
 | Automated tests for routing, safety boundaries and failures | Offline benchmarks, sanitized monitoring, private dashboard and native release |
 
 There are no live claims, deployed services or measured AI results. A browser and Python are enough to explore the previews without credentials.
@@ -137,7 +137,7 @@ The probe runs read-only checks for connectivity, PostgreSQL and extension versi
 
 1. Introduce reviewed migrations, synthetic accounts, secure sign-in, ownership checks and private text PDFs up to 5 MB each.
 2. Combine keyword and vector retrieval, rerank clauses and check citations against the authorized policy version.
-3. Use Python and Decimal for validation. Require verified evidence, reviewer confirmation and no unresolved flags. Limit automatic simulation to eligible cases within the inclusive INR 25,000 cap and deduct fictional coverage at most once.
+3. Use Python and Decimal for validation. Require verified evidence, reviewer confirmation and no unresolved flags. Limit automatic simulation to cases with sufficient coverage and both requested and verified eligible amounts within the inclusive INR 25,000 cap and deduct fictional coverage at most once.
 4. Compare retrieval variants on isolated synthetic datasets. Keep labels, private reports and detailed monitoring outside the public application. The planned local Streamlit dashboard will bind to 127.0.0.1 and read only sanitized views over TLS and local reports. Live signals cannot establish accuracy.
 5. Verify safety and reproducibility before a native release. No deployment has taken place.
 

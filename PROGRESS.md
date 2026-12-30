@@ -1,6 +1,28 @@
 # ClaimAssist progress
 
-**Phase 2.6A complete · 30 December 2026 · pre-commit audit**
+**Phase 3.2A complete · 30 December 2026 · account mappings only**
+
+## Phase 3.2A — SQLAlchemy account models
+
+- Added backend/app/models/common.py, user.py, auth_session.py and audit_log.py, backend/tests/test_models.py and docs/MODELS_GUIDE.md. Updated backend/app/core/database.py, backend/app/models/__init__.py and backend/alembic/env.py. Reused one Base with named constraints, scoped composite keys and read-only audit joins. No engine or dependency changes.
+- Updated README.md, PROJECT_PLAN.md, this log and docs/ARCHITECTURE.md, ARCHITECTURE_DECISIONS.md, DATABASE_DESIGN.md, DATABASE_SETUP.md, REQUIREMENTS.md, AUTHENTICATION.md, ACCESS_CONTROL.md, BUSINESS_RULES.md and DOCUMENT_STORAGE.md. Owner and mentor confirmed both cap checks, manual review for insufficient coverage, account security, scoped isolation and the other decisions in decision 002. Earlier open questions below are historical.
+- Offline pytest passed 51 tests including all 40 previous cases. Corrected an initial test expectation for primary key names. Confirmed PostgreSQL SQL compilation, mapper configuration, mocked Alembic discovery, FastAPI lifespan, API, templates, assets and HTMX through TestClient. Existing Starlette HTTPX deprecation only. Checked 109 local links, 25 diagram references and eight lifecycle states.
+- No browser run because UI code was unchanged. No live database checks, revisions, DDL or data writes by design. PostgreSQL enforcement remains unverified. No authentication or settlement behavior added. Prior Phase 3.1 changes remain unstaged for the owner. No Phase 3.2A blockers. Await Phase 3.2B authorization, then confirm disposable development isolation and role privileges before preparing the first migration.
+
+## Phase 3.1 — schema and authentication architecture
+
+- Updated AGENTS.md with the owner's PowerShell Git workflow, PROJECT_PLAN.md with staged migration dependencies and acceptance criteria, this log, docs/ARCHITECTURE.md, docs/ARCHITECTURE_DECISIONS.md and docs/DATABASE_DESIGN.md. Added docs/AUTHENTICATION.md, docs/ACCESS_CONTROL.md, docs/BUSINESS_RULES.md, docs/CLAIM_LIFECYCLE.md and docs/DOCUMENT_STORAGE.md.
+- Reviewed the original 22-page specification, existing documentation, settings, pooled session handling, direct Alembic configuration and web routes. The PDF fingerprint still matches the Phase 1 record. Proposed 13 application tables plus isolated monitoring.run_metrics. Deferred optional events and vector dimensions. Checked Python 3.11 library metadata and official security references. No versions installed or tested.
+- Checked 93 local Markdown links, all 25 proposed foreign keys against the ER diagram and the eight claim states against the transition table. No Mermaid renderer available for visual validation. No tests, database connections, migrations, credential work or deployment because this phase changes documentation only.
+- Open decisions include requested versus eligible cap handling, partial coverage, policy terms, duplicate scope, storage retention, authorization and session defaults. No implementation authorized. Next proposed Phase 3.2 covers users, auth_sessions and the account portion of audit_logs with one reviewed development-only migration and isolated tests. Wait for instructions.
+
+## Phase 2.6B and 2.6C — owner confirmation recorded 30 December 2026
+
+- **2.6B complete.** The owner confirmed personally creating the first local Git commit.
+- **2.6C complete.** The owner confirmed pushing to GitHub and synchronizing main with origin/main. Read-only inspection at the start of Phase 3.1 showed a clean main tracking origin/main without reported divergence. No remote fetch performed. Phase 2 is complete.
+- Staging, commits and pushes remain owner-operated in PowerShell. Earlier instructions to pause and pre-commit repository counts below are historical.
+
+## Phase 2.6A archive
 
 - Updated .gitignore for local databases, secrets, editor state, screenshots, logs and exports. Reworked README.md for a fresh Windows checkout and one native service. Updated PROJECT_PLAN.md with Phase 3 decisions, clarified the private PDF in docs/REQUIREMENTS.md and removed machine-specific details from this log.
 - Git main has no commits, remotes, tracked or staged files. Both author fields are configured. Reviewed 65 untracked candidates. No apparent embedded credentials or duplicate nonempty files. The local environment file is ignored and its example has blank secret placeholders. Git checks covered 31 ignored and 70 allowed paths. All 62 local Markdown links resolved. Original PDF fingerprint unchanged.

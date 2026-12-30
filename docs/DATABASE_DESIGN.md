@@ -1,35 +1,155 @@
-# PostgreSQL design
+# ClaimAssist database design
 
-Logical schema for later Alembic migrations, based on pp. 7, 19–21. Development uses [Neon PostgreSQL with pgvector](DATABASE_SETUP.md). The tables below are planned. Use UUID primary key id, UTC created_at and updated_at on mutable rows, DATE for policy dates, NUMERIC(14,2) for INR, Decimal in Python. Reject negative amounts and excessive precision. Required unless marked ?. Arrow means foreign key. Check status values and index foreign keys. Restrict deletion of referenced history.
+**Phase 3.2A, 30 December 2026.** The [three account mappings](MODELS_GUIDE.md) exist in Python only. This is a target design, not an inventory of deployed tables. Only the [first migration slice](../PROJECT_PLAN.md) is recommended next. See [connection setup](DATABASE_SETUP.md) for existing infrastructure.
 
-## Application tables
+## How this maps to the specification
 
-| Table | Columns and constraints |
-|---|---|
-| users | email unique normalized, password_hash, role (applicant/reviewer/admin), active, demo_session_id for scope |
-| policies | title, version, valid_from, valid_to, limit_amount, rules_json JSONB, private_key, index_status, embedding_model, dimension, verified_by? → users, verified_at?. Unique title/version, ordered dates, positive limit |
-| policy_chunks | policy_id → policies, page positive, clause, chunk_key, text, embedding vector(d), search_vector tsvector. Unique (policy_id, chunk_key) |
-| claims | applicant_id → users, policy_id → policies, status, revision, claimed_amount?, extracted_json?, verified_fields_json?, eligible_amount?, current_run_id?, retrieved_chunk_ids?, reason_code? |
-| claim_documents | claim_id → claims, type, private_path unique opaque key, hash, invoice_id?, revision. Index hash and normalized invoice ID without uniqueness so duplicates can be flagged |
-| findings | claim_id → claims, revision, run_id, rule, result (pass/fail/unknown), detail, chunk_id? → policy_chunks. One row per linked citation or uncited rule |
-| reviews | claim_id → claims, reviewer_id → users, revision, decision, notes, verified_fields, verified_policy, evidence_confirmed. Append only |
-| coverage_balances | applicant_id → users, policy_id → policies, initial_amount, remaining_amount. Unique applicant/policy, remaining between zero and initial |
-| risk_flags | claim_id → claims, revision, rule, evidence, review_status, resolution_review_id? → reviews. Require same-claim review and reason to resolve |
-| settlements | claim_id → claims UNIQUE, coverage_id → coverage_balances, review_id → reviews, amount positive, balance_after nonnegative, status fixed to simulated, created_at. Immutable |
+Physical page 7 lists ten core tables. Keep users, policies, policy_chunks, claims, claim_documents, reviews, coverage_balances and settlements. Represent findings and risk flags as typed claim_checks with resolution history in reviews. Add auth_sessions for revocation, claim_extractions for repeatable per-run snapshots, check_citations for multiple sources per check and audit_logs for transitions and administrative actions. That gives **13 application tables**. Pages 19–20 add one isolated metrics table. Defer optional run_events until a specific diagnostic gap exists.
 
-One applicant and one policy version each have many claims and balances. Each version owns many chunks. Each claim has many documents, findings, reviews and flags. Each chunk can support many findings. A reviewer writes many reviews. One balance funds many simulations, each claim has zero or one. Match the balance to the claim's applicant and version inside the transaction. Check cited chunk membership against claim policy and run. Scope demo accounts by session and share only the fictional policy. Never expose matching claims through duplicate details.
+One assignment column plus audited changes suffices for one active reviewer. Build reports from the selected run, checks, citations and reviews. A separate report copy, flag table, assignment table, lookup table for three roles and persistent refresh tokens would duplicate state. The uploaded policy belongs to its version. Claim files belong to a claim.
 
-Add queue index (status, created_at), owner history (applicant_id, created_at), flag index (claim_id, review_status), policy filter, GIN full-text and pgvector cosine index with pinned dimension. Verify filtered search against exact results on the small corpus. Freeze versioned text and rules after indexing. Validate JSONB with typed schemas and keep canonical amounts relational.
+## Reading the dictionary
 
-## State and concurrency
+These conventions are part of every table definition below.
 
-1. Draft → submitted → extracted → checked → awaiting review. Any uncertainty routes to review or correction. Reviewer can request correction, decline or verify. Changes increment revision, invalidate prior verification and require new screening. Preserve old findings and decisions. Reject stale transitions with 409. Settled and declined are terminal.
-2. For automatic simulation or retry, begin one transaction. Lock claim then matching balance FOR UPDATE in consistent order. If settlement exists, return it unchanged. Require all document, review and flag edits to lock the claim too.
-3. Re-read latest revision, reviewer evidence, policy, required fields, dates, limits, totals, duplicate checks, unresolved flags and balance. Serialize duplicate checks for shared invoice/hash keys within demo scope when processing concurrent submissions. Block on uncertainty. Apply [cap assumptions](REQUIREMENTS.md).
-4. Failed gate records review reason without deduction. Otherwise calculate min(eligible expenses, remaining amount), require positive amount, insert unique settlement, deduct once and set simulated status atomically. Roll back on any failure. On uniqueness conflict reload committed result. Test simultaneous retries and different claims sharing a balance.
+- Each application table has `id UUID PRIMARY KEY` generated by Python UUID4 on insert and `created_at TIMESTAMPTZ DEFAULT now()`. Add `updated_at TIMESTAMPTZ DEFAULT now()` only to users, policies, claims and coverage_balances. Services update it on every mutation. Use aware UTC instants and DATE for treatment and coverage days. The separate monitoring table uses its own key and time.
+- Columns are NOT NULL with no default unless marked `?` (nullable, default NULL) or `=value`. FK arrows target the named table's id unless a composite target is specified. All FKs use ON DELETE RESTRICT and unchanged keys. No ORM delete cascades. No implicit uniqueness or checks beyond those listed here. All required text identifiers must be nonblank. All JSONB documents must be objects unless specified as arrays. Require typed, bounded Pydantic schemas before writes.
+- PKs and UNIQUE create indexes. Add a B-tree for each FK unless already a leading index prefix. Extra indexes are listed per table. Prefer explicit named constraints and TEXT with CHECK lists for evolving states over native enums. Use UUIDs consistently for opaque references across requests, fixtures and runs. Their larger indexes are acceptable here. An identifier never authorizes access.
+- `money` below means PostgreSQL NUMERIC(14,2), SQLAlchemy Numeric(14, 2, asdecimal=True), Python Decimal. Up to 12 whole digits and two paise digits. Check finite, nonnegative values, explicitly excluding NaN. Reject fractional paise before PostgreSQL can round. All revision, attempt, page, rank and version numbers are positive INTEGER unless noted.
+- Map UUID to Uuid(as_uuid=True), TIMESTAMPTZ to DateTime(timezone=True), DATE to Date, BYTEA to LargeBinary, JSONB and TSVECTOR to PostgreSQL dialect types. Use Mapped with explicit nullable annotations. Keep joins, dates, monetary decisions, ownership, status, flags and identifiers relational. JSONB holds variable layouts, line items, structured rule settings and snapshots. Never query a model response as authoritative money.
+- **Case retention** below means no routine hard deletes. Keep the synthetic case and evidence together until an authorized environment reset or approved retention purge. Purge children first and reconcile private objects. No deletion of history by web roles. Proposed time windows remain configurable and require confirmation.
 
-## Monitoring schema
+## Identity and access
 
-monitoring.run_metrics has run_id UUID primary key, occurred_at, model_version, config_version, status, policy_version, retrieval_ms, rerank_ms, generation_ms, total_ms, chunk_count, token_count if returned, schema_failure_count, citation_ids_valid, abstained, review_outcome, gate_result, settlement_outcome and error_code. Allow null for unexecuted stages. Use bounded codes, booleans and nonnegative counts. Index occurred_at and (config_version, occurred_at). Update later outcomes by opaque run ID. No user or claim identifiers, raw errors, documents, amounts, prompts, reasoning, credentials or token values. Optional run_events deferred.
+### users — security principal and owner
 
-Separate schema owner controls migrations, grants and owner-only pruning beyond proposed 30 days. Revoke public access. App has limited write grants for metrics. Dedicated laptop role gets connection, schema usage and SELECT on explicit sanitized views over TLS only. Deny base tables, application data, writes and object creation. Verify grants with actual denied operations in a disposable test database. Keep offline labels, fixtures and reports outside demo storage.
+- Columns: `scope_id UUID, email TEXT, password_hash TEXT, role TEXT='applicant', active BOOLEAN=true`.
+- UNIQUE(scope_id,email) and UNIQUE(scope_id,id) for scoped references. Reject whitespace in email and blank password hashes. CHECK email equals lower(trim(email)) for the ASCII MVP and role in applicant, reviewer, admin. Index (scope_id,role,active). Scope is an opaque server-issued demo cohort, shared by its synthetic participants, independent of a login session. One fixed local development cohort. Never accept a scope from a submitted field.
+- Owns sessions, claims and balances. Also identifies reviewers and administrative actors. Deactivate and revoke rather than delete. Retain references through case retention.
+
+### auth_sessions — one revocable access grant per sign-in
+
+- Columns: `scope_id UUID, user_id UUID → users, expires_at TIMESTAMPTZ, revoked_at TIMESTAMPTZ?, csrf_digest BYTEA`. Session id doubles as JWT jti. Never persist the JWT or raw CSRF token.
+- CHECK expires_at > created_at, revoked_at absent or ≥ created_at, digest length 32 bytes. The composite FK (scope_id,user_id) targets users(scope_id,id) with a matching child index. Index (user_id,expires_at) where revoked_at IS NULL and index expires_at. No additional unique key. Revocation is one-way. Purge expired rows after a proposed 24-hour grace period. A missing row always denies access.
+
+## Policy and submission
+
+### policies — immutable versions of the one fictional product
+
+- Columns: `version INTEGER, title TEXT, valid_from DATE, valid_to DATE, limit_amount money, rules_json JSONB, storage_key UUID, source_hash BYTEA, size_bytes INTEGER, index_status TEXT='pending', verified_by UUID? → users, verified_at TIMESTAMPTZ?, embedding_model TEXT?, dimension INTEGER?`.
+- UNIQUE(version), UNIQUE(storage_key). CHECK ordered inclusive dates, positive limit, 32-byte hash, size 1–5,000,000 bytes, status in pending/indexing/ready/failed/retired, paired verifier and time, paired model and positive dimension. Ready requires verification and model metadata. Index (index_status,version).
+- Share only approved read-only versions across demo scopes. Freeze source, dates, rules and model configuration on publication. Corrections create a new version. Retire from new selection while retaining old versions for referenced claims. One version owns many chunks, claims and balances.
+
+### policy_chunks — page-bound evidence
+
+- Columns: `policy_id UUID → policies, chunk_key TEXT, page INTEGER, clause TEXT, start_offset INTEGER, end_offset INTEGER, body TEXT, embedding VECTOR(d), search_vector TSVECTOR`. Generate search_vector from body with a fixed PostgreSQL text-search configuration, proposed english.
+- UNIQUE(policy_id,chunk_key). CHECK start_offset ≥ 0 and end_offset > start_offset. Use page-local half-open character offsets. Index (policy_id,page), GIN(search_vector). Begin with exact filtered cosine search. Add a cosine vector index only after comparing filtered results against exact search.
+- **d is unresolved.** Choose and pin the model, verify its actual output length and pgvector support, then use that fixed dimension in both the migration and SQLAlchemy Vector(d). Reject incompatible vectors. Preserve older indexes during a model change via a separately reviewed migration. No vector column in Phase 3. Retain with version.
+
+### claims — current submission and workflow state
+
+- Columns: `applicant_id UUID → users, reviewer_id UUID? → users, policy_id UUID → policies, status TEXT='draft', revision INTEGER=1, requested_amount money?, treatment_start DATE?, treatment_end DATE?, submitted_at TIMESTAMPTZ?, reason_code TEXT?`.
+- CHECK status in draft/submitted/processing/needs_information/under_review/verified/settled/declined, positive request when present, paired ordered treatment dates. Outside draft require request, dates and submitted_at. Require reviewer for verified, settled or declined. CHECK reviewer differs from applicant when assigned. No extra uniqueness. Index (applicant_id,created_at), (reviewer_id,status,created_at) and (status,created_at).
+- Policy and applicant fixed at creation. Service enforces role, same scope and assignment. Revision changes invalidate old results. Prior submitted values and document references are recorded in immutable run snapshots, with transition metadata in audit_logs. Case retention.
+
+### claim_documents — private original metadata
+
+- Columns: `claim_id UUID → claims, revision INTEGER, kind TEXT, storage_key UUID, sha256 BYTEA, size_bytes INTEGER, invoice_normalized TEXT?`.
+- UNIQUE(storage_key). CHECK kind in claim_form/hospital_bill/discharge_summary, size 1–5,000,000, digest length 32. Index (claim_id,revision,kind), sha256 and invoice_normalized where present. Neither duplicate key is unique. SHA-256 of original bytes uses 32 binary bytes instead of 64 hex characters.
+- Multiple documents per revision. For this small MVP a correction submits a complete new set. Never mutate original bytes. Only a validated invoice lookup value may be populated during processing, with changes audited. Compare multiple invoice references from structured items too. Case retention and [private storage rules](DOCUMENT_STORAGE.md).
+
+## Processing and decisions
+
+### claim_extractions — one processing attempt for a submitted bundle
+
+- Columns: `claim_id UUID → claims, revision INTEGER, attempt INTEGER, status TEXT='running', input_snapshot JSONB, fields JSONB?, retrieved_ids JSONB?, model_version TEXT?, config_version TEXT, finished_at TIMESTAMPTZ?, error_code TEXT?, telemetry_id UUID?`. The id is the private business run identifier. Add UNIQUE(telemetry_id) only with monitoring in Phase 8. Generate that optional opaque correlation value independently before metrics delivery. No cross-schema FK or dependency on successful delivery.
+- UNIQUE(claim_id,revision,attempt). CHECK status in running/complete/failed, running iff unfinished, finish ≥ creation, failed requires a bounded error code, complete requires fields and retrieved_ids. The latter is an ordered JSON array of selected chunk UUIDs, possibly empty. Partial unique index (claim_id) where running. Index (status,created_at) for abandoned runs.
+- Snapshot request, dates, policy version, actual document ids and any correction inputs. Keep structured synthetic values and explicit unknowns, never raw prompts. Preserve attempts after finalization. Highest attempt for current revision is authoritative only if complete. Case retention.
+
+### claim_checks — rule findings, evidence and discrepancies
+
+- Columns: `run_id UUID → claim_extractions, rule_code TEXT, kind TEXT, result TEXT, detail TEXT, evidence_required BOOLEAN=true, explanation TEXT?`.
+- UNIQUE(run_id,rule_code). CHECK kind in eligibility/completeness/discrepancy/evidence and result in pass/fail/unknown. Index (run_id,kind,result). One aggregated result per configured rule per attempt. A failed or unknown discrepancy check is an open flag until resolved by a review. Missing required rows also block automation.
+- Store safe structured reason codes and bounded reviewer-facing text. Derive flag status from review history. Never edit a failed check to pass. A resolved issue still needs a fresh passing check before simulation. Case retention.
+
+### check_citations — exact sources supporting a check
+
+- Columns: `check_id UUID → claim_checks, chunk_id UUID → policy_chunks, rank INTEGER`. UNIQUE(check_id,chunk_id) and UNIQUE(check_id,rank). CHECK rank between 1 and 5. Index chunk_id.
+- This junction connects many checks to many chunks. Verify run membership and policy version in the service. Read page and clause from the immutable chunk. Keep with checks for case retention.
+
+### reviews — append-only reviewer decisions
+
+- Columns: `claim_id UUID → claims, revision INTEGER, run_id UUID? → claim_extractions, reviewer_id UUID → users, decision TEXT, reason_code TEXT, notes TEXT?, resolved_check_id UUID? → claim_checks, verified_fields JSONB?, eligible_amount money?, policy_confirmed BOOLEAN=false, evidence_confirmed BOOLEAN=false`.
+- CHECK decision in request_info/resolve/verify/decline. Resolve iff resolved_check_id present. Resolve and verify require a run. Verify requires non-null verified_fields, both confirmations and explicitly non-null positive eligible_amount. Other decisions leave eligible_amount NULL. UNIQUE(resolved_check_id) permits many NULLs. Index (claim_id,revision,created_at) and unique partial index (run_id) where decision is verify.
+- Require a current assigned reviewer, same claim/revision/run and matching discrepancy for resolution. Confirmed inputs must match those checked. Corrections require new checks. Eligible amount is authoritative only on the current verification. Case retention.
+
+### coverage_balances — shared coverage per applicant and version
+
+- Columns: `applicant_id UUID → users, policy_id UUID → policies, initial_amount money, remaining_amount money`. UNIQUE(applicant_id,policy_id). CHECK initial_amount > 0 and remaining_amount ≤ initial_amount. Index policy_id.
+- Initialize once from reviewed coverage terms. Never refill on retry. One balance can fund multiple claims. No deletion or reset while referenced. Retain with case history.
+
+### settlements — final simulated deduction
+
+- Columns: `claim_id UUID → claims, coverage_id UUID → coverage_balances, review_id UUID → reviews, amount money, balance_after money, status TEXT='simulated'`.
+- UNIQUE(claim_id), UNIQUE(review_id). CHECK status = simulated and 0 < amount ≤ 25000.00. Index (coverage_id,created_at). The amount check is only a final ceiling. Python enforces the stricter pre-balance gate under lock.
+- Match balance owner/version and verification to the locked claim. Append once, no updates or ordinary deletes. Case retention.
+
+### audit_logs — private history, separate from telemetry
+
+**Implemented subset.** Only common id and created_at plus scope_id, actor_id, subject_user_id, event_code and reason_code. Subject is required until other targets exist. Actor and subject each reference users(scope_id,id) with scope first and matching indexes. Also index (scope_id,created_at). Restrict key changes and deletion. See the [audit rules](MODELS_GUIDE.md).
+
+- Future full columns: `scope_id UUID, actor_id UUID? → users, subject_user_id UUID? → users, claim_id UUID? → claims, policy_id UUID? → policies, revision INTEGER?, event_code TEXT, from_status TEXT?, to_status TEXT?, reason_code TEXT?, run_id UUID? → claim_extractions`.
+- CHECK at least one subject user, policy or claim present. Claim events require revision. State changes require a claim, valid lifecycle codes and a destination. Allow absent actor only for identified system actions. Use allowlisted event codes for bootstrap, account, assignment, submission, processing, review, simulation and access. No additional unique key. Index (claim_id,created_at), (scope_id,created_at) and other FKs per convention.
+- Store opaque references and codes only. No document contents, tokens or arbitrary error text. Append in the business transaction. Preserve through case retention. Add optional claim, policy and run references only when their tables exist.
+
+## Cross-table invariants
+
+Simple [PostgreSQL constraints](https://www.postgresql.org/docs/18/ddl-constraints.html) enforce row shape and uniqueness. A foreign key alone cannot prove current reviewer authority. Every write service must read the relationship chain inside its transaction, reject mismatched scope, owner, policy, revision, assignment or run, and prevent stale updates. Do not grant clients direct SQL writes. Test forged cross-links, including attempts to pair a valid review with another claim. [Business rules](BUSINESS_RULES.md) define the final locked recheck.
+
+## Entity relationships
+
+```mermaid
+erDiagram
+    users ||--o{ auth_sessions : signs_in
+    users o|--o{ policies : verifies
+    policies ||--o{ policy_chunks : contains
+    users ||--o{ claims : owns
+    users o|--o{ claims : assigned_reviewer
+    policies ||--o{ claims : governs
+    claims ||--o{ claim_documents : includes
+    claims ||--o{ claim_extractions : processes
+    claim_extractions ||--o{ claim_checks : produces
+    claim_checks ||--o{ check_citations : cites
+    policy_chunks ||--o{ check_citations : supports
+    claims ||--o{ reviews : receives
+    users ||--o{ reviews : writes
+    claim_extractions o|--o{ reviews : informs
+    claim_checks o|--o| reviews : resolution
+    users ||--o{ coverage_balances : holds
+    policies ||--o{ coverage_balances : defines
+    claims ||--o| settlements : records
+    reviews ||--o| settlements : authorizes
+    coverage_balances ||--o{ settlements : funds
+    users o|--o{ audit_logs : acts
+    users o|--o{ audit_logs : subject
+    claims o|--o{ audit_logs : traces
+    policies o|--o{ audit_logs : concerns
+    claim_extractions o|--o{ audit_logs : correlates
+    monitoring_run_metrics
+```
+
+Read `||` as exactly one, `o|` as zero or one and `o{` as zero or many. An applicant owns many claims, each tied to one policy version. A reviewer may have several assignments, while an unassigned claim has none. Reassigning changes one pointer and records history. Each submission may have several documents and multiple processing attempts. A check can cite several passages and a passage can support many checks. One resolution review can address one flag. A claim has at most one simulated settlement, tied to one verifying review and one shared balance. Audit events link the people and records involved. The isolated entity represents monitoring.run_metrics with no business FK.
+
+## Monitoring schema and isolation
+
+### monitoring.run_metrics — allowlisted operational signals only
+
+This table replaces the application defaults. `run_id UUID PRIMARY KEY` is a fresh random telemetry id, independent of application ids. `occurred_at TIMESTAMPTZ DEFAULT now(), config_version TEXT, model_version TEXT?, policy_version INTEGER?, status TEXT, retrieval_ms INTEGER?, rerank_ms INTEGER?, generation_ms INTEGER?, total_ms INTEGER?, chunk_count INTEGER?, token_count INTEGER?, schema_failure_count INTEGER=0, citation_ids_valid BOOLEAN?, abstained BOOLEAN?, review_outcome TEXT?, gate_result TEXT?, settlement_outcome TEXT?, error_code TEXT?`. No FKs or extra unique constraints. CHECK nonnegative counts/timings, positive policy_version when present, status in started/complete/failed and bounded allowlisted outcome/error codes. Index occurred_at and (config_version,occurred_at). NULL means unobserved. Use a separate restricted metric write for later outcomes, correlating via an opaque telemetry id retained privately with the run when needed.
+
+- App owner controls private case tables. Separate monitoring owner manages schema, grants and approved 30-day pruning. Revoke PUBLIC access and default privileges. The runtime writer can insert allowlisted metrics and update only outcome columns via a restricted operation. Failure cannot authorize or undo a business action.
+- Laptop reader gets TLS connection, monitoring schema usage and SELECT on explicit sanitized views only. Remove inherited access, public object creation and temporary table privileges. No base table reads, application data, DDL, writes or privileged function execution. Test both permitted views and denied operations.
+- Never include user, session, document or claim ids, personal information, raw text, amounts, secrets, prompts, model reasoning or exception messages. No live judge. Offline labels, private JSON/CSV and resettable fixtures remain outside application and monitoring storage. Streamlit binds only to 127.0.0.1 and reads local reports plus sanitized views. No public routes, tunnels or release assets. See [architecture](ARCHITECTURE.md).
+
+## Database vocabulary
+
+A **primary key** names one row. A **foreign key** points to another row. A **relationship** describes how many rows can be linked, such as many documents for one claim. **Normalization** stores the policy wording once and links checks to it. A **unique constraint** blocks a second settlement for the same claim even during a race. An **index** is a lookup structure, such as the reviewer queue index. The **ORM** maps Python objects to these tables. A **migration** is a reviewed, versioned change to the database structure.

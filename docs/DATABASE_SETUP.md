@@ -44,9 +44,9 @@ SQLAlchemy 2.1.10 is the Python database toolkit. Its engine manages access thro
 
 Connection pooling lets requests reuse open connections. The local pool permits two connections per process with no overflow and waits up to five seconds for a free slot. It checks reused connections before handing them out. Neon also pools transactions on the server. Shutdown disposes of the local pool.
 
-A session groups database work for one request. The get_db dependency closes it even if a query fails. Closing releases its connection and rolls back uncommitted changes. The ORM (object-relational mapper) will connect Python classes to rows. Base collects their table definitions as metadata. No tables are created on startup.
+A session groups database work for one request. The get_db dependency closes it even if a query fails. Closing releases its connection and rolls back uncommitted changes. The ORM (object-relational mapper) connects Python classes to rows. Base collects their table definitions as metadata. No tables are created on startup.
 
-Alembic 1.20.1 manages migrations, versioned scripts describing schema changes. Its online environment uses the direct connection without pooling. The configuration file holds no credentials. Import future models in alembic/env.py before generating revisions so Alembic can compare Base.metadata with the database. Review generated changes against the [planned schema](DATABASE_DESIGN.md) and test rollback in isolation.
+Alembic 1.20.1 manages migrations, versioned scripts describing schema changes. Its online environment uses the direct connection without pooling. The configuration file holds no credentials. alembic/env.py imports the [account model package](MODELS_GUIDE.md). Register future models in that package before comparing Base.metadata with an isolated development database. Review generated changes against the [planned schema](DATABASE_DESIGN.md) and test rollback in isolation.
 
 ## Verification
 

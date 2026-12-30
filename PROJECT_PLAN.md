@@ -2,7 +2,7 @@
 
 Build a small working claim flow first. Extend it one tested step at a time. Read [requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [database design](docs/DATABASE_DESIGN.md), [working rules](AGENTS.md) and [progress](PROGRESS.md).
 
-The PDF estimates 18–25 focused development days after fundamentals plus 2–3 for monitoring and dashboard work. Allow extra time for learning, Windows setup and provider limits. These are estimates, never deadlines. Phase 2.5A established the [server-rendered frontend](docs/ARCHITECTURE_DECISIONS.md). Phase 2.5B responsive previews are complete. Phase 2.5C integration and reliability checks are complete. Phase 2.6A covers the pre-commit audit. Wait for authorization before staging. Phase 2 remains open.
+Phase 2 is complete by owner confirmation, including the first local commit and GitHub push. Phase 3.1 design approved. Phase 3.2A adds [account mappings](docs/MODELS_GUIDE.md) only. Preserve the [server-rendered frontend](docs/ARCHITECTURE_DECISIONS.md). Wait for authorization before Phase 3.2B. The owner handles staging, commits and pushes in PowerShell.
 
 | Phase | Work and learning goal | Acceptance criteria before moving on |
 |---|---|---|
@@ -18,13 +18,30 @@ The PDF estimates 18–25 focused development days after fundamentals plus 2–3
 | 10. Portfolio handoff | Reproduce README setup, API and tests. Record 2–5 minute demo with links and labelled fallback | Show before/after reranking, abstention, duplicate flag, clean simulation and review. Screen-share local results and a real failure privately. Only describe improvements supported by measurements |
 | 11. Optional Stage B | Only after native release and core tests pass, consider backend Dockerfile matching tested Python and .dockerignore excluding secrets, uploads, caches and weights | Test build, reachable dev DB, health and workflow before committing packaging. Native demo stays usable. Compose and image publishing unnecessary |
 
-## Decisions before Phase 3 implementation
+## Phase 3.1 design and proposed migration order
 
-- Confirm the first model subset, ownership keys, demo isolation, status transitions, delete rules and uniqueness constraints against the [schema plan](docs/DATABASE_DESIGN.md). Decide how sessions, revocations and reviewer assignments are stored.
-- Choose a disposable migration target and restricted roles. Recreate the empty Alembic versions directory on fresh checkouts before generating revisions. Agree on extension ownership, model imports, migration order, reversible changes and seed checks.
-- Define registration, account activation, login throttling, recovery, logout and session invalidation. Choose JWT algorithm, signing key custody and rotation, lifetime, audience and issuer. Select a maintained Argon2id library and benchmark its settings before pinning.
-- Specify the permission matrix, first admin provisioning and reviewer scope. Enforce ownership, session and policy checks in shared services. Plan denial tests across HTML, JSON, HTMX and file downloads.
-- Agree on cookie lifetime, local HTTPS and production cookie settings, CSRF token binding and rotation, origin validation and form/HTMX transport.
-- Choose private document storage, opaque identifiers, access checks, PDF limits, retention and cleanup rules. Confirm what applicants may see after review and how corrections invalidate earlier evidence.
+Use the [schema dictionary](docs/DATABASE_DESIGN.md) and [integration review](docs/ARCHITECTURE.md). Each increment needs authorization.
+
+| Order | Dependencies and scope | Acceptance |
+|---|---|---|
+| 3.2A Account models | Shared Base, named constraints, users, auth_sessions and account-only audit_logs. | Offline mapper, metadata, PostgreSQL compilation and regression tests. |
+| 3.2B Identity migration | One reviewed initial revision in dependency order, users first. No authentication routes, credentials, seed records or claim tables. | Fresh isolated upgrade. Reject invalid roles, duplicate scoped emails, invalid session lifetimes and orphan grants. Check UTC timestamps, rollback, downgrade and re-upgrade. |
+| Next in Phase 3 | Implement [sign-in](docs/AUTHENTICATION.md) and [permission checks](docs/ACCESS_CONTROL.md) after identity tests. Provide controlled bootstrap separately. | Test forced applicant registration, invalid JWTs, CSRF, role changes, revocation, throttling and HTMX denial. |
+| Phase 3 submission | Add policies referencing users, claims referencing users and policies, then claim_documents. Extend audit_logs with policy and claim FKs, revision and transition constraints after parents exist. | Idempotent synthetic seed, one submission and restricted [file access](docs/DOCUMENT_STORAGE.md). Keep submissions queued before processing exists. |
+| Phase 4 | Check vector extension. Add policy embedding metadata and policy_chunks after model and measured dimension are pinned. | Check version filtering, exact vector and text baselines and safe reindexing. |
+| Phases 5–6 | Add claim_extractions, its audit FK, claim_checks then check_citations. Add reviews after checks, coverage_balances after users and policies, settlements last. | Verify [lifecycle](docs/CLAIM_LIFECYCLE.md), [gate boundaries](docs/BUSINESS_RULES.md), evidence, stale writes, parallel retries and shared balances. |
+| Phases 7–8 | Keep offline labels separate. Add monitoring.run_metrics and private correlation id, then views and grants in a dedicated revision. Defer run_events. | Test pruning, outage, denied access and missing public evaluation routes. |
+
+### Migration safety
+
+1. Only the existing Neon development branch is in scope. Confirm a disposable test database on that branch and separate restricted application and migration roles. Reject unexpected, missing or production targets before DDL. Stop if isolation cannot be confirmed.
+2. Use direct migration access and pooled runtime access. Recreate the empty versions directory on fresh checkouts. Import introduced models into Alembic metadata and review generated SQL, grants, constraints, indexes, nullability and destructive changes. No startup table creation.
+3. Check vector in each isolated database. A privileged owner enables it only when needed. Do not drop a shared extension during downgrade. Keep pending policy versions unindexed until complete.
+4. Rehearse fresh upgrade, second no-op upgrade, drift check, invalid fixtures, injected failure rollback, reverse-order downgrade and re-upgrade on disposable synthetic data. Remove dependent FKs and views before parents. Use separate real connections for concurrency.
+5. Before any future production release, verify backups and restore, compatible expansion and backfill before tightening constraints, deployment order and lock timeouts. Use one approved migration job. Prefer corrective forward changes for populated tables. No automatic destructive rollback.
+
+### Owner choices
+
+Follow the [approved decisions](docs/ARCHITECTURE_DECISIONS.md). Confirm signing key custody before enabling authentication, document retention before uploads, embedding dimensions in Phase 4 and detailed fictional policy terms before simulation.
 
 After each task, record evidence in PROGRESS.md. Pause at unresolved decisions affecting safety or cost. Do not interpret this roadmap as permission to deploy or buy services.

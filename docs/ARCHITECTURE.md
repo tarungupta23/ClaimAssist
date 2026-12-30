@@ -16,23 +16,38 @@ Laptop only
 ## Request flow
 
 - Follow the [frontend decision](ARCHITECTURE_DECISIONS.md). app/routers/web.py renders app/templates, while /static serves only app/static. Resolve both from the application directory. GET /app serves the home page and GET /app/health is registered only for development. It reuses application_health and the database_health dependency without internal HTTP. Rendering the landing page never runs the query. HTML routes stay outside the OpenAPI schema.
-- Planned forms use server-side Pydantic validation. Both HTML and JSON handlers call the same services. Hash passwords with Argon2. Verify short-lived JWTs in secure HttpOnly cookies, enforce CSRF checks and recheck active user, role, session and ownership on every protected request.
+- Planned forms use server-side Pydantic validation. Both HTML and JSON handlers call the same services. Apply [authentication](AUTHENTICATION.md), [access control](ACCESS_CONTROL.md) and [private storage](DOCUMENT_STORAGE.md) to every protected entry point.
 - backend/app routers validate Pydantic requests, invoke services and serialize role-specific responses. Separate schemas from SQLAlchemy models. Alembic manages migrations. A private storage adapter uses opaque keys and authorized reads. Check size, PDF signature and parseability, delete temporary files even on failure. Keep persistent originals private for reviewer access.
 - Policy ingestion uses PyMuPDF page text, heading boundaries and recursive splitting within pages where needed. Preserve source offsets and stable IDs. Store reviewer-approved rules separately from prose. Batch embeddings with pinned model and dimension. Publish only complete indexes. Re-index changed content as a new version.
 - Claim extraction sends only necessary synthetic text to Gemini using structured output. Validate schema, preserve nulls and retain reviewer corrections separately. Bound duration and one schema retry. Use test doubles before provider integration.
 - Retrieval filters both PostgreSQL full-text and pgvector rankings by selected authorized policy ID before ranking. Deduplicate by chunk ID and sum 1/(constant + one-based rank) across lists, with a fixed documented constant and stable ID tie break. Rerank the best ten with a hosted reranker or small cross-encoder. Pass up to five to explanation generation. Prefer hosted inference under memory pressure once cost is verified. LangChain and Sentence Transformers can support splitting or embeddings where useful.
 - Verification runs pure Python rules and discrepancy screening against validated fields and actual uploads. Generate explanations from findings and retrieved text. Check citations against the exact run, derive page numbers from storage and require reviewer support checks. Bad evidence leads to abstention. AI cannot change amounts, flags, roles or status.
-- Review records verification, corrections and reasons. A clean verified review invokes the same guarded settlement service as an explicit retry. See [transaction design](DATABASE_DESIGN.md). Never hold database locks during AI calls.
+- Review records verification, corrections and reasons. A clean verified review invokes the same guarded settlement service as an explicit retry. See [claim lifecycle](CLAIM_LIFECYCLE.md) and [transaction design](BUSINESS_RULES.md). Never hold database locks during AI calls.
+
+## Phase 3.2A implementation review
+
+The UI, API and connection infrastructure are present. All identity, upload and claim operations below remain planned. Keep synchronous SQLAlchemy 2.x and psycopg 3 with the existing pooled Neon URL, TLS options, short pool wait, pre-ping and lifespan disposal. Direct connections remain reserved for Alembic and explicit diagnostics.
+
+| Existing behavior | Required integration before use |
+|---|---|
+| core/database.py exposes one shared DeclarativeBase with named constraints and a request session. Closing does not commit. | Reuse that Base. Give each write one explicit service-owned transaction, starting before the first database read on that session. Avoid nesting a begin after an authorization query triggered autobegin. Recheck current authorization in the write transaction. Roll back on errors. |
+| get_db translates every escaping SQLAlchemyError to DatabaseUnavailable. The global handler assumes a database readiness response. | Handle expected unique, check and stale-write conflicts inside the transaction boundary. Translate only after rollback. Keep the exact /health/db contract and use safe domain errors elsewhere. Validate monetary precision before binding values. |
+| Sessions use expire_on_commit=False and static response schemas. | Never reuse ORM instances as authorization or balance evidence. Refresh locked rows explicitly and serialize minimal role-specific Pydantic responses. Avoid sharing a session across concurrent requests. |
+| Alembic uses Base.metadata with direct NullPool access. The [account models](MODELS_GUIDE.md) register users, auth_sessions and audit_logs without DDL. | In Phase 3.2B ensure versions/ exists and inspect generated SQL. Never invoke create_all during startup. Keep unrelated schemas out of autogeneration. |
+| Pydantic settings accept empty credentials and default to development. The app currently retains only its pooled credential and development flag. | Validate explicit environment, trusted origin, key material and issuer/audience in private auth configuration before allowing sign-in. Keep the credential-free preview usable. No secrets in template data, frontend assets or validation details. |
+| Public previews share a fixed route handler. HTMX disables script execution and the health script only accepts marked status fragments. | Split protected routes from public previews before providing records. Share service checks across HTML and JSON. Use a separate CSRF-aware form path, safe 401/403 fragments and no-store pages. Do not reuse the diagnostic swap rule for authentication. |
+
+The [schema dictionary](DATABASE_DESIGN.md) and [migration order](../PROJECT_PLAN.md) are the implementation references. Configuration, metadata imports and error mapping above are review findings, not changes to running code.
 
 ## HTTP contract (p. 8)
 
-Phase 2.4 exposes GET /, GET /health (liveness only), GET /health/db (pooled database readiness), /docs, /redoc and /openapi.json. The planned business routes below use the /api/v1 prefix. Paths sharing a row inherit the same identity checks.
+The existing application exposes GET /, GET /health (liveness only), GET /health/db (pooled database readiness), /docs, /redoc and /openapi.json. The planned business routes below use the /api/v1 prefix. Paths sharing a row inherit the same identity checks.
 
 | Actor | Routes |
 |---|---|
-| Public and authenticated self | POST /auth/register, POST /auth/login, GET /auth/me (authenticated) |
+| Public and authenticated self | POST /auth/register, POST /auth/login, GET /auth/me and proposed POST /auth/logout (last two authenticated) |
 | Authorized users | GET /policies, GET /claims, GET /claims/{id}/report, GET /claims/{id}/settlement with scoped fields |
-| Reviewer | POST /policies, POST /policies/{id}/index |
+| Authorized reviewer with policy management permission | POST /policies, POST /policies/{id}/index |
 | Applicant | POST /claims, POST /claims/{id}/documents for own editable claim |
 | Authorized reviewer or internal workflow | POST /claims/{id}/extract, /verify, /screen, /review and /settle under the same claim prefix |
 
@@ -46,7 +61,7 @@ All responses deny framing, MIME guessing, referrer disclosure and unused browse
 
 ## Hybrid evaluation boundary
 
-backend/app/observability/runtime_checks.py enforces the [verification contract](REQUIREMENTS.md). tracing.py records only allowlisted [metrics](DATABASE_DESIGN.md), including failed runs. Monitoring failures must neither authorize actions nor roll back completed business transactions. No raw request logging. No live judge.
+Planned backend/app/observability/runtime_checks.py will enforce the [verification contract](REQUIREMENTS.md). tracing.py will record only allowlisted [metrics](DATABASE_DESIGN.md), including failed runs. Monitoring failures must neither authorize actions nor roll back completed business transactions. No raw request logging. No live judge.
 
 Local tools/local_dashboard.py reads backend/evaluation/reports and sanitized views via a separate private read-only URL over TLS. Install Streamlit separately on the laptop later. Proposed launch from root is `streamlit run tools/local_dashboard.py --server.address 127.0.0.1 --server.port 8501`. No tunnels, forwarding, public hosting, public dashboard assets, deployed admin pages, execution APIs or report routes. Exclude tools and evaluation artifacts from release packaging.
 

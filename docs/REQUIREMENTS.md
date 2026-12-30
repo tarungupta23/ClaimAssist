@@ -26,7 +26,7 @@ Enforce ownership and demo isolation on every list, file, action and response. D
 3. Search only authorized versioned clauses. Combine vector and keyword ranks, rerank ten and cite three to five when available. Never pad missing evidence. Link findings to exact page and chunk. Reject foreign references. Unsupported conditions remain unknown and require review.
 4. Python checks treatment date against coverage, requested amount against basic limit, actual uploads against required types and claim against item sum and bill total. A limit check alone cannot establish entitlement.
 5. Flag duplicate hashes, repeated bills, invoice reuse and conflicting names, dates or amounts for inspection. Expiry is an eligibility issue. Use neutral language and never disclose another claim.
-6. Require reviewer-confirmed fields and configuration, all checks passing, complete evidence, no unresolved flags, positive coverage and eligible expenses within the inclusive INR 25,000 automatic cap. Simulate the lesser of eligible expenses and remaining coverage once. Route every failed or uncertain gate to review with reasons. Recheck under lock.
+6. Require reviewer-confirmed fields and configuration, all checks passing, complete evidence, no unresolved flags, sufficient positive coverage and both requested and verified eligible amounts within the inclusive INR 25,000 automatic cap. Simulate the lesser of eligible expenses and remaining coverage once. Route every failed or uncertain gate to review with reasons. Recheck under lock.
 7. Invalid schema allows at most one bounded retry before correction. Missing fields, empty evidence or invalid citations block automation. Timeouts, quotas and size limits yield recoverable errors without relaxing gates.
 
 ## Evaluation protocol (pp. 10, 16–20)
@@ -61,7 +61,7 @@ Require deterministic safety tests, reproducible evaluation, native browser demo
 
 ## Decisions to confirm before implementation
 
-- Author the fictional clauses, dates, limits, document list, item eligibility and correction policy before labelling. Proposed inclusive dates and exact paise comparisons. Until clarified, send either requested or eligible amounts above cap to review even when balance is lower.
-- Proposed reviewer decisions allow correction, decline or verification. No manual bypass of the automatic gate. Confirm final handling of above-cap cases and duplicate scope across demo sessions.
-- Page 8 omits role management, private downloads, flag resolution and history list routes. Proposed additions are described separately. Confirm applicant report visibility.
-- Development uses [Neon PostgreSQL with pgvector](DATABASE_SETUP.md). Choose remaining providers, model IDs, dimensions, budgets and storage after resource and cost checks. Proposed retention is 30 days. Streamlit is optional as a dependency choice, the private dashboard is required.
+- Author the fictional clauses, dates, limits, document list, item eligibility and correction policy before labelling. Use inclusive dates and exact paise comparisons. Send either requested or eligible amounts above cap to review even when balance is lower.
+- Proposed reviewer decisions allow correction, decline or verification. No manual bypass of the automatic gate. Require manual review above the cap or with insufficient coverage. Match duplicates only within authorized scope.
+- Page 8 omits role management, private downloads, flag resolution and history list routes. Proposed additions are described separately. Show applicants safe findings and citations without private notes.
+- Development uses [Neon PostgreSQL with pgvector](DATABASE_SETUP.md). Choose remaining providers, model IDs, dimensions, budgets and storage after resource and cost checks. Keep sanitized metrics for 30 days. Finalize document retention before uploads and embedding dimensions in Phase 4. Streamlit is optional as a dependency choice, the private dashboard is required.
