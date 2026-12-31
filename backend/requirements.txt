@@ -31,3 +31,4 @@ pydantic-core==2.50.5
 starlette==1.11.2
 typing-extensions==4.16.0
 typing-inspection==0.4.5
+PyMuPDF==1.28.2

@@ -10,3 +10,8 @@ iniconfig==2.3.1
 packaging==26.4
 pluggy==1.7.0
 pygments==2.21.1
+
+# Offline PDF generation and inspection
+reportlab==5.2.0
+pillow==13.0.0
+charset-normalizer==3.5.3

@@ -1,0 +1,42 @@
+{
+  "claims/DEMO-001/claim_form.pdf": {
+    "bytes": 42369,
+    "sha256": "21d1bca5639a204858a5678138edec6958cc061e6653ed3e8922219647d17405"
+  },
+  "claims/DEMO-001/hospital_bill.pdf": {
+    "bytes": 42628,
+    "sha256": "b45c87593acef8fc7065d4c9530ed58728cd631e1ffb2b5042803e202405b22d"
+  },
+  "claims/DEMO-001/discharge_summary.pdf": {
+    "bytes": 42380,
+    "sha256": "14b212dee046f50be3f93c18eb0ee98f35b8775b5f6208aba8edffcf8d67a117"
+  },
+  "claims/DEMO-002/claim_form.pdf": {
+    "bytes": 42368,
+    "sha256": "66067e63325c3f0374a5bd5eaeed09cb8a9ace5402ba46f1e74a19e595a4931b"
+  },
+  "claims/DEMO-002/hospital_bill.pdf": {
+    "bytes": 42632,
+    "sha256": "91dacf9eca0ba669baa663631c9e39f4e642691d0dc6e6ca3302297eb6229302"
+  },
+  "claims/DEMO-002/discharge_summary.pdf": {
+    "bytes": 42379,
+    "sha256": "3d37c0f485960175217c1ef21d90bc0be7b12e7f490df6e4ef7c27dee9608ab4"
+  },
+  "claims/DEMO-003/claim_form.pdf": {
+    "bytes": 42367,
+    "sha256": "6296458cef335472283b487f369fcde9edd33dc28b8bbabf6c01a720b1dce6cd"
+  },
+  "claims/DEMO-003/hospital_bill.pdf": {
+    "bytes": 42625,
+    "sha256": "b0f9f1671c5bddd4de70637ecd2eda988ea71a131a07fad7d11d3ca06f1b31b6"
+  },
+  "claims/DEMO-003/discharge_summary.pdf": {
+    "bytes": 42377,
+    "sha256": "93dc02a9b7a722ba2c7e42140708038b0b2b31ecdb37b64db0290e0082dcf3f4"
+  },
+  "policies/CareShield_Hospitalization_Protect_v1.pdf": {
+    "bytes": 79467,
+    "sha256": "4f9bbc7c8fecab5dbc4a049efaf1a37852f30e02cb9e0a7dbc14c6a07fecd1d9"
+  }
+}

@@ -1,5 +1,7 @@
 # System architecture
 
+The [typed policy fixture](POLICY_CONFIGURATION_GUIDE.md) and [synthetic generators](SYNTHETIC_DATA_GUIDE.md) run offline. The [private storage adapter](PDF_STORAGE_GUIDE.md) validates bytes in a bounded child process. It has no route, database dependency or automatic access to development files. Future services must authorize both reads and writes.
+
 Planned modular monolith (PDF pp. 2–9, 12, 15–22). One FastAPI service and one PostgreSQL database per environment. Development uses [Neon PostgreSQL with pgvector](DATABASE_SETUP.md). No worker fleet, extra vector database or separate monitoring service.
 
 ```text

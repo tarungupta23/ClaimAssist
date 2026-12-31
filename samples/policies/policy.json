@@ -1,0 +1,600 @@
+{
+  "title": "CareShield Hospitalization Protect",
+  "version": 1,
+  "valid_from": "2026-01-01",
+  "valid_to": "2026-12-31",
+  "limit_amount": "500000.00",
+  "rules_json": {
+    "schema_version": 1,
+    "metadata": {
+      "code": "CSHP-2026",
+      "insurer": "CareShield Demo Insurance",
+      "type": "individual_hospitalization"
+    },
+    "currency": "INR",
+    "coverage": {
+      "balance_scope": "person_policy",
+      "carry_forward": false,
+      "proportional": false
+    },
+    "hospitalization": {
+      "formal": true,
+      "offset": "+05:30",
+      "minimum_minutes": 1440,
+      "whole_stay": true
+    },
+    "categories": [
+      "general",
+      "icu",
+      "ambulance",
+      "doctor",
+      "nursing",
+      "surgery",
+      "dialysis",
+      "medicine",
+      "diagnostic"
+    ],
+    "limits": {
+      "general_day": "5000.00",
+      "icu_day": "10000.00",
+      "combined_day": "10000.00",
+      "ambulance_episode": "2000.00"
+    },
+    "waiting": {
+      "days": 30,
+      "exception": "confirmed_accidental_injury",
+      "related_prior": "review"
+    },
+    "day_care": [
+      "cataract_surgery",
+      "dialysis_session"
+    ],
+    "exclusions": [
+      "standalone_outpatient",
+      "registration",
+      "personal_comfort",
+      "purely_cosmetic",
+      "outside_episode",
+      "other_transport"
+    ],
+    "comfort": [
+      "television_rental",
+      "visitor_meals",
+      "attendant_accommodation"
+    ],
+    "documents": {
+      "claim_form": "one",
+      "hospital_bill": "one_or_more",
+      "discharge_summary": "one_at_final_optional_at_submission"
+    },
+    "validation": {
+      "currency_scale": 2,
+      "tolerance": "0.00",
+      "rounding": "reject",
+      "whole_units": true
+    },
+    "rules": [
+      {
+        "id": "V1-VERSION",
+        "operation": "match",
+        "clauses": [
+          "CSHP-V1-01.01",
+          "CSHP-V1-01.02",
+          "CSHP-V1-01.03",
+          "CSHP-V1-01.04",
+          "CSHP-V1-04.01",
+          "CSHP-V1-20.01",
+          "CSHP-V1-20.02",
+          "CSHP-V1-20.03"
+        ],
+        "name": "Product match",
+        "inputs": [
+          "code",
+          "version",
+          "verified row"
+        ],
+        "unit": "product",
+        "missing": "Hold",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-PERSON",
+        "operation": "match",
+        "clauses": [
+          "CSHP-V1-03.01",
+          "CSHP-V1-03.02",
+          "CSHP-V1-04.01",
+          "CSHP-V1-15.01"
+        ],
+        "name": "Single episode",
+        "inputs": [
+          "owner mapping",
+          "IDs",
+          "hospital",
+          "episode"
+        ],
+        "unit": "episode",
+        "missing": "Ask",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-PERIOD",
+        "operation": "within",
+        "clauses": [
+          "CSHP-V1-02.02",
+          "CSHP-V1-04.02",
+          "CSHP-V1-04.03"
+        ],
+        "name": "Whole stay",
+        "inputs": [
+          "start",
+          "end",
+          "policy dates"
+        ],
+        "unit": "date",
+        "missing": "Ask",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-ADMIT",
+        "operation": "match",
+        "clauses": [
+          "CSHP-V1-03.03",
+          "CSHP-V1-13.01"
+        ],
+        "name": "Formal admission",
+        "inputs": [
+          "status",
+          "episode"
+        ],
+        "unit": "status",
+        "missing": "Hold",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-TIME",
+        "operation": "elapsed",
+        "clauses": [
+          "CSHP-V1-03.04",
+          "CSHP-V1-06.01",
+          "CSHP-V1-06.02",
+          "CSHP-V1-06.03",
+          "CSHP-V1-06.04"
+        ],
+        "name": "Elapsed time",
+        "inputs": [
+          "summary instants"
+        ],
+        "unit": "minutes",
+        "missing": "Ask",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-SHORT",
+        "operation": "member",
+        "clauses": [
+          "CSHP-V1-11.01",
+          "CSHP-V1-11.02",
+          "CSHP-V1-11.03"
+        ],
+        "name": "Day-care waiver",
+        "inputs": [
+          "short stay",
+          "performed category",
+          "bill",
+          "confirmation"
+        ],
+        "unit": "procedure",
+        "missing": "Hold",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-WAIT",
+        "operation": "wait",
+        "clauses": [
+          "CSHP-V1-12.01",
+          "CSHP-V1-12.02"
+        ],
+        "name": "Initial wait",
+        "inputs": [
+          "admission",
+          "start",
+          "accident evidence and confirmation"
+        ],
+        "unit": "days",
+        "missing": "Hold",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-PRIOR",
+        "operation": "match",
+        "clauses": [
+          "CSHP-V1-12.03",
+          "CSHP-V1-19.02"
+        ],
+        "name": "Prior condition",
+        "inputs": [
+          "declaration",
+          "clarification"
+        ],
+        "unit": "answer",
+        "missing": "Hold",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-FILES",
+        "operation": "complete",
+        "clauses": [
+          "CSHP-V1-14.01",
+          "CSHP-V1-14.02",
+          "CSHP-V1-14.03",
+          "CSHP-V1-14.04",
+          "CSHP-V1-15.01"
+        ],
+        "name": "Evidence set",
+        "inputs": [
+          "revision",
+          "kinds",
+          "matrix fields"
+        ],
+        "unit": "documents",
+        "missing": "Ask",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-REQUEST",
+        "operation": "within",
+        "clauses": [
+          "CSHP-V1-15.02"
+        ],
+        "name": "Request bounds",
+        "inputs": [
+          "R",
+          "annual limit"
+        ],
+        "unit": "INR",
+        "missing": "Ask",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-REVISION",
+        "operation": "distinct",
+        "clauses": [
+          "CSHP-V1-15.03",
+          "CSHP-V1-17.02",
+          "CSHP-V1-17.03"
+        ],
+        "name": "Current originals",
+        "inputs": [
+          "digest",
+          "IDs",
+          "line keys",
+          "history",
+          "resolution"
+        ],
+        "unit": "matches",
+        "missing": "Hold",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-DATES",
+        "operation": "within",
+        "clauses": [
+          "CSHP-V1-04.04",
+          "CSHP-V1-09.03",
+          "CSHP-V1-15.02"
+        ],
+        "name": "Service chronology",
+        "inputs": [
+          "invoice and service dates",
+          "episode"
+        ],
+        "unit": "date",
+        "missing": "Ask",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-NET",
+        "operation": "net",
+        "clauses": [
+          "CSHP-V1-03.05",
+          "CSHP-V1-16.01",
+          "CSHP-V1-16.02"
+        ],
+        "name": "Net line",
+        "inputs": [
+          "quantity",
+          "price",
+          "discount",
+          "tax"
+        ],
+        "unit": "INR",
+        "missing": "Ask",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-SUM",
+        "operation": "reconcile",
+        "clauses": [
+          "CSHP-V1-16.03",
+          "CSHP-V1-16.04"
+        ],
+        "name": "Printed totals",
+        "inputs": [
+          "net",
+          "printed lines",
+          "final totals",
+          "form",
+          "R"
+        ],
+        "unit": "INR",
+        "missing": "Ask",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-CLASS",
+        "operation": "member",
+        "clauses": [
+          "CSHP-V1-08.04",
+          "CSHP-V1-13.06",
+          "CSHP-V1-19.02"
+        ],
+        "name": "Service support",
+        "inputs": [
+          "item",
+          "package",
+          "purpose",
+          "evidence"
+        ],
+        "unit": "class",
+        "missing": "Hold",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-EXCLUDE",
+        "operation": "member",
+        "clauses": [
+          "CSHP-V1-13.01",
+          "CSHP-V1-13.02",
+          "CSHP-V1-13.03",
+          "CSHP-V1-13.04",
+          "CSHP-V1-13.05",
+          "CSHP-V1-10.03",
+          "CSHP-V1-09.03"
+        ],
+        "name": "Exclusion decision",
+        "inputs": [
+          "verified reason",
+          "net"
+        ],
+        "unit": "reason",
+        "missing": "Hold",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-UNITS",
+        "operation": "occupancy",
+        "clauses": [
+          "CSHP-V1-07.03",
+          "CSHP-V1-07.05"
+        ],
+        "name": "Occupancy",
+        "inputs": [
+          "intervals",
+          "billed day",
+          "bed class",
+          "quantity"
+        ],
+        "unit": "units",
+        "missing": "Ask",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-ROOM",
+        "operation": "cap",
+        "clauses": [
+          "CSHP-V1-07.01",
+          "CSHP-V1-02.01"
+        ],
+        "name": "General room",
+        "inputs": [
+          "supported general net by date"
+        ],
+        "unit": "INR/day",
+        "missing": "Ask",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-ICU",
+        "operation": "cap",
+        "clauses": [
+          "CSHP-V1-07.02"
+        ],
+        "name": "Intensive care",
+        "inputs": [
+          "supported ICU net by date"
+        ],
+        "unit": "INR/day",
+        "missing": "Ask",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-TRANSFER",
+        "operation": "cap",
+        "clauses": [
+          "CSHP-V1-07.04",
+          "CSHP-V1-07.05"
+        ],
+        "name": "Shared date",
+        "inputs": [
+          "nonoverlap proof",
+          "two capped amounts"
+        ],
+        "unit": "INR/day",
+        "missing": "Hold",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-DOCTOR",
+        "operation": "actual",
+        "clauses": [
+          "CSHP-V1-08.01"
+        ],
+        "name": "Consultation",
+        "inputs": [
+          "inpatient service",
+          "net"
+        ],
+        "unit": "INR",
+        "missing": "Ask",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-NURSE",
+        "operation": "actual",
+        "clauses": [
+          "CSHP-V1-08.02"
+        ],
+        "name": "Nursing",
+        "inputs": [
+          "separate care",
+          "net"
+        ],
+        "unit": "INR",
+        "missing": "Hold",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-SURGERY",
+        "operation": "actual",
+        "clauses": [
+          "CSHP-V1-08.03",
+          "CSHP-V1-11.02"
+        ],
+        "name": "Procedure",
+        "inputs": [
+          "surgery or dialysis",
+          "performance",
+          "net"
+        ],
+        "unit": "INR",
+        "missing": "Hold",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-MED",
+        "operation": "actual",
+        "clauses": [
+          "CSHP-V1-09.01",
+          "CSHP-V1-09.03"
+        ],
+        "name": "Medicines",
+        "inputs": [
+          "prescription or administration link",
+          "inpatient use",
+          "net"
+        ],
+        "unit": "INR",
+        "missing": "Ask",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-TEST",
+        "operation": "actual",
+        "clauses": [
+          "CSHP-V1-09.02"
+        ],
+        "name": "Diagnostics",
+        "inputs": [
+          "order or test link",
+          "performance",
+          "net"
+        ],
+        "unit": "INR",
+        "missing": "Ask",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-AMB",
+        "operation": "cap",
+        "clauses": [
+          "CSHP-V1-10.01",
+          "CSHP-V1-10.02",
+          "CSHP-V1-10.03"
+        ],
+        "name": "Ambulance",
+        "inputs": [
+          "inbound date",
+          "destination",
+          "distinct components"
+        ],
+        "unit": "INR/episode",
+        "missing": "Hold",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-ELIGIBLE",
+        "operation": "reconcile",
+        "clauses": [
+          "CSHP-V1-02.03",
+          "CSHP-V1-02.04",
+          "CSHP-V1-18.01",
+          "CSHP-V1-18.03",
+          "CSHP-V1-18.04"
+        ],
+        "name": "Expense calculation",
+        "inputs": [
+          "supported nets",
+          "date results",
+          "ambulance",
+          "R",
+          "deductions"
+        ],
+        "unit": "INR",
+        "missing": "Hold",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-BALANCE",
+        "operation": "available",
+        "clauses": [
+          "CSHP-V1-05.01",
+          "CSHP-V1-05.02",
+          "CSHP-V1-05.03",
+          "CSHP-V1-05.04",
+          "CSHP-V1-18.02"
+        ],
+        "name": "Annual availability",
+        "inputs": [
+          "annual",
+          "completed history",
+          "B",
+          "E"
+        ],
+        "unit": "INR",
+        "missing": "Hold",
+        "reviewer_required": true
+      },
+      {
+        "id": "V1-REVIEW",
+        "operation": "complete",
+        "clauses": [
+          "CSHP-V1-03.06",
+          "CSHP-V1-17.01",
+          "CSHP-V1-19.01",
+          "CSHP-V1-19.02",
+          "CSHP-V1-19.03"
+        ],
+        "name": "Evidence disposition",
+        "inputs": [
+          "findings",
+          "citations",
+          "confirmations"
+        ],
+        "unit": "findings",
+        "missing": "Hold",
+        "reviewer_required": true
+      }
+    ]
+  }
+}

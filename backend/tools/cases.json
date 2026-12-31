@@ -1,0 +1,110 @@
+[
+  {
+    "id": "DEMO-001",
+    "name": "Aster Sample",
+    "hospital": "Azure Lantern Demo Hospital",
+    "patient": "SYN-001",
+    "invoice": "INV-X001",
+    "admission": "2026-03-12T09:00+05:30",
+    "discharge": "2026-03-13T11:00+05:30",
+    "requested": "8100.00",
+    "items": [
+      [
+        "General room",
+        "general",
+        1,
+        "3800.00",
+        "0.00",
+        "0.00"
+      ],
+      [
+        "Ward rounds",
+        "doctor",
+        2,
+        "1500.00",
+        "100.00",
+        "0.00"
+      ],
+      [
+        "Bedside care",
+        "nursing",
+        1,
+        "1400.00",
+        "0.00",
+        "0.00"
+      ]
+    ]
+  },
+  {
+    "id": "DEMO-002",
+    "name": "Birch Sample",
+    "hospital": "Silver Fern Demo Hospital",
+    "patient": "SYN-002",
+    "invoice": "INV-X002",
+    "admission": "2026-06-12T09:00+05:30",
+    "discharge": "2026-06-13T11:00+05:30",
+    "requested": "13500.00",
+    "items": [
+      [
+        "General room",
+        "general",
+        1,
+        "6500.00",
+        "0.00",
+        "0.00"
+      ],
+      [
+        "Ward rounds",
+        "doctor",
+        2,
+        "1500.00",
+        "100.00",
+        "0.00"
+      ],
+      [
+        "Bedside care",
+        "nursing",
+        1,
+        "4100.00",
+        "0.00",
+        "0.00"
+      ]
+    ]
+  },
+  {
+    "id": "DEMO-003",
+    "name": "Cedar Sample",
+    "hospital": "Amber Lake Demo Hospital",
+    "patient": "SYN-003",
+    "invoice": "INV-X003",
+    "admission": "2026-09-12T09:00+05:30",
+    "discharge": "2026-09-13T11:00+05:30",
+    "requested": "9000.00",
+    "items": [
+      [
+        "General room",
+        "general",
+        1,
+        "4000.00",
+        "0.00",
+        "0.00"
+      ],
+      [
+        "Ward rounds",
+        "doctor",
+        2,
+        "1500.00",
+        "100.00",
+        "0.00"
+      ],
+      [
+        "Bedside care",
+        "nursing",
+        1,
+        "1400.00",
+        "0.00",
+        "0.00"
+      ]
+    ]
+  }
+]

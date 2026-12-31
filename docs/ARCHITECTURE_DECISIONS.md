@@ -1,5 +1,9 @@
 # Architecture decisions
 
+## 003 — Single hospitalization workflow for health insurers and TPAs
+
+Owner-confirmed scope, 31 December 2026. Preserve the existing FastAPI architecture and Policy, Claim and ClaimDocument mappings. Use one fictional hospitalization product. Keep deterministic expense calculations separate from reviewer decisions and application simulation gates. AI can extract and explain only. The [CareShield terms and rule bindings](policy/POLICY_RULE_SPECIFICATION.md) have owner approval. This decision introduces no executable processing, database change or second active product.
+
 ## 001 — Serve HTML and JSON from FastAPI
 
 Accepted by the project owner on 30 December 2026 for Phase 2.5A.

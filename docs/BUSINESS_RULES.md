@@ -45,7 +45,7 @@ All examples use fictional INR values and assume sufficient policy limit. They a
 | 16,000 | Unknown | 40,000 | Unknown | Missing evidence. Abstain and review. |
 | 16,000 | 16,000 | 40,000 | 16,000 | Unresolved discrepancy. Review without deduction. |
 
-Use Decimal from strings, never binary float. Reject excess precision before database insertion. Until rounding rules exist, escalate fractional-paise calculations. No above-cap override or independent manual payment route is proposed.
+Use Decimal from strings, never binary float. Reject excess precision before database insertion. Escalate fractional-paise calculations. No above-cap override or independent manual payment route is proposed.
 
 ## A single safe transaction
 
@@ -60,6 +60,10 @@ A **transaction** commits all changes together or rolls them all back. **Row-lev
 
 Before release exercise concurrent retries, different claims sharing coverage, concurrent same-invoice submissions, corrections racing settlement, an injected failure after insert, stale verification and the full boundary matrix on isolated real PostgreSQL. Confirm one deduction per qualifying claim and no negative balance.
 
-## Decisions still required
+## Approved hospitalization rules
 
-Confirm permitted item exclusions, rounding, required documents, date exceptions and disposition of confirmed repeats. Until confirmed use the conservative holds above. A reviewer may request corrections or decline with a reason. Verification never bypasses the automatic gate.
+For health insurers and TPAs, the [CareShield design](policy/POLICY_RULE_SPECIFICATION.md) covers hospitalization only. The [worked cases](policy/WORKED_CLAIM_EXAMPLES.md) illustrate the existing gate separately. If E exceeds R, hold for manual reconciliation, correct the evidence and rerun checks. Never increase the request or silently cap the result. No product terms have been activated.
+
+## Approved evidence and correction policy
+
+Apply the approved exclusions, explicit line taxes and discounts, exact paise, whole units and documented exceptions. Require correction or reasoned disposition of repeats. Confirmed related pre-existing conditions require individual human review. Missing or conflicting declarations require clarification. A reviewer may request corrections or decline with a reason. Verification never bypasses the automatic gate.

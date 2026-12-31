@@ -1,0 +1,467 @@
+{
+  "sha256": "4f9bbc7c8fecab5dbc4a049efaf1a37852f30e02cb9e0a7dbc14c6a07fecd1d9",
+  "clauses": [
+    {
+      "clause_id": "CSHP-V1-01.01",
+      "section": "Identity and purpose",
+      "page_start": 3,
+      "page_end": 3
+    },
+    {
+      "clause_id": "CSHP-V1-01.02",
+      "section": "Identity and purpose",
+      "page_start": 3,
+      "page_end": 3
+    },
+    {
+      "clause_id": "CSHP-V1-01.03",
+      "section": "Identity and purpose",
+      "page_start": 3,
+      "page_end": 3
+    },
+    {
+      "clause_id": "CSHP-V1-01.04",
+      "section": "Identity and purpose",
+      "page_start": 3,
+      "page_end": 3
+    },
+    {
+      "clause_id": "CSHP-V1-02.01",
+      "section": "Schedule of benefits",
+      "page_start": 4,
+      "page_end": 4
+    },
+    {
+      "clause_id": "CSHP-V1-02.02",
+      "section": "Schedule of benefits",
+      "page_start": 4,
+      "page_end": 4
+    },
+    {
+      "clause_id": "CSHP-V1-02.03",
+      "section": "Schedule of benefits",
+      "page_start": 4,
+      "page_end": 4
+    },
+    {
+      "clause_id": "CSHP-V1-02.04",
+      "section": "Schedule of benefits",
+      "page_start": 4,
+      "page_end": 4
+    },
+    {
+      "clause_id": "CSHP-V1-03.01",
+      "section": "Definitions",
+      "page_start": 5,
+      "page_end": 5
+    },
+    {
+      "clause_id": "CSHP-V1-03.02",
+      "section": "Definitions",
+      "page_start": 5,
+      "page_end": 5
+    },
+    {
+      "clause_id": "CSHP-V1-03.03",
+      "section": "Definitions",
+      "page_start": 5,
+      "page_end": 5
+    },
+    {
+      "clause_id": "CSHP-V1-03.04",
+      "section": "Definitions",
+      "page_start": 5,
+      "page_end": 5
+    },
+    {
+      "clause_id": "CSHP-V1-03.05",
+      "section": "Definitions",
+      "page_start": 5,
+      "page_end": 5
+    },
+    {
+      "clause_id": "CSHP-V1-03.06",
+      "section": "Definitions",
+      "page_start": 5,
+      "page_end": 5
+    },
+    {
+      "clause_id": "CSHP-V1-04.01",
+      "section": "Eligibility and validity",
+      "page_start": 6,
+      "page_end": 6
+    },
+    {
+      "clause_id": "CSHP-V1-04.02",
+      "section": "Eligibility and validity",
+      "page_start": 6,
+      "page_end": 6
+    },
+    {
+      "clause_id": "CSHP-V1-04.03",
+      "section": "Eligibility and validity",
+      "page_start": 6,
+      "page_end": 6
+    },
+    {
+      "clause_id": "CSHP-V1-04.04",
+      "section": "Eligibility and validity",
+      "page_start": 6,
+      "page_end": 6
+    },
+    {
+      "clause_id": "CSHP-V1-05.01",
+      "section": "Annual coverage and balance",
+      "page_start": 6,
+      "page_end": 6
+    },
+    {
+      "clause_id": "CSHP-V1-05.02",
+      "section": "Annual coverage and balance",
+      "page_start": 6,
+      "page_end": 6
+    },
+    {
+      "clause_id": "CSHP-V1-05.03",
+      "section": "Annual coverage and balance",
+      "page_start": 6,
+      "page_end": 6
+    },
+    {
+      "clause_id": "CSHP-V1-05.04",
+      "section": "Annual coverage and balance",
+      "page_start": 6,
+      "page_end": 6
+    },
+    {
+      "clause_id": "CSHP-V1-06.01",
+      "section": "Hospitalization eligibility",
+      "page_start": 7,
+      "page_end": 7
+    },
+    {
+      "clause_id": "CSHP-V1-06.02",
+      "section": "Hospitalization eligibility",
+      "page_start": 7,
+      "page_end": 7
+    },
+    {
+      "clause_id": "CSHP-V1-06.03",
+      "section": "Hospitalization eligibility",
+      "page_start": 7,
+      "page_end": 7
+    },
+    {
+      "clause_id": "CSHP-V1-06.04",
+      "section": "Hospitalization eligibility",
+      "page_start": 7,
+      "page_end": 7
+    },
+    {
+      "clause_id": "CSHP-V1-07.01",
+      "section": "General room and intensive care",
+      "page_start": 8,
+      "page_end": 8
+    },
+    {
+      "clause_id": "CSHP-V1-07.02",
+      "section": "General room and intensive care",
+      "page_start": 8,
+      "page_end": 8
+    },
+    {
+      "clause_id": "CSHP-V1-07.03",
+      "section": "General room and intensive care",
+      "page_start": 8,
+      "page_end": 8
+    },
+    {
+      "clause_id": "CSHP-V1-07.04",
+      "section": "General room and intensive care",
+      "page_start": 8,
+      "page_end": 8
+    },
+    {
+      "clause_id": "CSHP-V1-07.05",
+      "section": "General room and intensive care",
+      "page_start": 8,
+      "page_end": 8
+    },
+    {
+      "clause_id": "CSHP-V1-08.01",
+      "section": "Professional and surgical expenses",
+      "page_start": 9,
+      "page_end": 9
+    },
+    {
+      "clause_id": "CSHP-V1-08.02",
+      "section": "Professional and surgical expenses",
+      "page_start": 9,
+      "page_end": 9
+    },
+    {
+      "clause_id": "CSHP-V1-08.03",
+      "section": "Professional and surgical expenses",
+      "page_start": 9,
+      "page_end": 9
+    },
+    {
+      "clause_id": "CSHP-V1-08.04",
+      "section": "Professional and surgical expenses",
+      "page_start": 9,
+      "page_end": 9
+    },
+    {
+      "clause_id": "CSHP-V1-09.01",
+      "section": "Medicines and diagnostics",
+      "page_start": 9,
+      "page_end": 9
+    },
+    {
+      "clause_id": "CSHP-V1-09.02",
+      "section": "Medicines and diagnostics",
+      "page_start": 9,
+      "page_end": 9
+    },
+    {
+      "clause_id": "CSHP-V1-09.03",
+      "section": "Medicines and diagnostics",
+      "page_start": 9,
+      "page_end": 9
+    },
+    {
+      "clause_id": "CSHP-V1-10.01",
+      "section": "Ambulance transport",
+      "page_start": 10,
+      "page_end": 10
+    },
+    {
+      "clause_id": "CSHP-V1-10.02",
+      "section": "Ambulance transport",
+      "page_start": 10,
+      "page_end": 10
+    },
+    {
+      "clause_id": "CSHP-V1-10.03",
+      "section": "Ambulance transport",
+      "page_start": 10,
+      "page_end": 10
+    },
+    {
+      "clause_id": "CSHP-V1-11.01",
+      "section": "Day-care treatment exceptions",
+      "page_start": 10,
+      "page_end": 10
+    },
+    {
+      "clause_id": "CSHP-V1-11.02",
+      "section": "Day-care treatment exceptions",
+      "page_start": 10,
+      "page_end": 10
+    },
+    {
+      "clause_id": "CSHP-V1-11.03",
+      "section": "Day-care treatment exceptions",
+      "page_start": 10,
+      "page_end": 10
+    },
+    {
+      "clause_id": "CSHP-V1-12.01",
+      "section": "Waiting periods",
+      "page_start": 11,
+      "page_end": 11
+    },
+    {
+      "clause_id": "CSHP-V1-12.02",
+      "section": "Waiting periods",
+      "page_start": 11,
+      "page_end": 11
+    },
+    {
+      "clause_id": "CSHP-V1-12.03",
+      "section": "Waiting periods",
+      "page_start": 11,
+      "page_end": 11
+    },
+    {
+      "clause_id": "CSHP-V1-13.01",
+      "section": "Exclusions",
+      "page_start": 12,
+      "page_end": 12
+    },
+    {
+      "clause_id": "CSHP-V1-13.02",
+      "section": "Exclusions",
+      "page_start": 12,
+      "page_end": 12
+    },
+    {
+      "clause_id": "CSHP-V1-13.03",
+      "section": "Exclusions",
+      "page_start": 12,
+      "page_end": 12
+    },
+    {
+      "clause_id": "CSHP-V1-13.04",
+      "section": "Exclusions",
+      "page_start": 12,
+      "page_end": 12
+    },
+    {
+      "clause_id": "CSHP-V1-13.05",
+      "section": "Exclusions",
+      "page_start": 12,
+      "page_end": 12
+    },
+    {
+      "clause_id": "CSHP-V1-13.06",
+      "section": "Exclusions",
+      "page_start": 12,
+      "page_end": 12
+    },
+    {
+      "clause_id": "CSHP-V1-14.01",
+      "section": "Required claim documents",
+      "page_start": 13,
+      "page_end": 13
+    },
+    {
+      "clause_id": "CSHP-V1-14.02",
+      "section": "Required claim documents",
+      "page_start": 13,
+      "page_end": 13
+    },
+    {
+      "clause_id": "CSHP-V1-14.03",
+      "section": "Required claim documents",
+      "page_start": 13,
+      "page_end": 13
+    },
+    {
+      "clause_id": "CSHP-V1-14.04",
+      "section": "Required claim documents",
+      "page_start": 13,
+      "page_end": 13
+    },
+    {
+      "clause_id": "CSHP-V1-15.01",
+      "section": "Submission requirements",
+      "page_start": 13,
+      "page_end": 13
+    },
+    {
+      "clause_id": "CSHP-V1-15.02",
+      "section": "Submission requirements",
+      "page_start": 13,
+      "page_end": 13
+    },
+    {
+      "clause_id": "CSHP-V1-15.03",
+      "section": "Submission requirements",
+      "page_start": 13,
+      "page_end": 13
+    },
+    {
+      "clause_id": "CSHP-V1-16.01",
+      "section": "Expense verification",
+      "page_start": 14,
+      "page_end": 14
+    },
+    {
+      "clause_id": "CSHP-V1-16.02",
+      "section": "Expense verification",
+      "page_start": 14,
+      "page_end": 14
+    },
+    {
+      "clause_id": "CSHP-V1-16.03",
+      "section": "Expense verification",
+      "page_start": 14,
+      "page_end": 14
+    },
+    {
+      "clause_id": "CSHP-V1-16.04",
+      "section": "Expense verification",
+      "page_start": 14,
+      "page_end": 14
+    },
+    {
+      "clause_id": "CSHP-V1-17.01",
+      "section": "Discrepancies and missing information",
+      "page_start": 14,
+      "page_end": 14
+    },
+    {
+      "clause_id": "CSHP-V1-17.02",
+      "section": "Discrepancies and missing information",
+      "page_start": 14,
+      "page_end": 14
+    },
+    {
+      "clause_id": "CSHP-V1-17.03",
+      "section": "Discrepancies and missing information",
+      "page_start": 14,
+      "page_end": 14
+    },
+    {
+      "clause_id": "CSHP-V1-18.01",
+      "section": "Coverage calculations",
+      "page_start": 15,
+      "page_end": 15
+    },
+    {
+      "clause_id": "CSHP-V1-18.02",
+      "section": "Coverage calculations",
+      "page_start": 15,
+      "page_end": 15
+    },
+    {
+      "clause_id": "CSHP-V1-18.03",
+      "section": "Coverage calculations",
+      "page_start": 15,
+      "page_end": 15
+    },
+    {
+      "clause_id": "CSHP-V1-18.04",
+      "section": "Coverage calculations",
+      "page_start": 15,
+      "page_end": 15
+    },
+    {
+      "clause_id": "CSHP-V1-19.01",
+      "section": "Manual review conditions",
+      "page_start": 15,
+      "page_end": 15
+    },
+    {
+      "clause_id": "CSHP-V1-19.02",
+      "section": "Manual review conditions",
+      "page_start": 15,
+      "page_end": 15
+    },
+    {
+      "clause_id": "CSHP-V1-19.03",
+      "section": "Manual review conditions",
+      "page_start": 15,
+      "page_end": 15
+    },
+    {
+      "clause_id": "CSHP-V1-20.01",
+      "section": "Versioning and limitations",
+      "page_start": 16,
+      "page_end": 16
+    },
+    {
+      "clause_id": "CSHP-V1-20.02",
+      "section": "Versioning and limitations",
+      "page_start": 16,
+      "page_end": 16
+    },
+    {
+      "clause_id": "CSHP-V1-20.03",
+      "section": "Versioning and limitations",
+      "page_start": 16,
+      "page_end": 16
+    }
+  ]
+}

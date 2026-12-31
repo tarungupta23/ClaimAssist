@@ -1,5 +1,7 @@
 # ClaimAssist
 
+ClaimAssist focuses exclusively on hospitalization claim verification for health insurers and Third-Party Administrators (TPAs). This AI/GenAI portfolio project uses one fictional product. The owner approved [CareShield v1](docs/policy/CARESHIELD_POLICY_V1.md), its [document matrix](docs/policy/DOCUMENT_REQUIREMENTS.md), [structured rules](docs/policy/POLICY_RULE_SPECIFICATION.md), [worked examples](docs/policy/WORKED_CLAIM_EXAMPLES.md) and [retrieval plan](docs/policy/RAG_READINESS.md). Phases 3.11B–D provide the [policy PDF](samples/policies/CareShield_Hospitalization_Protect_v1.pdf), [typed configuration](docs/POLICY_CONFIGURATION_GUIDE.md), [demo documents](docs/SYNTHETIC_DATA_GUIDE.md) and [private storage foundation](docs/PDF_STORAGE_GUIDE.md). Run the offline commands in these guides before use. No upload routes, policy ingestion or claim decisions are enabled.
+
 ClaimAssist is a student engineering project exploring how a reviewer could verify a health insurance claim against specific clauses in one fictional policy. The current application is a working web prototype with an operational database readiness check.
 
 **Synthetic data only.** Never use real medical records. All proposed balances and settlements are fictional. A discrepancy calls for review. It does not establish fraud. This project provides no medical advice, insurance adjudication or payments.

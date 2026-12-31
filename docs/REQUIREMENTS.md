@@ -1,5 +1,7 @@
 # ClaimAssist requirements
 
+**Confirmed domain.** Health insurers and Third-Party Administrators (TPAs) are the intended organizations. Limit the workflow to hospitalization claim verification. The [fictional policy](policy/CARESHIELD_POLICY_V1.md) and [field requirements](policy/DOCUMENT_REQUIREMENTS.md) are owner-approved for synthetic use. Preserve existing simulation safeguards independently.
+
 Source of truth is ClaimAssist_Final_Hybrid_Evals_Local_Dashboard.pdf, 29 December 2026, physical pages 1–22. The original PDF is kept outside version control. See [inspection record](../PROGRESS.md) for its fingerprint. Pages 19–20 replace earlier evaluation UI suggestions. Pages 21–22 govern release order. These are planned behaviors. Examples in the PDF are illustrative.
 
 ## Frontend override (30 December 2026)
@@ -61,7 +63,7 @@ Require deterministic safety tests, reproducible evaluation, native browser demo
 
 ## Decisions to confirm before implementation
 
-- Author the fictional clauses, dates, limits, document list, item eligibility and correction policy before labelling. Use inclusive dates and exact paise comparisons. Send either requested or eligible amounts above cap to review even when balance is lower.
+- Use the approved fictional clauses, dates, limits, document list, item eligibility and correction policy before labelling. Use inclusive dates and exact paise comparisons. Send either requested or eligible amounts above cap to review even when balance is lower.
 - Proposed reviewer decisions allow correction, decline or verification. No manual bypass of the automatic gate. Require manual review above the cap or with insufficient coverage. Match duplicates only within authorized scope.
 - Page 8 omits role management, private downloads, flag resolution and history list routes. Proposed additions are described separately. Show applicants safe findings and citations without private notes.
 - Development uses [Neon PostgreSQL with pgvector](DATABASE_SETUP.md). Choose remaining providers, model IDs, dimensions, budgets and storage after resource and cost checks. Keep sanitized metrics for 30 days. Finalize document retention before uploads and embedding dimensions in Phase 4. Streamlit is optional as a dependency choice, the private dashboard is required.
