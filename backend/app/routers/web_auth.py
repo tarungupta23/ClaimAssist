@@ -6,7 +6,6 @@ from fastapi.responses import RedirectResponse
 from pydantic import ValidationError
 
 from app.core import cookies, csrf, tokens
-from app.core.authorization import require_applicant, require_reviewer
 from app.routers import auth
 from app.routers.web import templates
 from app.schemas.auth import LoginRequest, RegistrationRequest, RegistrationResponse
@@ -121,27 +120,6 @@ def account_context(request: Request, identity: session_service.Identity) -> dic
     proof = auth.cookie(request, "companion")
     csrf.check_session(proof, proof, identity.digest)
     return {"identity": identity, "session_proof": proof, "workspace": destination(identity.role)}
-
-
-def workspace(request: Request, identity: session_service.Identity) -> Response:
-    page = request.scope["route"].path.rsplit("/", 1)[-1]
-    context = account_context(request, identity)
-    context.update(page=page, reviewer=identity.role == "reviewer")
-    return templates.TemplateResponse(request, f"pages/{page}.html", context)
-
-
-@router.get("/dashboard")
-@router.get("/claims")
-@router.get("/claims/new")
-@router.get("/policies")
-def applicant(request: Request, identity=Depends(require_applicant)) -> Response:
-    return workspace(request, identity)
-
-
-@router.get("/reviewer")
-@router.get("/review-queue")
-def reviewer(request: Request, identity=Depends(require_reviewer)) -> Response:
-    return workspace(request, identity)
 
 
 @router.get("")

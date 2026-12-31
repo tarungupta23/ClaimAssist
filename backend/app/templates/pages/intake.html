@@ -1,0 +1,41 @@
+{% extends "workspace.html" %}
+{% macro proof() %}<input type="hidden" name="csrf_token" value="{{ session_proof }}">{% endmacro %}
+{% block workspace %}
+{% if page == 'manage-policies' and not policies %}
+<section class="panel inset">
+<h2>Publish CareShield v1</h2>
+<p>Upload the approved synthetic PDF. Its fingerprint and approved rules must match before verification.</p>
+<form action="/app/policies" method="post" enctype="multipart/form-data">
+{{ proof() }}
+<label class="form-label">Approved configuration
+<select name="configuration" class="form-select"><option value="CSHP-2026-v1">CSHP-2026 · Version 1</option></select></label>
+<label class="form-label d-block">Policy PDF · up to 5 MB<input class="form-control" type="file" name="file" accept=".pdf" required></label>
+<button class="btn btn-primary mt-2">Upload policy</button>
+</form></section>
+{% endif %}
+{% if policies is defined %}
+{% for p in policies %}
+<section class="panel inset">
+<span class="tag teal">{{ 'Verified' if p.verified else 'Awaiting verification' }}</span>
+<h2 class="mt-3">{{ p.title }}</h2>
+<p>CSHP-2026 · Version {{ p.version }} · {{ p.valid_from }} through {{ p.valid_to }}</p>
+<div class="row g-3 mb-3">
+{% for label,amount in [('Annual coverage',p.limit_amount),('General room / day',p.limits.general_day),('ICU / day',p.limits.icu_day),('Transfer day',p.limits.combined_day),('Ambulance / admission',p.limits.ambulance_episode)] %}
+<div class="col-6 col-lg-4"><small>{{ label }}</small><br><strong>INR {{ amount }}</strong></div>
+{% endfor %}</div>
+<p>Submit one claim form and at least one itemized hospital bill. A discharge summary is required before final verification.</p>
+<p>Approved source fingerprint and configuration match. Indexing {{ p.index_status }}. Verified policies allow submission only. No AI assessment is available.</p>
+<div class="d-flex gap-2 flex-wrap">
+<a class="btn btn-outline-primary" href="/app/policies/{{ p.id }}/document">Download policy</a>
+{% if page != 'policy' %}<a class="btn btn-outline-primary" href="/app/policies/{{ p.id }}">View details</a>{% endif %}
+{% if not reviewer and p.verified %}<a href="/app/claims/new" class="btn btn-primary">Start new claim</a>{% endif %}
+</div>
+{% if steward and not p.verified %}
+<form method="post" action="/app/policies/{{ p.id }}/verify" class="mt-4">
+{{ proof() }}<label><input type="checkbox" name="confirm" value="yes" required> I checked the original and approve this immutable version.</label>
+<button class="btn btn-primary">Verify policy</button></form>{% endif %}
+</section>
+{% else %}<section class="panel inset">No verified policy available yet.</section>{% endfor %}
+{% endif %}
+{% include "partials/intake.html" %}
+{% endblock %}

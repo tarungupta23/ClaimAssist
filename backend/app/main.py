@@ -4,11 +4,16 @@ from fastapi.staticfiles import StaticFiles
 from app.core.config import Settings
 from app.core.database import lifespan
 from app.core.responses import configure_responses
-from app.routers import admin, web_auth
+from app.routers import admin, web_auth, intake
 from app.routers.auth import router as auth
 from app.services.auth_service import RegistrationLimiter
 from app.routers.system import router
 from app.routers.web import APP_DIR, diagnostics, router as web_router
+
+
+class UploadLimiter(RegistrationLimiter):
+    ACCOUNT_LIMIT = 24
+    IP_LIMIT = 60
 
 
 def create_app(settings: Settings) -> FastAPI:
@@ -35,6 +40,9 @@ def create_app(settings: Settings) -> FastAPI:
             api.state.login_limiter = RegistrationLimiter()
             api.state.registration_limiter = RegistrationLimiter()
             api.include_router(auth)
+            api.state.upload_limiter = UploadLimiter()
+            api.include_router(intake.router, prefix="/app", include_in_schema=False)
+            api.include_router(intake.router, prefix="/api/v1")
             api.include_router(web_auth.router)
             api.state.admin_limiter = RegistrationLimiter()
             api.include_router(admin.router)

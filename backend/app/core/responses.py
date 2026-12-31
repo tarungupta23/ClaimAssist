@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from starlette.exceptions import HTTPException
 
+from app.services.storage.base import InvalidPDF, StorageError
 from app.core.cookies import name as cookie_name
 from app.core.database import DatabaseUnavailable
 from app.core.tokens import InvalidAccess
@@ -36,6 +37,14 @@ def error_response(request: Request, code: int) -> Response:
 
 
 def configure_responses(api: FastAPI) -> None:
+    @api.exception_handler(InvalidPDF)
+    async def invalid_pdf(request: Request, exc: InvalidPDF):
+        return error_response(request, 413 if str(exc) == "file_too_large" else 422)
+
+    @api.exception_handler(StorageError)
+    async def storage_error(request: Request, exc: StorageError):
+        return error_response(request, 503)
+
     @api.exception_handler(InvalidAccess)
     async def denied(request: Request, exc: InvalidAccess) -> Response:
         if is_web(request):
@@ -89,7 +98,7 @@ def configure_responses(api: FastAPI) -> None:
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
-        if request.url.path.startswith("/auth/"):
+        if request.url.path.startswith(("/auth/", "/api/v1/")):
             response.headers["Cache-Control"] = "no-store"
         if is_web(request):
             if request.app.state.auth_enabled:

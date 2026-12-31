@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     migration_test_database_url: SecretStr | None = None
     development_branch_id: SecretStr | None = None
     migration_test_branch_id: SecretStr | None = None
+    policy_steward_email: str | None = None
     auth_enabled: bool = False
     app_origin: str = LOCAL_ORIGIN
     jwt_issuer: str = "claimassist-local"

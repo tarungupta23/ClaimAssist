@@ -1,5 +1,7 @@
 # How ClaimAssist serves a web page
 
+Enabled development uses [intake pages](../backend/app/templates/pages/intake.html) and a [responsive claim partial](../backend/app/templates/partials/intake.html). The sidebar shows management only for the configured reviewer. Use ordinary CSRF-protected POST forms, including multipart for files. HTMX refreshes the checklist using the protected detail GET. Native navigation works without JavaScript. Dashboard totals, recent activity, saved versions and queue entries come from scoped database queries. See [applicant steps](CLAIM_SUBMISSION_GUIDE.md). The disabled-auth mode retains the original data-free previews.
+
 The [administration workspace](ADMIN_GUIDE.md) uses a shared Jinja template for the overview, account search, confirmation and audit history. Responsive tables switch to labeled rows on narrow screens. Native forms use the existing submission guard, hidden CSRF field and server-side validation. No additional JavaScript is required.
 
 Server-side rendering means FastAPI prepares HTML before sending it to the browser. You can follow the request in Python from the route to the template. This suits a form-based review application and keeps the frontend easy to explain without a separate build. See the [decision and trade-offs](ARCHITECTURE_DECISIONS.md).

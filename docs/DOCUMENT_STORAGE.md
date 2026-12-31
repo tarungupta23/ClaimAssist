@@ -1,6 +1,6 @@
 # Private synthetic document storage
 
-[Metadata tables](CLAIM_MODELS_GUIDE.md) were verified on migration-test and applied to development. The [local adapter and validator](PDF_STORAGE_GUIDE.md) are implemented offline. Endpoint integration remains future work. Claims and documents share a composite scope key. New revisions keep prior metadata intact. Match digests and normalized invoices only within the trusted cohort. Repeated values are review signals and must never disclose another applicant’s record. The existing New Claim page remains disabled. Synthetic, text-readable PDFs for one fictional product only. No real records, OCR pipeline, public document directory or upload implementation.
+[Metadata tables](CLAIM_MODELS_GUIDE.md) were verified on migration-test and applied to development. The [local adapter and validator](PDF_STORAGE_GUIDE.md) are integrated with authenticated local [intake](CLAIM_SUBMISSION_GUIDE.md). Claims and documents share a composite scope key. New revisions keep prior metadata intact. Match digests and normalized invoices only within the trusted cohort. Repeated values are review signals and must never disclose another applicant’s record. The unauthenticated preview remains data-free. Synthetic, text-readable PDFs for one fictional product only. No real records, OCR pipeline, public document directory or anonymous uploads.
 
 ## Approved hospitalization evidence
 
@@ -12,7 +12,13 @@ Use a small replaceable storage adapter. In development select a private, access
 
 The server assigns a random UUID storage key for each accepted original. Construct object locations from trusted configuration and this key only. Discard client filenames after validation. Never concatenate a filename into a path or use it as a download header. Keep size, digest, type, claim and revision or policy version in the [relational metadata](DATABASE_DESIGN.md). Original bytes stay private.
 
-## Proposed ingestion and cleanup
+## Implemented publication and recovery
+
+The development adapter creates its dedicated subtree under ignored backend/uploads. One multipart file per request, 5,016,384 total bytes including overhead, 5,000,000 file bytes, up to three short fields. The single-process upload budget is 24 attempts per account and 60 per peer per 15 minutes. The parser runs outside database locks. After private publication, write a private pending marker, recheck the account and business record under lock, flush metadata and commit. Remove the marker on confirmed success. On known precommit failure discard the new object and marker. On ambiguous commit leave both for investigation.
+
+The filesystem cannot join a PostgreSQL transaction. After interruption suspend writes and compare private namespace keys with committed policy and document storage keys in the correct database. Include unmarked files because a crash could precede marker creation. Keep referenced bytes, verify their size and digest and clear only resolved markers. Quarantine unmatched objects until a grace period, backup review and explicit operator cleanup. No automated reaper. Never infer rollback from a timeout. Missing originals block reads.
+
+## Full ingestion and cleanup design
 
 1. Require active authentication, CSRF, role, owner, scope, editable state, policy and expected revision before accepting content. Recheck before final publication. Policy upload is limited to authorized reviewers. Use total request, file-count, rate and processing budgets.
 2. The file limit is **5,000,000 bytes per file**, inclusive. Enforce while streaming even without Content-Length. Stop oversized files with 413. Restrict to PDF extension and type, check signature and parse the PDF. Neither filename, MIME nor magic bytes alone establish safety. Reject path tricks, malformed, encrypted, unreadable, image-only or active-content files and embedded attachments. Limit pages, decompressed resources and parsing time. Return a safe correction message. See [OWASP file upload guidance](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html).

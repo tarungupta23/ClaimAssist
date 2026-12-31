@@ -1,6 +1,6 @@
 # ClaimAssist
 
-ClaimAssist focuses exclusively on hospitalization claim verification for health insurers and Third-Party Administrators (TPAs). This AI/GenAI portfolio project uses one fictional product. The owner approved [CareShield v1](docs/policy/CARESHIELD_POLICY_V1.md), its [document matrix](docs/policy/DOCUMENT_REQUIREMENTS.md), [structured rules](docs/policy/POLICY_RULE_SPECIFICATION.md), [worked examples](docs/policy/WORKED_CLAIM_EXAMPLES.md) and [retrieval plan](docs/policy/RAG_READINESS.md). Phases 3.11B–D provide the [policy PDF](samples/policies/CareShield_Hospitalization_Protect_v1.pdf), [typed configuration](docs/POLICY_CONFIGURATION_GUIDE.md), [demo documents](docs/SYNTHETIC_DATA_GUIDE.md) and [private storage foundation](docs/PDF_STORAGE_GUIDE.md). Run the offline commands in these guides before use. No upload routes, policy ingestion or claim decisions are enabled.
+ClaimAssist focuses exclusively on hospitalization claim verification for health insurers and Third-Party Administrators (TPAs). This AI/GenAI portfolio project uses one fictional product. The owner approved [CareShield v1](docs/policy/CARESHIELD_POLICY_V1.md), its [document matrix](docs/policy/DOCUMENT_REQUIREMENTS.md), [structured rules](docs/policy/POLICY_RULE_SPECIFICATION.md), [worked examples](docs/policy/WORKED_CLAIM_EXAMPLES.md) and [retrieval plan](docs/policy/RAG_READINESS.md). Phases 3.11B–D provide the [policy PDF](samples/policies/CareShield_Hospitalization_Protect_v1.pdf), [typed configuration](docs/POLICY_CONFIGURATION_GUIDE.md), [demo documents](docs/SYNTHETIC_DATA_GUIDE.md) and [private storage foundation](docs/PDF_STORAGE_GUIDE.md). Run the offline commands in these guides before use. Authenticated local development now supports [policy stewardship](docs/POLICY_MANAGEMENT_GUIDE.md) and [claim submission and assignment](docs/CLAIM_SUBMISSION_GUIDE.md). No AI or claim decisions are enabled.
 
 ClaimAssist is a student engineering project exploring how a reviewer could verify a health insurance claim against specific clauses in one fictional policy. The current application is a working web prototype with an operational database readiness check.
 
@@ -12,9 +12,9 @@ ClaimAssist is a student engineering project exploring how a reviewer could veri
 |---|---|
 | [Local applicant registration](docs/REGISTRATION_GUIDE.md) with Argon2id, throttling and atomic auditing | Future claim ownership |
 | [Opt-in local JWT, revocable sessions and CSRF](docs/AUTHENTICATION_GUIDE.md) | Production hardening |
-| [Authentication forms and role-protected workspaces](docs/AUTH_FRONTEND_GUIDE.md) | Individual claim ownership checks |
-| [Private administrator provisioning, reviewer management and audit history](docs/ADMIN_GUIDE.md) | Assignment checks for future claims |
-| Disabled claim form, empty tables and unavailable statistics | Private uploads, corrections and review history |
+| [Authentication forms and role-protected workspaces](docs/AUTH_FRONTEND_GUIDE.md) | Correction history |
+| [Private administrator provisioning, reviewer management and audit history](docs/ADMIN_GUIDE.md) | Business audit events |
+| Verified policy library, private uploads, scoped claim history, atomic assignment | Processing and review history |
 | JSON health endpoints and a development-only HTMX status panel | Structured extraction, hybrid policy search, reranking and cited explanations |
 | Development database with [three account tables](docs/MODELS_GUIDE.md), three claim-domain tables and readiness checks | Additional business tables and deterministic claim rules |
 | Automated tests for routing, safety boundaries and failures | Offline benchmarks, sanitized monitoring, private dashboard and native release |
@@ -25,7 +25,7 @@ There are no live claims, deployed services or measured AI results. A browser an
 
 - **Server** — Python 3.11, FastAPI, Uvicorn, Pydantic and Pydantic Settings.
 - **Interface** — Jinja2, HTML, CSS, locally hosted Bootstrap 5, Bootstrap Icons and HTMX. A small script handles diagnostic failures.
-- **Database** — Neon PostgreSQL with pgvector, synchronous SQLAlchemy and psycopg 3. The initial [Alembic revision](docs/MIGRATIONS_GUIDE.md) was applied to development. The [policy, claim and document revision](docs/CLAIM_MODELS_GUIDE.md) was rehearsed on migration-test and applied to development at ae636941ade2. The three new tables are empty. Uploads, policy ingestion, claim submission and AI processing remain future work. Production has no migration target.
+- **Database** — Neon PostgreSQL with pgvector, synchronous SQLAlchemy and psycopg 3. The initial [Alembic revision](docs/MIGRATIONS_GUIDE.md) was applied to development. The [policy, claim and document revision](docs/CLAIM_MODELS_GUIDE.md) was rehearsed on migration-test and applied to development at ae636941ade2. Authenticated intake uses those tables. No permanent ingestion was performed during testing. Production has no migration target.
 - **Testing** — pytest and HTTPX via FastAPI TestClient.
 
 ```mermaid
@@ -95,6 +95,7 @@ In a Git checkout the last command should return the ignored path. Keep credenti
 |---|---|
 | `APP_NAME` | Defaults to ClaimAssist |
 | `APP_ENV` | Defaults to development. Set explicitly to production before deployment to remove the HTML diagnostic route |
+| `POLICY_STEWARD_EMAIL` | Optional exact synthetic reviewer email in the server environment. Unset denies management. |
 | `DEBUG` | Leave false. Framework debug pages are disabled |
 | `DATABASE_URL` | Pooled development connection for readiness and enabled authentication |
 | `DIRECT_DATABASE_URL` | Direct connection for development Alembic and the optional probe |

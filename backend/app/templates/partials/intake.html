@@ -1,0 +1,96 @@
+{% macro token(c) %}{{ proof() }}<input type="hidden" name="version" value="{{ c.version }}">{% endmacro %}
+{% if choices is defined %}
+<section class="panel inset">
+<h2>1 · Select verified policy</h2>
+{% for p in choices %}
+<form method="post" action="/app/claims">{{ proof() }}
+<input type="hidden" name="policy_id" value="{{ p.id }}">
+<p>{{ p.title }} · v{{ p.version }} · INR {{ p.limit_amount }}</p>
+<p>Have a synthetic claim form and itemized bill ready. You can resume your draft in My claims.</p>
+<button class="btn btn-primary">Create draft</button></form>
+{% else %}<p>No verified policy is available. Check the policy library later.</p>{% endfor %}
+</section>
+{% endif %}
+{% if rows is defined %}
+<div class="row g-3 mb-3">
+{% for label,value in [('Total',total)] + counts.items()|list %}
+<div class="col-6 col-xl-3"><div class="panel inset h-100"><small>{{ label|capitalize }}</small>
+<div class="fs-3 fw-bold text-primary">{{ value }}</div></div></div>
+{% endfor %}</div>
+<section class="panel inset">
+<h2>{{ 'Submitted work' if reviewer else 'Recent claims' if page=='dashboard' else 'Claim history' }}</h2>
+{% if reviewer %}<p>Assign a submitted claim to yourself to inspect its original documents.</p>{% endif %}
+{% for r in rows %}
+<article class="row g-2 align-items-center py-3 border-top">
+<div class="col-md-5"><span class="tag teal">{{ r.status|replace('_',' ')|title }}</span>
+<strong class="d-block mt-2">{{ 'Available' if r.available else r.policy }} · {{ (r.id|string)[:8] }}</strong>
+{% if not r.available %}<small>Updated {{ r.updated.strftime('%d %b %Y') }}</small>{% endif %}</div>
+{% if r.available %}
+<div class="col-md-4">{{ r.submitted_at.strftime('%d %b %Y · %H:%M UTC') }}</div>
+<form class="col-md-3" action="/app/claims/{{ r.id }}/assign" method="post">{{ proof() }}
+<button class="btn btn-primary" name="confirm" value="yes">Assign to me</button></form>
+{% else %}
+<div class="col-md-4"><strong>{{ 'INR ' ~ r.requested_amount if r.requested_amount else 'Amount pending' }}</strong>
+<div>{{ r.treatment_start or 'Dates pending' }} {{ '– ' ~ r.treatment_end if r.treatment_end else '' }}</div></div>
+<div class="col-md-3"><a class="btn btn-outline-primary" href="/app/claims/{{ r.id }}">{{ 'Resume draft' if r.status=='draft' else 'View claim' }}</a></div>
+{% endif %}</article>
+{% else %}<p>{{ 'No submitted work is available.' if reviewer else 'No claims yet. Start a new claim when you are ready.' }}</p>{% endfor %}
+{% set root = '/app/review-queue' if reviewer else '/app/claims' %}
+{% if number > 1 %}<a href="{{ root }}/page/{{ number-1 }}">Previous</a>{% endif %}
+{% if more %}<a href="{{ root }}/page/{{ number+1 }}">Next</a>{% endif %}
+</section>
+{% endif %}
+{% if claim is defined %}
+{% set c = claim %}{% set path = '/app/claims/' ~ c.id %}
+{% set editing = c.status=='draft' and page!='confirm' %}
+{% if c.status=='submitted' %}<div class="alert alert-success">{{ 'Assigned to you' if reviewer else 'Claim submitted successfully' }} · Awaiting processing. No eligibility decision has been made.</div>{% endif %}
+<section class="panel inset">
+<span class="tag teal">{{ c.status|title }} · Revision {{ c.revision }}</span>
+<h2 class="mt-3">{{ c.policy.title }} · v{{ c.policy.version }}</h2>
+{% if editing %}
+<form method="post" action="{{ path }}">{{ token(c) }}
+<h3 class="fs-5">2 · Hospitalization details</h3>
+<div class="row g-3 my-2">
+<label class="col-lg-4">Requested INR<input class="form-control" name="requested_amount" inputmode="decimal" pattern="[0-9]{1,12}([.][0-9]{1,2})?" value="{{ c.requested_amount or '' }}"></label>
+<label class="col-lg-4">Treatment start<input class="form-control" type="date" name="treatment_start" value="{{ c.treatment_start or '' }}"></label>
+<label class="col-lg-4">Treatment end<input class="form-control" type="date" name="treatment_end" value="{{ c.treatment_end or '' }}"></label>
+</div><button class="btn btn-primary mt-2">Save draft</button>
+<small>Save changes before uploading files.</small></form>
+{% else %}
+<p>Requested INR {{ c.requested_amount or 'pending' }} · {{ c.treatment_start or 'Dates pending' }} – {{ c.treatment_end or '' }}</p>
+{% endif %}
+</section>
+<section class="panel inset" id="documents">
+<h2>{{ '3 · ' if editing else '' }}Document checklist</h2>
+{% if editing %}<a class="btn btn-sm btn-outline-primary mb-2" href="{{ path }}" hx-get="{{ path }}" hx-select="#documents" hx-target="#documents" hx-swap="outerHTML">Refresh checklist</a>{% endif %}
+{% for kind in ['claim_form','hospital_bill','discharge_summary'] %}
+<div class="d-flex flex-wrap gap-2 align-items-center border-bottom py-2">
+<strong>{{ kind|replace('_',' ')|title }}</strong>
+{% if kind in c.missing %}<span class="tag blue">{{ 'Needed before verification' if kind=='discharge_summary' else 'Required' }}</span>{% endif %}
+{% for doc in c.documents if doc.kind==kind %}<a href="{{ path }}/documents/{{ doc.id }}">Download {{ loop.index }}</a>{% endfor %}
+</div>{% endfor %}
+{% if 'discharge_summary' in c.missing %}<p class="mt-3">Missing discharge evidence prevents final verification.</p>{% endif %}
+{% if editing %}
+<form class="mt-4" method="post" enctype="multipart/form-data" action="{{ path }}/documents">
+{{ token(c) }}
+<p>One synthetic text PDF at a time · 5 MB maximum · up to five bills. Check the original before uploading. Files cannot be replaced here.</p>
+<div class="row g-2 align-items-end">
+<label class="col-md-4">Document type<select name="kind" class="form-select">
+{% for kind in ['claim_form','hospital_bill','discharge_summary'] if kind in c.missing or kind=='hospital_bill' %}<option value="{{ kind }}">{{ kind|replace('_',' ')|title }}</option>{% endfor %}
+</select></label>
+<label class="col-md-5">PDF file<input class="form-control" type="file" name="file" accept=".pdf" required></label>
+<div class="col-md-3"><button class="btn btn-outline-primary">Upload PDF</button></div></div>
+</form>
+{% endif %}
+</section>
+{% if editing %}
+<a class="btn btn-primary" href="{{ path }}/review">4 · Review submission</a>
+{% elif page=='confirm' %}
+<form method="post" action="{{ path }}/submit">{{ token(c) }}
+{% if c.requested_amount and c.treatment_start and 'claim_form' not in c.missing and 'hospital_bill' not in c.missing %}
+<label><input type="checkbox" name="confirm" value="yes" required> I confirm these synthetic details and understand submission locks this draft.</label>
+<button class="btn btn-primary">Submit claim</button>
+{% else %}<p role="alert">Complete the amount, dates, claim form and hospital bill before submitting.</p>{% endif %}
+<a class="btn btn-outline-primary" href="{{ path }}">Back to draft</a></form>
+{% endif %}
+{% endif %}

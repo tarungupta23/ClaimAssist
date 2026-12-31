@@ -36,7 +36,8 @@
 .account button { padding:.55rem .85rem; min-height:42px; }
 @media(max-width:700px) {
   .account { gap:.5rem; width:100%; }
-  .account-name { flex:1; min-width:6rem; }
+  .account-name { flex:1 0 100%; order:3; min-width:6rem; }
+  .account form { margin-left:auto; }
   .workspace .topline>span { display:none; }
 }
 

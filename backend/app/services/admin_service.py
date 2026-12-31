@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session, aliased
 
 from app.core import security, tokens
 from app.services.session_service import _active
-from app.models import AuditLog, AuthSession, User
+from app.models import AuditLog, AuthSession, Claim, User
 from app.schemas.auth import RegistrationRequest
 
 
@@ -168,6 +168,9 @@ def change(db: Session, access: tokens.Access, scope: UUID, uid: UUID, action: s
         else:
             user.active = action == "enable"
         user.updated_at = datetime.now(timezone.utc)
+        if action in ("disable", "applicant"):
+            db.execute(update(Claim).where(Claim.scope_id == scope, Claim.reviewer_id == user.id,
+                                           Claim.status == "submitted").values(reviewer_id=None))
         _revoke(db, user)
         _audit(db, user, event, reason, actor.id)
         return True

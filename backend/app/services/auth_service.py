@@ -27,6 +27,8 @@ class RegistrationLimiter:
     """Single-process sliding windows. Refuse overflow instead of evicting active limits."""
     WINDOW = 900
     CAPACITY = 4096
+    ACCOUNT_LIMIT = 5
+    IP_LIMIT = 20
 
     def __init__(self) -> None:
         self._key = token_bytes(32)
@@ -41,7 +43,7 @@ class RegistrationLimiter:
                     hits.popleft()
                 if not hits:
                     del self._hits[key]
-            for value, limit in ((f"ip:{ip}", 20), (f"account:{scope}:{email}", 5)):
+            for value, limit in ((f"ip:{ip}", self.IP_LIMIT), (f"account:{scope}:{email}", self.ACCOUNT_LIMIT)):
                 digest = blake2b(value.encode(), key=self._key, digest_size=16).digest()
                 if digest not in self._hits and len(self._hits) >= self.CAPACITY:
                     raise RateLimited(self.WINDOW)

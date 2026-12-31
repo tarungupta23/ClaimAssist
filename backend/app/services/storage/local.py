@@ -95,6 +95,21 @@ class LocalStorage:
                         target.unlink()
                     raise
 
+    def _marker(self, obj: Stored) -> Path:
+        self._path(obj.namespace, obj.key)
+        path = self.root/"validation"/f"{obj.namespace.value}-{obj.key.hex}.pending"
+        check_path(path)
+        return path
+
+    def pending(self, obj: Stored) -> None:
+        """Private reconciliation marker, never a download authorization."""
+        with safe_io():
+            self._marker(obj).touch(mode=0o600, exist_ok=False)
+
+    def resolved(self, obj: Stored) -> None:
+        with safe_io():
+            self._marker(obj).unlink(missing_ok=True)
+
     def read(self, obj: Stored) -> bytes:
         with safe_io():
             path = self._path(obj.namespace, obj.key)

@@ -19,6 +19,10 @@
     <p>This page is restricted or the form has expired. Return home to continue with your current access.</p>
   {% elif code == 404 %}
     <p>We couldn’t find this page. Check the address or choose a destination below.</p>
+  {% elif code in [413,415,422] %}
+    <p role="alert">Check the amount, dates and required fields. Use a readable, unencrypted synthetic PDF up to 5 MB. Policy uploads must match the approved original.</p>
+  {% elif code == 409 %}
+    <p role="alert">This record has changed or already exists. Reopen it from your workspace before trying again.</p>
   {% elif code == 503 %}
     <p>This service is temporarily unavailable. Please try again in a moment.</p>
   {% else %}

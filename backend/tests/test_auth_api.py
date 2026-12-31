@@ -23,6 +23,8 @@ def browser(monkeypatch):
     user = SimpleNamespace(id=uuid4(), active=True, password_hash="fake-verifier",
                            role="applicant", scope_id=DEVELOPMENT_SCOPE, email="a@example.test")
     db.scalar.return_value = user
+    # Protected workspace now reads aggregate claim counts after sign-in.
+    db.scalar.side_effect = lambda q: 0 if "count(" in str(q) else db.scalar.return_value
 
     def lookup(statement):
         result = MagicMock()
