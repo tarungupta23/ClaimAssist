@@ -13,6 +13,7 @@ from app.core.database import build_engine
 DEVELOPMENT = ("target=development",)
 TEST = ("target=migration-test",)
 INITIAL = "eb06819c63cc"
+CLAIMS = "ae636941ade2"
 
 
 class TargetError(ValueError):
@@ -81,17 +82,19 @@ def expected_branch(arguments: list[str], settings: Settings) -> SecretStr:
 
 
 def development_operation(action: str, revision: str | None) -> None:
-    if action in ("current", "check") and revision is None:
-        return
-    if action != "upgrade" or revision != INITIAL:
-        raise TargetError("Development permits only inspection or the reviewed initial upgrade.")
+    if (action, revision) != ("upgrade", CLAIMS):
+        raise TargetError("Only the reviewed incremental development upgrade is permitted.")
 
 
 @contextmanager
 def verified_connection(arguments: list[str], settings: Settings, *,
-                        read_only: bool = False) -> Iterator[Connection]:
+                        read_only: bool = False, pooled: bool = False) -> Iterator[Connection]:
     """Check the server on the very transaction used by the caller. Roll back by default."""
     secret = migration_url(arguments, settings)
+    if pooled:
+        if tuple(arguments) != DEVELOPMENT or not read_only or not settings.database_url:
+            raise TargetError("Pooled verification is limited to read-only development checks.")
+        secret = settings.database_url
     expected = expected_branch(arguments, settings)
     engine = build_engine(secret, direct=True)
     try:
@@ -106,10 +109,9 @@ def verified_connection(arguments: list[str], settings: Settings, *,
                 raise TargetError("Server branch identity unavailable.") from None
             if not actual or actual != expected.get_secret_value():
                 raise TargetError("Server branch identity missing or mismatched.")
-            if tuple(arguments) == DEVELOPMENT:
-                database = connection.exec_driver_sql("SELECT current_database()").scalar_one()
-                if database != make_url(secret.get_secret_value()).database:
-                    raise TargetError("Unexpected logical database.")
+            database = connection.exec_driver_sql("SELECT current_database()").scalar_one()
+            if database != make_url(secret.get_secret_value()).database:
+                raise TargetError("Unexpected logical database.")
             yield connection
     finally:
         engine.dispose()

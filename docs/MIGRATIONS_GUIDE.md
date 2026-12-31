@@ -1,8 +1,8 @@
-# Reviewing the first ClaimAssist migration
+# ClaimAssist migration review
 
-SQLAlchemy models describe the structure we want. Alembic records steps to reach that structure so each installation can follow the same path. A revision is one versioned Python file. Its ID identifies the step, and down_revision identifies its parent. The [initial revision](../backend/alembic/versions/eb06819c63cc_create_users_sessions_and_audit_logs.py) has ID `eb06819c63cc`, no parent and no side branches. It is the only head (latest step). Base means no applied revision.
+SQLAlchemy models describe the structure we want. Alembic records steps to reach that structure so each installation can follow the same path. A revision is one versioned Python file. Its ID identifies the step, and down_revision identifies its parent. The [initial revision](../backend/alembic/versions/eb06819c63cc_create_users_sessions_and_audit_logs.py) has ID `eb06819c63cc`, no parent and no side branches. The [second revision](../backend/alembic/versions/ae636941ade2_create_policy_claim_and_document_tables.py) is its only child and the sole head, ae636941ade2. Base means no applied revision.
 
-## Read the operations
+## Initial account revision
 
 - upgrade() defines users first. It adds the scoped email and ID keys, normalization and role checks, server defaults and account lookup index. The composite ID key lets each child reference scope and user together.
 - Next come audit_logs with two restricted user references, allowlisted events and reasons, actor rules and three lookup indexes. Then auth_sessions adds one restricted user reference, time and digest checks and three indexes. Its partial index covers unrevoked sessions only.
@@ -16,7 +16,7 @@ Normal FastAPI requests still use DATABASE_URL. Online Alembic requires one expl
 
 | Target | Access |
 |---|---|
-| `-x target=development` | DIRECT_DATABASE_URL with explicit APP_ENV=development. Permit current, check and only the exact initial revision on an empty schema. |
+| `-x target=development` | Only the explicit upgrade from eb06819c63cc to ae636941ade2 may pass the populated-data guard. No downgrade or stamp. |
 | `-x target=migration-test` | MIGRATION_TEST_DATABASE_URL for separately authorized disposable rehearsals and integration checks. |
 | Production | No supported target. |
 
@@ -24,7 +24,7 @@ A different endpoint label cannot prove a branch name, parent or isolation. Mult
 
 The operator privately sets distinct DEVELOPMENT_BRANCH_ID and MIGRATION_TEST_BRANCH_ID values from the Neon console. The shared verified_connection helper checks the exact value returned by PostgreSQL's current_setting('neon.branch_id', true) on the same direct connection and transaction used for the operation. Missing, unavailable and mismatched IDs stop the operation. The expected value must come from a trusted source. The check does not establish branch ancestry. Treat shell overrides as private configuration and review them before use.
 
-Alembic owns the final commit after successful online execution. The rehearsal guard checks the known initial schema and locks existing tables before checking revision and emptiness. It is scoped to the initial CLI rehearsal. Review this guard before adding later revisions or running against populated databases. Never automate destructive downgrade against retained records.
+Alembic owns the final commit after successful online execution. The rehearsal guard checks the known initial schema and locks existing tables before checking revision and emptiness. The [incremental guard](../backend/app/core/migration_review.py) pins both reviewed files and checks the appropriate predecessor and successor schemas. Never automate destructive downgrade against retained records.
 
 ## How the review was generated
 
@@ -39,61 +39,39 @@ $python = '.\backend\.venv\Scripts\python.exe'
 $config = 'backend\alembic.ini'
 & $python -m alembic -c $config history
 & $python -m alembic -c $config heads
-New-Item -ItemType Directory -Force tmp\migration-review | Out-Null
-& $python -m alembic -c $config upgrade head --sql | Set-Content -Encoding utf8 tmp\migration-review\upgrade.sql
-& $python -m alembic -c $config downgrade eb06819c63cc:base --sql | Set-Content -Encoding utf8 tmp\migration-review\downgrade.sql
+New-Item -ItemType Directory -Force tmp\phase-3.10a | Out-Null
+& $python -m alembic -c $config upgrade eb06819c63cc:ae636941ade2 --sql | Set-Content -Encoding utf8 tmp\phase-3.10a\upgrade.sql
+& $python -m alembic -c $config downgrade ae636941ade2:eb06819c63cc --sql | Set-Content -Encoding utf8 tmp\phase-3.10a\downgrade.sql
 ~~~
 
 The reverse range tells offline Alembic where to start because it cannot query current revision state.
 
 ## Verified outcome on 30 December 2026
 
-The verified disposable branch started empty on PostgreSQL 18.7 with pgvector 0.8.7. Upgrade to eb06819c63cc succeeded. Repeating it preserved table, index and constraint identities. With zero rows and no unexpected dependencies, downgrade returned to base with only the empty tracking table. Reapplication restored the same schema. All 21 live cases passed before and after reversal. Alembic reported no drift. The branch remains at eb06819c63cc with one tracking row and zero users, sessions or audit entries. Development and production were untouched. These results cover the initial empty-schema rehearsal, not migration of populated installations.
+The verified disposable branch started empty on PostgreSQL 18.7 with pgvector 0.8.7. Upgrade to eb06819c63cc succeeded. Repeating it preserved table, index and constraint identities. With zero rows and no unexpected dependencies, downgrade returned to base with only the empty tracking table. Reapplication restored the same schema. All 21 live cases passed before and after reversal. Alembic reported no drift. The branch then remained at eb06819c63cc with one tracking row and zero users, sessions or audit entries. Development and production were untouched. These results cover the initial empty-schema rehearsal, not migration of populated installations.
 
 ## Phase 3.2D development inspection
 
 The initial upgrade on development succeeded after the pooled and direct connections matched the same expected server branch ID and logical database. All three account tables were empty, with one Alembic tracking row. ORM reads, API readiness and the HTMX panel passed. The rehearsal branch was left alone during this phase.
 
-From the project root, inspect local history and the verified development database without writes. Current reads the applied revision. Check compares the schema with model metadata. For a detailed review, use a read-only transaction and inspect PostgreSQL catalogs for column defaults, named CHECK definitions, foreign key actions and partial indexes. Alembic comparison alone does not cover every constraint.
+## Phase 3.10A incremental rehearsal
 
-~~~powershell
-$python = '.\backend\.venv\Scripts\python.exe'
-$config = 'backend/alembic.ini'
-& $python -m alembic -c $config history
-& $python -m alembic -c $config heads
-& $python -m alembic -c $config -x target=development current
-& $python -m alembic -c $config -x target=development check
-~~~
+The second revision was generated offline from the three new SQLAlchemy tables with Alembic operations and reviewed against PostgreSQL DDL. The upgrade creates policies, claims and claim_documents in that order, adds nine explicit indexes and updates the tracking row. Its reverse drops only those indexes and tables in child-first order and restores eb06819c63cc. See the [column reference](CLAIM_MODELS_GUIDE.md). No account table, extension or audit change is included.
 
-Development downgrade would erase account data and audit history. The CLI refuses downgrade, stamp, online autogeneration, symbolic upgrade targets and other unsupported operations. The initial guard pins the sole revision and its file digest, checks schema privileges and requires an empty schema. It will refuse a second development upgrade now that tables exist. Before later revisions review the expected predecessor, permitted schema changes, data preservation, privileges and recovery plan. These CLI checks do not restrict independent SQL clients.
+Rehearsal commands require the explicit migration-test target. The only allowed changes are upgrade to ae636941ade2 from eb06819c63cc and downgrade to eb06819c63cc from ae636941ade2. Symbolic targets, stamp, reset and unreviewed history fail closed. Read-only current and check are available for the disposable target. The CLI does not restrict unrelated SQL clients.
 
-## Repeating the Phase 3.2C rehearsal
+The guard verifies the configured database and branch in the transaction, then checks the public schema, pgvector, relations, dependencies and empty state. Existing tables are locked before migration. Alembic compares metadata including defaults. Catalog fingerprints additionally cover named checks, index definitions and column characteristics. They depend on PostgreSQL catalog formatting. Investigate a mismatch on a server upgrade before reviewing new fingerprints. Never replace a digest simply to make a check pass. A post-check failure rolls back the transaction.
 
-Obtain fresh authorization before repeating database changes. Confirm the disposable branch first. Use the variables above. This command contacts the selected database to inspect the current revision.
+Synthetic tests require explicit opt-in. Expected constraint errors roll back to savepoints. The outer transaction rolls back every fixture. Independent reads verify no retained records. The [claim tests](../backend/tests/test_claim_live.py) cover valid revisions, invalid rows, cross-scope links and restricted deletes. The reversal rehearsal leaves migration-test at the second revision. No development connection or production access is part of this phase.
 
-~~~powershell
-& $python -m alembic -c $config -x target=migration-test current
-~~~
+On 31 December 2026, 46 claim cases passed before reversal. The independent check after reversal confirmed the first revision, the original account schema and pgvector. All 72 live cases passed after reapplication. Final checks showed ae636941ade2, six empty application tables, one revision row and pgvector 0.8.7 with no schema drift. Ordinary pytest blocks psycopg connections and skips isolated cases unless explicitly selected.
 
-**Changes the database.** Apply the reviewed revision only after checking the target. Repeat to verify a no-op at the same revision.
+## Phase 3.10B populated development upgrade
 
-~~~powershell
-& $python -m alembic -c $config -x target=migration-test upgrade eb06819c63cc
-~~~
+The owner reports creating backup-before-claims from development and checking the original revision and account, session and audit counts there. This is owner-confirmed information. Automation did not access that checkpoint. After registering the missing applicant through the application, the owner confirmed a replacement checkpoint, backup-before-claims-v2, created from development and verified with the current schema and data. Neither checkpoint was accessed by automation. For future changes create and verify a fresh recovery branch before DDL. If recovery is needed, preserve the current database, review the checkpoint and obtain separate authorization for recovery. Never run a development downgrade as a recovery shortcut.
 
-**Live synthetic writes with rollback.** Run only on the empty, migrated test branch. The first command explicitly opts into [PostgreSQL tests](../backend/tests/test_postgres_live.py). The second compares schema and models without creating a revision. Ordinary pytest skips the live cases.
+The initial migration assumed an empty schema. The [development guard](../backend/app/core/development_upgrade.py) accepts existing account data and requires the exact original schema, reviewed files, expected active identities, roles and trusted scope. Both development endpoints must match the expected branch and database. The first preflight stopped at three active accounts. After registration a fresh preflight verified the required four active identities and roles without relaxing the guard.
 
-~~~powershell
-& $python -B -m pytest -q backend/tests/test_postgres_live.py --live-target=migration-test --tb=no
-& $python -m alembic -c $config -x target=migration-test check
-~~~
+The guarded path compares ordered, private whole-row fingerprints for users, sessions and audit logs, including identifiers and sensitive fields. Only counts and outcomes may be reported. The direct write transaction uses a five-second lock timeout, a thirty-second statement timeout and exclusive locks on existing tables. It repeats the comparison before DDL and verifies the six-table schema, three empty new tables, unchanged records, account catalog and vector version before commit. Failure before commit rolls back. A fresh read-only connection must confirm the result after commit. Inspect ambiguous commit outcomes before retrying.
 
-A transaction groups operations until commit. Other connections cannot see these uncommitted inserts. A savepoint marks a place inside the transaction so one expected error can be rolled back without losing earlier fixtures. Tests check both the PostgreSQL SQLSTATE and the named constraint. On PostgreSQL 18.7 a restricted key update or deletion returns 23001. A missing referenced user returns 23503. The separate failed-transaction test rolls back the entire account and invalid session attempt. Independent verified connections check that no rows survived.
-
-Before reversal verify revision, zero rows, all keys and indexes, absence of unexpected dependencies, and no data to retain.
-
-**Destructive database change.** With only this revision applied, downgrade removes all three account tables and their data. Use only on the authorized disposable branch. Reapply the upgrade afterward to test reproducibility.
-
-~~~powershell
-& $python -m alembic -c $config -x target=migration-test downgrade base
-~~~
+On 31 December 2026 development advanced from eb06819c63cc to ae636941ade2. All four users, five sessions and nine audit entries matched before and after commit, including private fields. The account catalog and pgvector 0.8.7 were unchanged. Policies, claims and claim_documents had zero rows. Independent schema checks, read-only ORM queries and anonymous HTTP checks passed. The guard refuses a second application at head. Future revisions require a new review.

@@ -19,7 +19,8 @@ from app.core.migration_target import TargetError, migration_url
 
 INI = str(Path(__file__).resolve().parents[1] / "alembic.ini")
 TARGET = ["target=migration-test"]
-HEAD = "eb06819c63cc"
+INITIAL = "eb06819c63cc"
+HEAD = "ae636941ade2"
 
 
 def synthetic(label, **params):
@@ -80,9 +81,10 @@ def test_pooler_alias_and_environment_override(settings, monkeypatch):
 
 def test_initial_revision():
     scripts = ScriptDirectory.from_config(Config(INI))
-    revision, = scripts.walk_revisions()
+    second, revision = scripts.walk_revisions()
+    assert second.revision == HEAD and second.down_revision == INITIAL
     assert scripts.get_heads() == [HEAD]
-    assert revision.revision == HEAD and revision.down_revision is None
+    assert revision.revision == INITIAL and revision.down_revision is None
 
 
 def test_offline_round_trip(monkeypatch):
@@ -92,14 +94,15 @@ def test_offline_round_trip(monkeypatch):
     monkeypatch.setattr("app.core.database.build_engine", forbidden)
     up, down = StringIO(), StringIO()
     command.upgrade(Config(INI, output_buffer=up), HEAD, sql=True)
-    command.downgrade(Config(INI, output_buffer=down), HEAD + ":base", sql=True)
+    command.downgrade(Config(INI, output_buffer=down), HEAD + ":" + INITIAL, sql=True)
     sql, reverse = up.getvalue(), down.getvalue()
     tables = ["users", "audit_logs", "auth_sessions"]
-    assert re.findall(r"CREATE TABLE (\w+)", sql) == ["alembic_version", *tables]
-    assert re.findall(r"DROP TABLE (\w+)", reverse) == tables[::-1]
+    added = ["policies", "claims", "claim_documents"]
+    assert re.findall(r"CREATE TABLE (\w+)", sql) == ["alembic_version", *tables, *added]
+    assert re.findall(r"DROP TABLE (\w+)", reverse) == added[::-1]
     assert "DROP " not in sql and "CASCADE" not in sql and "EXTENSION" not in sql
-    assert "INSERT INTO alembic_version" in sql and "DELETE FROM alembic_version" in reverse
-    assert sql.count("CREATE INDEX ") == reverse.count("DROP INDEX ") == 7
+    assert "INSERT INTO alembic_version" in sql and "UPDATE alembic_version" in reverse
+    assert sql.count("CREATE INDEX ") == 16 and reverse.count("DROP INDEX ") == 9
     assert "WHERE revoked_at IS NULL" in sql
     for table in Base.metadata.sorted_tables:
         # Constraint order can differ. Compare every column and constraint separately.
@@ -112,4 +115,7 @@ def test_offline_round_trip(monkeypatch):
         assert definitions(actual) == definitions(expected)
         for index in table.indexes:
             assert str(CreateIndex(index).compile(dialect=dialect())) + ";" in sql
+            if table.name in tables:
+                assert index.name not in reverse
+                continue
             assert reverse.index(f"DROP INDEX {index.name};") < reverse.index(f"DROP TABLE {table.name};")

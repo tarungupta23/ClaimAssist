@@ -7,7 +7,7 @@ from sqlalchemy import delete, insert, update
 from sqlalchemy.exc import IntegrityError
 
 from app.core.config import Settings
-from app.core.migration_target import verified_connection
+from app.core.migration_target import CLAIMS, verified_connection
 from app.models import AuditLog, AuthSession, User
 
 
@@ -23,11 +23,12 @@ def target(request):
 
 
 def assert_empty(connection):
-    assert connection.exec_driver_sql("SELECT version_num FROM alembic_version").scalar_one() == "eb06819c63cc"
+    assert connection.exec_driver_sql("SELECT version_num FROM alembic_version").scalar_one() == CLAIMS
     assert tuple(connection.exec_driver_sql("""
         SELECT (SELECT count(*) FROM users), (SELECT count(*) FROM auth_sessions),
-               (SELECT count(*) FROM audit_logs)
-    """).one()) == (0, 0, 0)
+               (SELECT count(*) FROM audit_logs), (SELECT count(*) FROM policies),
+               (SELECT count(*) FROM claims), (SELECT count(*) FROM claim_documents)
+    """).one()) == (0, 0, 0, 0, 0, 0)
 
 
 def account(scope):

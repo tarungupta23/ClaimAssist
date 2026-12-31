@@ -1,6 +1,8 @@
 # Claim lifecycle
 
-Proposed states for the synthetic demo. The state belongs to the claim. Each processing attempt has its own running, complete or failed result. This avoids separate claim states for extraction, retrieval and every rule. See [database keys](DATABASE_DESIGN.md) and [settlement safeguards](BUSINESS_RULES.md).
+The [claim model](CLAIM_MODELS_GUIDE.md) enforces eight states, submission completeness and reviewer requirements. Transitions below remain service design. Phase 3.10A defines the optional reason codes missing_evidence, discrepancy, processing_failed, correction_requested, review_required and reviewer_declined. These describe workflow events and do not establish coverage. Validate the reason against the action and evidence when implementing transitions.
+
+Proposed workflow for the synthetic demo. The state belongs to the claim. Each processing attempt has its own running, complete or failed result. This avoids separate claim states for extraction, retrieval and every rule. See [database keys](DATABASE_DESIGN.md) and [settlement safeguards](BUSINESS_RULES.md).
 
 ```mermaid
 stateDiagram-v2

@@ -60,10 +60,12 @@ def test_refuse_operation(action, revision):
         guard.development_operation(action, revision)
 
 
-def test_allowed_operations():
-    guard.development_operation("upgrade", "eb06819c63cc")
-    for action in ("current", "check"):
-        guard.development_operation(action, None)
+@pytest.mark.parametrize("action,revision", [
+    ("upgrade", guard.INITIAL), ("downgrade", guard.INITIAL), ("current", None), ("check", None)
+])
+def test_development_other_operations_blocked(action, revision):
+    with pytest.raises(guard.TargetError):
+        guard.development_operation(action, revision)
 
 
 @pytest.mark.parametrize("identity", [None, "isolated-id", "wrong"])

@@ -9,6 +9,8 @@ from .common import ScopedRecord
 
 if TYPE_CHECKING:
     from .audit_log import AuditLog
+    from .policy import Policy
+    from .claim import Claim
     from .auth_session import AuthSession
 
 
@@ -32,6 +34,11 @@ class User(ScopedRecord, Base):
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )
 
+    verified_policies: Mapped[list["Policy"]] = relationship(back_populates="verifier", viewonly=True)
+    applicant_claims: Mapped[list["Claim"]] = relationship(
+        foreign_keys="[Claim.scope_id, Claim.applicant_id]", back_populates="applicant", viewonly=True)
+    assigned_claims: Mapped[list["Claim"]] = relationship(
+        foreign_keys="[Claim.scope_id, Claim.reviewer_id]", back_populates="reviewer", viewonly=True)
     sessions: Mapped[list["AuthSession"]] = relationship(
         back_populates="user", passive_deletes="all"
     )

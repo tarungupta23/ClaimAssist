@@ -27,7 +27,7 @@ with patch('alembic.context', context):
     env = runpy.run_path('alembic/env.py')
 target_metadata = context.configure.call_args.kwargs['target_metadata']
 assert target_metadata is env['Base'].metadata
-assert set(target_metadata.tables) == {'users', 'auth_sessions', 'audit_logs'}
+assert set(target_metadata.tables) == {'users', 'auth_sessions', 'audit_logs', 'policies', 'claims', 'claim_documents'}
 """
     subprocess.run([sys.executable, "-B", "-c", script], check=True,
                    cwd=Path(__file__).resolve().parents[1])
@@ -118,6 +118,11 @@ def test_postgres_names_and_indexes():
         "ix_auth_sessions_user_id_expires_at", "ix_auth_sessions_expires_at",
         "ix_audit_logs_scope_id_actor_id", "ix_audit_logs_scope_id_subject_user_id",
         "ix_audit_logs_scope_id_created_at",
+        "ix_policies_index_status_version", "ix_policies_verified_by", "ix_claims_policy_id",
+        "ix_claims_scope_id_applicant_id_created_at", "ix_claims_scope_id_status_created_at",
+        "ix_claims_scope_id_reviewer_id_status_created_at",
+        "ix_claim_documents_scope_id_claim_id_revision_kind",
+        "ix_claim_documents_scope_id_invoice_normalized", "ix_claim_documents_scope_id_sha256",
     }
     assert "WHERE revoked_at IS NULL" in indexes["ix_auth_sessions_user_id_expires_at"]
 

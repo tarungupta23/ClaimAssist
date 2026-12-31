@@ -1,6 +1,6 @@
 # ClaimAssist database design
 
-**Phase 3.2D, 30 December 2026.** The [three account mappings](MODELS_GUIDE.md) share one [reviewed revision](MIGRATIONS_GUIDE.md). Development contains users, auth_sessions, account-only audit_logs and alembic_version. The ten remaining application tables, additional audit references and monitoring remain planned. [Isolated enforcement tests](../PROJECT_PLAN.md) passed on migration-test only. See [connection setup](DATABASE_SETUP.md) for existing infrastructure.
+**Phase 3.10B, 31 December 2026.** The [three account mappings](MODELS_GUIDE.md) share one [reviewed revision](MIGRATIONS_GUIDE.md). Development now contains users, auth_sessions, account-only audit_logs, policies, claims and claim_documents plus alembic_version. The [incremental revision](CLAIM_MODELS_GUIDE.md) ae636941ade2 preserved the existing account schema and data. Seven application tables, additional audit references and monitoring remain planned. [Isolated enforcement tests](../PROJECT_PLAN.md) passed on migration-test only. See [connection setup](DATABASE_SETUP.md) for existing infrastructure.
 
 ## How this maps to the specification
 
@@ -37,7 +37,7 @@ These conventions are part of every table definition below.
 ### policies — immutable versions of the one fictional product
 
 - Columns: `version INTEGER, title TEXT, valid_from DATE, valid_to DATE, limit_amount money, rules_json JSONB, storage_key UUID, source_hash BYTEA, size_bytes INTEGER, index_status TEXT='pending', verified_by UUID? → users, verified_at TIMESTAMPTZ?, embedding_model TEXT?, dimension INTEGER?`.
-- UNIQUE(version), UNIQUE(storage_key). CHECK ordered inclusive dates, positive limit, 32-byte hash, size 1–5,000,000 bytes, status in pending/indexing/ready/failed/retired, paired verifier and time, paired model and positive dimension. Ready requires verification and model metadata. Index (index_status,version).
+- UNIQUE(version), UNIQUE(storage_key). CHECK ordered inclusive dates, positive limit, 32-byte hash, size 1–5,000,000 bytes, status in pending/indexing/ready/failed/retired, paired verifier and time, paired model and positive dimension. Ready requires verification and model metadata. Index (index_status,version) and verified_by. Require a JSON object for rules_json.
 - Share only approved read-only versions across demo scopes. Freeze source, dates, rules and model configuration on publication. Corrections create a new version. Retire from new selection while retaining old versions for referenced claims. One version owns many chunks, claims and balances.
 
 ### policy_chunks — page-bound evidence
@@ -48,14 +48,14 @@ These conventions are part of every table definition below.
 
 ### claims — current submission and workflow state
 
-- Columns: `applicant_id UUID → users, reviewer_id UUID? → users, policy_id UUID → policies, status TEXT='draft', revision INTEGER=1, requested_amount money?, treatment_start DATE?, treatment_end DATE?, submitted_at TIMESTAMPTZ?, reason_code TEXT?`.
-- CHECK status in draft/submitted/processing/needs_information/under_review/verified/settled/declined, positive request when present, paired ordered treatment dates. Outside draft require request, dates and submitted_at. Require reviewer for verified, settled or declined. CHECK reviewer differs from applicant when assigned. No extra uniqueness. Index (applicant_id,created_at), (reviewer_id,status,created_at) and (status,created_at).
+- Columns: `scope_id UUID, applicant_id UUID → users, reviewer_id UUID? → users, policy_id UUID → policies, status TEXT='draft', revision INTEGER=1, requested_amount money?, treatment_start DATE?, treatment_end DATE?, submitted_at TIMESTAMPTZ?, reason_code TEXT?`.
+- CHECK status in draft/submitted/processing/needs_information/under_review/verified/settled/declined, positive request when present, paired ordered treatment dates. Outside draft require request, dates and submitted_at. Require reviewer for verified, settled or declined. CHECK reviewer differs from applicant when assigned. UNIQUE(scope_id,id) supports scoped documents. Both user references include scope_id. Scope leads indexes on applicant_id and created_at, reviewer_id and status and created_at, and status and created_at. Also index policy_id. Limit optional reason_code to the [workflow vocabulary](CLAIM_LIFECYCLE.md).
 - Policy and applicant fixed at creation. Service enforces role, same scope and assignment. Revision changes invalidate old results. Prior submitted values and document references are recorded in immutable run snapshots, with transition metadata in audit_logs. Case retention.
 
 ### claim_documents — private original metadata
 
-- Columns: `claim_id UUID → claims, revision INTEGER, kind TEXT, storage_key UUID, sha256 BYTEA, size_bytes INTEGER, invoice_normalized TEXT?`.
-- UNIQUE(storage_key). CHECK kind in claim_form/hospital_bill/discharge_summary, size 1–5,000,000, digest length 32. Index (claim_id,revision,kind), sha256 and invoice_normalized where present. Neither duplicate key is unique. SHA-256 of original bytes uses 32 binary bytes instead of 64 hex characters.
+- Columns: `scope_id UUID, claim_id UUID → claims, revision INTEGER, kind TEXT, storage_key UUID, sha256 BYTEA, size_bytes INTEGER, invoice_normalized TEXT?`.
+- UNIQUE(storage_key). CHECK kind in claim_form/hospital_bill/discharge_summary, size 1–5,000,000, digest length 32. Reference claims(scope_id,id). Prefix the claim/revision/kind, digest and non-null invoice indexes with scope_id. Neither duplicate key is unique. SHA-256 of original bytes uses 32 binary bytes instead of 64 hex characters.
 - Multiple documents per revision. For this small MVP a correction submits a complete new set. Never mutate original bytes. Only a validated invoice lookup value may be populated during processing, with changes audited. Compare multiple invoice references from structured items too. Case retention and [private storage rules](DOCUMENT_STORAGE.md).
 
 ## Processing and decisions
@@ -113,10 +113,10 @@ erDiagram
     users ||--o{ auth_sessions : signs_in
     users o|--o{ policies : verifies
     policies ||--o{ policy_chunks : contains
-    users ||--o{ claims : owns
-    users o|--o{ claims : assigned_reviewer
+    users ||--o{ claims : scoped_owner
+    users o|--o{ claims : scoped_reviewer
     policies ||--o{ claims : governs
-    claims ||--o{ claim_documents : includes
+    claims ||--o{ claim_documents : scoped_revisions
     claims ||--o{ claim_extractions : processes
     claim_extractions ||--o{ claim_checks : produces
     claim_checks ||--o{ check_citations : cites

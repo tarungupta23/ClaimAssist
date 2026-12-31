@@ -1,6 +1,6 @@
 # Private synthetic document storage
 
-Design only. The existing New Claim page remains disabled. Synthetic, text-readable PDFs for one fictional product only. No real records, OCR pipeline, public document directory or upload implementation.
+[Metadata tables](CLAIM_MODELS_GUIDE.md) are implemented on migration-test. File storage remains a design. Claims and documents share a composite scope key. New revisions keep prior metadata intact. Match digests and normalized invoices only within the trusted cohort. Repeated values are review signals and must never disclose another applicant’s record. The existing New Claim page remains disabled. Synthetic, text-readable PDFs for one fictional product only. No real records, OCR pipeline, public document directory or upload implementation.
 
 ## Storage boundary
 

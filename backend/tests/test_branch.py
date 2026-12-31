@@ -52,11 +52,28 @@ def test_reject_unverified(guarded, identity):
 
 def test_checked_connection_is_used(guarded):
     settings, engine, connection = guarded
-    connection.exec_driver_sql.return_value.scalar_one.return_value = "expected"
+    connection.exec_driver_sql.return_value.scalar_one.side_effect = ["expected", "fixture"]
     with guard.verified_connection(TARGET, settings) as db:
         assert db is connection
-    assert "neon.branch_id" in connection.exec_driver_sql.call_args.args[0]
+    branch, database = connection.exec_driver_sql.call_args_list
+    assert "neon.branch_id" in branch.args[0]
+    assert "current_database()" in database.args[0]
     engine.return_value.connect.assert_called_once()
+
+
+def test_wrong_logical_database(guarded):
+    settings, _, connection = guarded
+    connection.exec_driver_sql.return_value.scalar_one.side_effect = ["expected", "wrong"]
+    with pytest.raises(guard.TargetError):
+        with guard.verified_connection(TARGET, settings):
+            pytest.fail("Wrong logical database accepted")
+    connection.commit.assert_not_called()
+
+
+def test_offline_driver_guard():
+    import psycopg
+    with pytest.raises(pytest.fail.Exception, match="Database connection blocked"):
+        psycopg.connect("invalid-test-dsn")
 
 
 def test_live_requires_explicit_target():

@@ -14,7 +14,7 @@ ClaimAssist is a student engineering project exploring how a reviewer could veri
 | [Private administrator provisioning, reviewer management and audit history](docs/ADMIN_GUIDE.md) | Assignment checks for future claims |
 | Disabled claim form, empty tables and unavailable statistics | Private uploads, corrections and review history |
 | JSON health endpoints and a development-only HTMX status panel | Structured extraction, hybrid policy search, reranking and cited explanations |
-| Development database with [three account tables](docs/MODELS_GUIDE.md) and readiness checks | Additional business tables and deterministic claim rules |
+| Development database with [three account tables](docs/MODELS_GUIDE.md), three claim-domain tables and readiness checks | Additional business tables and deterministic claim rules |
 | Automated tests for routing, safety boundaries and failures | Offline benchmarks, sanitized monitoring, private dashboard and native release |
 
 There are no live claims, deployed services or measured AI results. A browser and Python are enough to explore the previews without credentials.
@@ -23,7 +23,7 @@ There are no live claims, deployed services or measured AI results. A browser an
 
 - **Server** — Python 3.11, FastAPI, Uvicorn, Pydantic and Pydantic Settings.
 - **Interface** — Jinja2, HTML, CSS, locally hosted Bootstrap 5, Bootstrap Icons and HTMX. A small script handles diagnostic failures.
-- **Database** — Neon PostgreSQL with pgvector, synchronous SQLAlchemy and psycopg 3. One [reviewed Alembic revision](docs/MIGRATIONS_GUIDE.md) was rehearsed on migration-test and then applied to development. Production has no migration target.
+- **Database** — Neon PostgreSQL with pgvector, synchronous SQLAlchemy and psycopg 3. The initial [Alembic revision](docs/MIGRATIONS_GUIDE.md) was applied to development. The [policy, claim and document revision](docs/CLAIM_MODELS_GUIDE.md) was rehearsed on migration-test and applied to development at ae636941ade2. The three new tables are empty. Uploads, policy ingestion, claim submission and AI processing remain future work. Production has no migration target.
 - **Testing** — pytest and HTTPX via FastAPI TestClient.
 
 ```mermaid
