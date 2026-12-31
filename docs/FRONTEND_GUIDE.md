@@ -1,5 +1,7 @@
 # How ClaimAssist serves a web page
 
+The [administration workspace](ADMIN_GUIDE.md) uses a shared Jinja template for the overview, account search, confirmation and audit history. Responsive tables switch to labeled rows on narrow screens. Native forms use the existing submission guard, hidden CSRF field and server-side validation. No additional JavaScript is required.
+
 Server-side rendering means FastAPI prepares HTML before sending it to the browser. You can follow the request in Python from the route to the template. This suits a form-based review application and keeps the frontend easy to explain without a separate build. See the [decision and trade-offs](ARCHITECTURE_DECISIONS.md).
 
 ## Follow a request

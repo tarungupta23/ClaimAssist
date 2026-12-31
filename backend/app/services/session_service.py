@@ -60,7 +60,7 @@ def login(db: Session, data: LoginRequest, settings: Settings, *, scope: UUID,
             expires_at=datetime.fromtimestamp(access.expires, timezone.utc),
             csrf_digest=csrf.digest(proof),
         ))
-    return Grant(access, proof, user.role)
+        return Grant(access, proof, user.role)
 
 
 @dataclass(frozen=True, repr=False)
@@ -72,6 +72,10 @@ class Identity:
 
 def _active(db: Session, access: tokens.Access, scope: UUID, *,
             lock: bool = False) -> tuple[User, AuthSession]:
+    if lock:
+        # Acquire the account before its grant, matching recovery and bulk revocation.
+        db.scalar(select(User.id).where(User.scope_id == scope, User.id == access.user_id)
+                  .with_for_update())
     statement = select(User, AuthSession).join(AuthSession, User.sessions).where(
         User.id == access.user_id, User.scope_id == scope,
         AuthSession.id == access.session_id, AuthSession.scope_id == scope,

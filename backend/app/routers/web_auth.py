@@ -6,7 +6,7 @@ from fastapi.responses import RedirectResponse
 from pydantic import ValidationError
 
 from app.core import cookies, csrf, tokens
-from app.core.authorization import require_admin, require_applicant, require_reviewer
+from app.core.authorization import require_applicant, require_reviewer
 from app.routers import auth
 from app.routers.web import templates
 from app.schemas.auth import LoginRequest, RegistrationRequest, RegistrationResponse
@@ -141,11 +141,6 @@ def applicant(request: Request, identity=Depends(require_applicant)) -> Response
 @router.get("/reviewer")
 @router.get("/review-queue")
 def reviewer(request: Request, identity=Depends(require_reviewer)) -> Response:
-    return workspace(request, identity)
-
-
-@router.get("/admin")
-def administrator(request: Request, identity=Depends(require_admin)) -> Response:
     return workspace(request, identity)
 
 

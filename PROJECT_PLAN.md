@@ -2,7 +2,7 @@
 
 Build a small working claim flow first. Extend it one tested step at a time. Read [requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [database design](docs/DATABASE_DESIGN.md), [working rules](AGENTS.md) and [progress](PROGRESS.md).
 
-Phase 2 is complete by owner confirmation, including the first local commit and GitHub push. Phase 3.1 design approved. Phase 3.2A adds [account mappings](docs/MODELS_GUIDE.md) only. Preserve the [server-rendered frontend](docs/ARCHITECTURE_DECISIONS.md). Phase 3.2C passed on migration-test. Phase 3.2D applied the same revision to development. Phase 3.2E owner verification and push confirmed. Phase 3.3 complete. Phases 3.4 and 3.5 complete. Phases 3.6–3.8 complete. Pause before administrator provisioning. The owner handles staging, commits and pushes in PowerShell.
+Phase 2 is complete by owner confirmation, including the first local commit and GitHub push. Phase 3.1 design approved. Phase 3.2A adds [account mappings](docs/MODELS_GUIDE.md) only. Preserve the [server-rendered frontend](docs/ARCHITECTURE_DECISIONS.md). Phase 3.2C passed on migration-test. Phase 3.2D applied the same revision to development. Phase 3.2E owner verification and push confirmed. Phase 3.3 complete. Phases 3.4 and 3.5 complete. Phases 3.6–3.8 complete. Phase 3.9 implementation and isolated verification complete. Owner provisioning remains pending. The owner handles staging, commits and pushes in PowerShell.
 
 | Phase | Work and learning goal | Acceptance criteria before moving on |
 |---|---|---|
@@ -31,7 +31,8 @@ Use the [schema dictionary](docs/DATABASE_DESIGN.md) and [integration review](do
 | 3.3 Local registration (complete) | [Password hashing and applicant API](docs/REGISTRATION_GUIDE.md) | Offline API regression and verified rollback-only registration tests passed. |
 | 3.4 and 3.5 (complete) | [Local authentication backend](docs/AUTHENTICATION_GUIDE.md) and CSRF | Verified signed access, independent sessions, revocation, failure rollback, browser cookies and origin checks. |
 | 3.6–3.8 (complete) | [Browser forms](docs/AUTH_FRONTEND_GUIDE.md), role checks and protected workspaces | Tested corrections, CSRF, redirects, role separation, history, expiry and logout with synthetic fixtures. |
-| 3.9 awaiting approval | Controlled administrator provisioning | Follow [access boundaries](docs/ACCESS_CONTROL.md). No public bootstrap. |
+| 3.9 complete | [Private bootstrap, recovery and administrative controls](docs/ADMIN_GUIDE.md) | Offline, browser and rollback-only PostgreSQL checks passed. Owner creates development accounts separately. |
+| 3.10 awaiting direction | Prepare role and access verification | Review the owner’s role checks and confirm the next scope before implementation. |
 | Phase 3 submission | Add policies referencing users, claims referencing users and policies, then claim_documents. Extend audit_logs with policy and claim FKs, revision and transition constraints after parents exist. | Idempotent synthetic seed, one submission and restricted [file access](docs/DOCUMENT_STORAGE.md). Keep submissions queued before processing exists. |
 | Phase 4 | Check vector extension. Add policy embedding metadata and policy_chunks after model and measured dimension are pinned. | Check version filtering, exact vector and text baselines and safe reindexing. |
 | Phases 5–6 | Add claim_extractions, its audit FK, claim_checks then check_citations. Add reviews after checks, coverage_balances after users and policies, settlements last. | Verify [lifecycle](docs/CLAIM_LIFECYCLE.md), [gate boundaries](docs/BUSINESS_RULES.md), evidence, stale writes, parallel retries and shared balances. |

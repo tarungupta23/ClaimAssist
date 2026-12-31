@@ -10,6 +10,7 @@ from app.core.cookies import name as cookie_name
 from app.core.database import DatabaseUnavailable
 from app.core.tokens import InvalidAccess
 from app.services.auth_service import RateLimited
+from app.services.admin_service import Refused
 from app.routers.web import health_partial, health_report, templates
 from app.schemas.system import DatabaseFailure
 
@@ -45,6 +46,10 @@ def configure_responses(api: FastAPI) -> None:
                 return Response(status_code=200, headers={"HX-Redirect": path})
             return RedirectResponse(path, status_code=303)
         return error_response(request, 401)
+
+    @api.exception_handler(Refused)
+    async def forbidden(request: Request, exc: Refused) -> Response:
+        return error_response(request, 403)
 
     @api.exception_handler(RateLimited)
     async def throttled(request: Request, exc: RateLimited) -> Response:

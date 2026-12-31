@@ -1,9 +1,90 @@
 {% extends "workspace.html" %}
-{% set heading = "Administrator workspace" %}
-{% set intro = "Account administration is not available yet." %}
+{% set heading = "Administration" if page == "admin" else "Audit history" if page == "audit" else "Confirm change" if target else "Account management" %}
+{% set intro = "Manage access to the synthetic workspace." if page == "admin" else "Read-only history of administrative changes. All times in UTC." if page == "audit" else "Review the account and confirm with your administrator password." if target else "Find synthetic accounts and manage their access." %}
+
+{% macro proof() %}<input type="hidden" name="csrf_token" value="{{ session_proof }}">{% endmacro %}
+{% macro pager() %}
+<nav class="inset d-flex align-items-center gap-3" aria-label="Results">
+  {% if number > 1 %}<button class="btn btn-outline-primary" form="filter" name="number" value="{{ number-1 }}">Previous</button>{% endif %}
+  Page {{ number }}
+  {% if more %}<button class="btn btn-outline-primary" form="filter" name="number" value="{{ number+1 }}">Next</button>{% endif %}
+</nav>
+{% endmacro %}
 {% block workspace %}
-<section class="panel inset">
-  <h2>Account access</h2>
-  <p>This workspace has no claim or reviewer permissions. Account controls are planned for a later phase.</p>
+{% if refused %}
+<div class="panel inset" role="alert"><h2>Change declined</h2><p>Check your password and the current account details before trying again.</p><a href="/app/admin/users">Return to accounts</a></div>
+{% elif target %}
+<section class="panel inset confirmation">
+  <h2>{{ actions[action] }}</h2>
+  <p><strong>{{ target.email }}</strong> · {{ target.role|capitalize }} · {{ 'Active' if target.active else 'Disabled' }}</p>
+  <p class="notice">{{ {'enable':'Access will be restored. Old sessions will stay revoked. A new sign-in is required.', 'disable':'All sessions will end. This account cannot sign in again until reactivated.', 'reviewer':'Applicant access will end. The user must sign in again as a reviewer.', 'applicant':'Reviewer access will end. The user must sign in again as an applicant.'}[action] }}</p>
+  <form method="post" data-once>
+    {{ proof() }}<input type="hidden" name="version" value="{{ target.updated_at.isoformat() }}">
+    <label for="password">Administrator password</label>
+    <input class="form-control my-2" type="password" id="password" name="password" autocomplete="current-password" required maxlength="128">
+    <div class="d-flex flex-wrap gap-3 align-items-center mt-4">
+      <button type="submit" class="btn {{ 'btn-danger' if action == 'disable' else 'btn-primary' }}">{{ actions[action] }}</button>
+      <a href="/app/admin/users">Cancel</a>
+    </div>
+    <span class="visually-hidden" role="status"></span>
+  </form>
 </section>
+{% else %}
+{% if result %}<p class="notice" role="status">{{ 'Account updated. Previous sessions are no longer valid.' if result == 'updated' else 'Already in the requested state. No changes made.' }}</p>{% endif %}
+{% if page == "admin" %}
+<dl class="account-counts">
+{% for name in ['Total accounts','Active','Applicants','Reviewers','Disabled'] %}
+  <div class="panel"><dt>{{ name }}</dt><dd>{{ counts[loop.index0] }}</dd></div>
+{% endfor %}
+</dl>
+{% else %}
+<form id="filter" class="panel inset filters" method="post" action="/app/admin/{{ page }}">
+  {{ proof() }}
+  {% if page == "users" %}
+  <label>Search email<input class="form-control" name="email" type="search" maxlength="254" value="{{ filters.email }}" placeholder="Synthetic email"></label>
+  {% endif %}
+  {% for key, options in ([('role',['applicant','reviewer','admin']),('status',['active','disabled'])] if page == 'users' else [('event',events)]) %}
+  <label>{{ key|capitalize }}<select class="form-select" name="{{ key }}"><option value="">All</option>
+    {% for item in options %}<option value="{{ item }}" {% if filters[key] == item %}selected{% endif %}>{{ item|replace('_',' ')|capitalize }}</option>{% endfor %}
+  </select></label>
+  {% endfor %}
+  <button class="btn btn-primary" type="submit">Apply filters</button><a href="/app/admin/{{ page }}">Reset</a>
+</form>
+{% endif %}
+<section class="panel">
+  <div class="section-title">
+    <h2>{{ 'Accounts' if page == 'users' else 'Recent activity' if page == 'admin' else 'Administrative events' }}</h2>
+    {% if page == "admin" %}<a href="/app/admin/audit">View history →</a>{% endif %}
+  </div>
+  {% if rows %}
+  <table aria-label="{{ heading }}">
+  {% if page == 'users' %}
+    <thead><tr><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+    <tbody>{% for u in rows %}
+    <tr><td data-label="Email">{{ u.email }}</td>
+      <td data-label="Role"><span class="tag blue">{{ u.role|capitalize }}</span></td>
+      <td data-label="Status"><span class="tag {{ 'teal' if u.active else 'off' }}">{{ 'Active' if u.active else 'Disabled' }}</span></td>
+      <td data-label="Created">{{ u.created_at.strftime('%d %b %Y') }}</td>
+      <td data-label="Actions">{% if u.role == 'admin' %}Protected{% else %}
+        {% for key in (['reviewer' if u.role == 'applicant' else 'applicant','disable'] if u.active else ['enable']) %}
+        <a class="d-block" href="/app/admin/users/{{ u.id }}/{{ key }}">{{ actions[key] }}</a>
+        {% endfor %}
+      {% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  {% else %}
+    <thead><tr><th>Time (UTC)</th><th>Event</th><th>Actor</th><th>Subject</th><th>Reason</th></tr></thead>
+    <tbody>{% for row in rows %}
+    <tr><td data-label="Time (UTC)">{{ row.created_at.strftime('%d %b %Y %H:%M') }}</td>
+      <td data-label="Event">{{ row.event_code|replace('_',' ')|capitalize }}</td>
+      <td data-label="Actor">{{ row.actor or 'Local operator' }}</td>
+      <td data-label="Subject">{{ row.subject }}</td>
+      <td data-label="Reason">{{ (row.reason_code or 'Unspecified')|replace('_',' ')|capitalize }}</td></tr>
+    {% endfor %}</tbody>
+  {% endif %}
+  </table>
+  {% else %}<p class="inset">No matching {{ 'accounts' if page == 'users' else 'events' }}.</p>{% endif %}
+  {% if page != 'admin' %}{{ pager() }}{% endif %}
+</section>
+{% if page == "admin" %}<a class="btn btn-primary" href="/app/admin/users">Manage accounts</a>{% endif %}
+{% endif %}
 {% endblock %}

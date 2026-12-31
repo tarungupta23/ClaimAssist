@@ -1,5 +1,7 @@
 # Local authentication and CSRF
 
+See [administrator operations](ADMIN_GUIDE.md) for private bootstrap and recovery. Each sensitive web change requires a fresh password check and session-bound CSRF proof. Role and status changes revoke affected sessions.
+
 Authentication establishes which account is making a request. Authorization checks what that account may do with a particular resource. Local browser routes now enforce both at workspace level. The preview dashboards still provide no access to private cases. Enforce role, ownership, assignment and demo scope in future services.
 
 ## Enable locally

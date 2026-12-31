@@ -1,0 +1,36 @@
+.administration { --accent:#5944b8; }
+.administration aside [aria-current], .administration .btn-primary { background:var(--accent); border-color:var(--accent); }
+.administration .btn-primary:hover { background:#44319d; }
+.account-counts { display:grid; grid-template-columns:repeat(5,1fr); gap:1rem; margin:0; }
+.account-counts div { padding:1.2rem; }
+.account-counts dt { color:var(--muted); font-size:.9rem; }
+.account-counts dd { color:var(--accent); font-size:2rem; font-weight:750; margin:.3rem 0 0; }
+.filters { display:flex; flex-wrap:wrap; gap:1rem; align-items:end; }
+.filters label { flex:1; min-width:9rem; }
+.filters label:first-of-type { flex:2; min-width:min(100%,15rem); }
+.filters :is(input,select) { margin-top:.5rem; min-height:44px; }
+.filters label { margin:0; }
+@media(max-width:440px) {
+  .administration .account { display:grid; grid-template-columns:1fr auto; gap:.2rem .75rem; }
+  .administration .account .tag { justify-self:start; }
+  .administration .account form { grid-area:1/2/3/3; }
+}
+.filters a { padding:.7rem; }
+.administration :is(td,th) { padding:1rem; overflow-wrap:anywhere; }
+.administration td { border-bottom:1px solid var(--line); }
+.administration td a { padding:.25rem 0; }
+.administration .off { background:#fff1df; color:#923e05; }
+.confirmation { max-width:620px; overflow-wrap:anywhere; }
+@media(max-width:1100px) {
+  .account-counts { grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); margin-bottom:1.4rem; }
+  .account-counts div { margin:0; }
+}
+@media(max-width:800px), (min-width:961px) and (max-width:1080px) {
+  .administration table { min-width:0; }
+  .administration thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+  .administration tbody, .administration tr { display:block; }
+  .administration tr { padding:1rem; border-top:1px solid var(--line); }
+  .administration tr td { display:block; padding:.3rem 0; border:none; }
+  .administration td::before { content:attr(data-label); display:inline-block; width:6rem; color:var(--muted); }
+  .administration td a { padding:.6rem 0; }
+}

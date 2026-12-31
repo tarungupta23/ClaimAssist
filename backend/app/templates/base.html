@@ -11,6 +11,7 @@
   {% endfor %}
   {% if request.app.state.auth_enabled %}
   <link rel="stylesheet" href="/static/css/auth.css">
+  {% if administration %}<link rel="stylesheet" href="/static/css/admin.css">{% endif %}
   <script defer src="/static/js/auth.js"></script>
   {% endif %}
   <script defer src="/static/vendor/htmx/htmx.min.js"></script>

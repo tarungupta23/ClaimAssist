@@ -4,7 +4,7 @@ from fastapi.staticfiles import StaticFiles
 from app.core.config import Settings
 from app.core.database import lifespan
 from app.core.responses import configure_responses
-from app.routers import web_auth
+from app.routers import admin, web_auth
 from app.routers.auth import router as auth
 from app.services.auth_service import RegistrationLimiter
 from app.routers.system import router
@@ -36,6 +36,8 @@ def create_app(settings: Settings) -> FastAPI:
             api.state.registration_limiter = RegistrationLimiter()
             api.include_router(auth)
             api.include_router(web_auth.router)
+            api.state.admin_limiter = RegistrationLimiter()
+            api.include_router(admin.router)
 
     api.include_router(router)
     api.mount("/static", StaticFiles(directory=APP_DIR / "static"), name="static")

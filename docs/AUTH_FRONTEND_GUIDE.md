@@ -28,7 +28,7 @@ From D:\ClaimAssist in PowerShell, with the owner's private development configur
 |---|---|---|
 | Applicant | /app/dashboard | /app/policies, /app/claims, /app/claims/new |
 | Reviewer | /app/reviewer | /app/review-queue |
-| Admin | /app/admin | None. Placeholder only |
+| Admin | /app/admin | [Accounts and audit history](ADMIN_GUIDE.md) |
 
 Signed-out workspace requests redirect to login. The wrong role gets 403. Protected JSON handlers use 401 for missing identity and 403 for denied permission. No role gets evaluation tools. Future record reads must independently enforce ownership, assignment, scope and policy version.
 
