@@ -40,7 +40,7 @@ These conventions are part of every table definition below.
 - UNIQUE(version), UNIQUE(storage_key). CHECK ordered inclusive dates, positive limit, 32-byte hash, size 1–5,000,000 bytes, status in pending/indexing/ready/failed/retired, paired verifier and time, paired model and positive dimension. Ready requires verification and model metadata. Index (index_status,version) and verified_by. Require a JSON object for rules_json.
 - Share only approved read-only versions across demo scopes. Freeze source, dates, rules and model configuration on publication. Corrections create a new version. Retire from new selection while retaining old versions for referenced claims. One version owns many chunks, claims and balances.
 
-### policy_chunks — verified in isolation
+### policy_chunks — schema verified in development
 
 The [mapped table](../backend/app/models/policy_chunk.py) has a composite primary key (policy_id, chunk_key) and unique position per policy. Its parent supplies the version, source fingerprint, verification and active model. Children preserve headings, clause ID, page range, page-local half-open body offsets, body, retrieval text, content digest, token count, pipeline and indexing time. Vector(384) has a unit-length check. A page lookup index and GIN on the generated English tsvector accompany exact cosine search. See [index lifecycle and metrics](RETRIEVAL.md).
 

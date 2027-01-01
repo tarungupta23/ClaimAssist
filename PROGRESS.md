@@ -1,5 +1,25 @@
 # ClaimAssist progress
 
+**2 January 2027 · Phase 4.10 accepted · Phase 4 complete · Phase 5 not started**
+
+- Owner confirmed successful private steward activation. Direct and pooled read-only verification on development at d4b32790ac61 found one ready CareShield v1 policy, 77 unique clause/key/vector rows, one generation timestamp, 384 dimensions, exact source and lexical checks and maximum absolute vector difference below 0.000000008. Ten protected originals and backup files still matched. No migration, reindex or data writes during closeout.
+- Four users, one policy, three submissions, nine documents, one assignment, three historical snapshots and zero business events preserved. Sessions increased from 10 to 12 and account audit rows from 12 to 14. Both new sessions were revoked with matching logout records. The completed operator procedure compares protected rows and verifies a no-op repeat before measurement. Historical private fingerprints are not retained. A dedicated indexing audit event is future technical debt.
+- Recomputed the [development baseline](docs/RETRIEVAL.md#development-acceptance) from the sanitized report. All 48 top-five rankings matched the isolated baseline. Keyword, semantic and hybrid Hit@1 were 13/16, 15/16 and 16/16. Median latency 535, 544 and 619 ms. Authorization and database round trips dominate. Held-out questions unused.
+- Full offline 531 passed, 74 opt-in skips, existing TestClient warning. Retrieval subset 37 passed. Noninteractive console refused input. Targeted process emitted a pyreadline3 shutdown warning. FastAPI startup, database health, public pages, protected redirects and absent evaluation endpoint verified. No new authenticated interactive login. pip check, source head, ignored paths, Git whitespace and documentation links checked.
+- Closeout updated PROGRESS, PROJECT_PLAN, README, architecture, database setup, policy management and retrieval guides. Pending Phase 4.10 code and migration guide changes preserved. No staging, commit or push. Next evaluate a bounded CPU cross-encoder on ten authorized candidates, then evidence selection and citation validation.
+
+### Earlier migration checkpoint, resolved
+
+**1 January 2027 · Phase 4.10 development schema verified · private steward action pending**
+
+- Owner confirmed the thirteenth commit and push. Local main started clean at 9953db4. Owner confirmed stopped writers and backup-before-retrieval-v4 from development at 23:36:31 IST. Freshness under 24 hours confirmed. Windows reported BitLocker On. Both restricted trees matched all ten documents by name, size, digest and database metadata. Isolated restore and cleanup passed.
+- Direct and pooled identities and fingerprints agreed. First transaction rolled back on verification SQL percent placeholder parsing. Independently confirmed b741ec68d309 and all original rows. Replaced LIKE literals with strpos checks and tested before repeating the guarded run. Development committed d4b32790ac61. Nine-table ORM and catalog checks passed with PostgreSQL 18.7 and vector 0.8.7. All four users, ten sessions, twelve audits, one verified policy, three submitted claims, nine documents, three snapshots and zero business events preserved. One reviewer assignment unchanged. Zero chunks before steward activation.
+- Updated backend/app/core/history_preservation.py and migration_review.py. Added retrieval_preservation.py, tools/retrieval_console.py and test_retrieval_console.py and test_retrieval_upgrade.py. Updated services/retrieval.py, README, PROJECT_PLAN, this log and architecture, setup, database design, migrations, policy management and retrieval guides.
+- Final offline 531 passed, 74 live opt-in skips, one TestClient warning. Targeted 53 passed. Some targeted noninteractive test exits showed a pyreadline3 console teardown warning. pip check passed. HTTP 200 for health, database readiness, login, registration and OpenAPI. Chrome rendered the login form. Server stopped. Local model produced 77 vectors at 384 dimensions. Median warm embedding 6.26 ms. Combined timeout setup cut measured median from 267 to 91 ms across 20 samples per variant.
+- Await [private steward sign-in](docs/RETRIEVAL.md#development-console). No available configured steward session. Index persistence, repeat checks and development retrieval metrics unverified. No indexing event exists in the current business audit allowlist. No Phase 5 work or Git writes.
+
+### Phase 4 isolated checkpoint
+
 **1 January 2027 · Phase 4.1–4.9 verified in isolation · populated integration pending**
 
 - Started clean on main at 85f7141. Added backend retrieval services clauses.py, embedding.py and retrieval.py, model policy_chunk.py, migration d4b32790ac61, requirements-retrieval.txt, tests retrieval_dev.json, retrieval_run.py and test_retrieval.py, and the [retrieval guide](docs/RETRIEVAL.md). Updated model registry, migration inventory, target and historical guard, development requirements, acceptance harness and migration and model tests. Updated README, PROJECT_PLAN, this log and architecture, database design, setup and migration guides.

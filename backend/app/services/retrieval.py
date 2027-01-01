@@ -2,6 +2,7 @@
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 from functools import lru_cache
+from time import perf_counter
 import re
 from uuid import UUID
 
@@ -65,8 +66,8 @@ def corpus(provider: Provider) -> tuple[Chunk, ...]:
 
 def eligible(service: Intake, target: Target, write=False):
     db = service.db
-    db.execute(text("SET LOCAL statement_timeout = '15s'"))
-    db.execute(text("SET LOCAL lock_timeout = '4s'"))
+    db.execute(text("SELECT set_config('statement_timeout','15s',true), "
+                    "set_config('lock_timeout','4s',true)"))
     user = service.actor(manage=write, lock=write)
     if target.scope != DEVELOPMENT_SCOPE or user.scope_id != target.scope or target.version != 1:
         raise PermissionError("Unavailable policy")
@@ -150,7 +151,17 @@ def rank(db, target, expected, question, vector, limit):
 
 
 def search(service: Intake, target: Target, question: str, provider: Provider, *,
-           mode="hybrid", top=5, dense_pool=20, keyword_pool=20, k=60) -> list[Hit]:
+           mode="hybrid", top=5, dense_pool=20, keyword_pool=20, k=60,
+           timings: dict[str, float] | None = None) -> list[Hit]:
+    started = perf_counter()
+
+    def mark(stage):
+        nonlocal started
+        now = perf_counter()
+        if timings is not None:
+            timings[stage] = (now - started) * 1000
+        started = now
+
     compatible(provider)
     if (mode not in ("semantic", "keyword", "hybrid") or len(question) > 1000
             or not 1 <= top <= min(dense_pool, keyword_pool) or max(dense_pool, keyword_pool) > 100
@@ -161,16 +172,28 @@ def search(service: Intake, target: Target, question: str, provider: Provider, *
     if provider.count(question) > LIMIT:
         raise ValueError("Query too long")
     expected = corpus(provider)
+    mark("prepare")
     vector = None
     if mode != "keyword":
         vectors = provider.encode([question])
         validate(vectors, 1)
         vector = vectors[0]
+        mark("embedding")
     db = service.db
     with db.begin():
         policy = eligible(service, target)
+        mark("authorization")
         if not current(db, policy, expected):
             return []
+        mark("integrity")
         dense = rank(db, target, expected, question, vector, dense_pool) if vector is not None else []
+        if vector is not None:
+            mark("semantic")
         lexical = rank(db, target, expected, question, None, keyword_pool) if mode != "semantic" else []
-        return (fuse(dense, lexical, k) if mode == "hybrid" else dense or lexical)[:top]
+        if mode != "semantic":
+            mark("keyword")
+        results = (fuse(dense, lexical, k) if mode == "hybrid" else dense or lexical)[:top]
+        if mode == "hybrid":
+            mark("fusion")
+    mark("finish")
+    return results

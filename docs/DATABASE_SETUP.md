@@ -4,7 +4,7 @@
 
 ## Retrieval setup
 
-Development and the established migration-test application database remain on b741ec68d309. Use [the Phase 4 guide](RETRIEVAL.md) for optional CPU dependencies, pinned model cache, local checks and the isolated test database. Do not apply d4b32790ac61 to a populated database in this phase.
+Development is at d4b32790ac61. The established migration-test application database remains on b741ec68d309. Use [the Phase 4 guide](RETRIEVAL.md) for optional CPU dependencies, pinned model cache, local checks and the isolated test database. Do not replay the completed development migration. The index is ready. Use the [private console](RETRIEVAL.md#development-console) in inspect mode.
 
 ## Fresh checkout and initialization
 

@@ -17,7 +17,7 @@ Laptop only
 
 ## Policy retrieval
 
-[Phase 4](RETRIEVAL.md) exposes a Python service behind the existing authenticated intake boundary. A policy steward explicitly indexes the approved fixture. Exact pgvector cosine search and English PostgreSQL keyword ranking return separate candidate lists. RRF combines their ranks. The isolated demonstration adds no public endpoint, background worker, answer model or change to deterministic claim rules.
+[Phase 4](RETRIEVAL.md) exposes a Python service behind the existing authenticated intake boundary. A policy steward explicitly indexes the approved fixture. Exact pgvector cosine search and English PostgreSQL keyword ranking return separate candidate lists. RRF combines their ranks. Development now serves 77 verified CareShield v1 chunks through authenticated retrieval. The [development console](RETRIEVAL.md#development-console) uses the application login, a live grant, server stewardship and Intake checks. No public search endpoint, background worker, answer model or change to deterministic claim rules.
 
 ## Request flow
 

@@ -2,6 +2,10 @@
 
 A policy steward is an active reviewer in the trusted development scope whose current email exactly matches a server setting. The setting defaults to empty. The same check runs inside the write transaction. A regular reviewer can read an approved shared version. Neither administrator status nor a submitted role field confers permission.
 
+## Indexing a verified policy
+
+Use the [development console](RETRIEVAL.md#development-console). The existing server allowlist must identify the authorized steward. Never assign the setting to a different account for convenience. The operator must sign in privately. Indexing preserves verification, source and rules. The current business event allowlist has no indexing event. Do not reuse creation or verification events for indexing. Index timestamps and model metadata identify the generation. Normal sign-in and logout create a session and revocation audit.
+
 ## Manual development procedure
 
 The following steps create persistent development data if you perform them. The isolated verification run did not publish anything to development. Use a single native Windows process, a service-controlled NTFS workspace and the existing local authentication configuration.
@@ -23,7 +27,7 @@ $env:POLICY_STEWARD_EMAIL = 'reviewer01@example.test'
 
 Upload validates bytes and the pinned SHA-256 fingerprint, then loads the server-owned [typed fixture](POLICY_CONFIGURATION_GUIDE.md). No client rule expressions are accepted. The unique version prevents replacement. Verification checks stored bytes again and records the current reviewer and UTC time. There is no edit endpoint. Only approved, verified versions can start claims. The policy is shared across authorized readers. Its source is always a protected attachment.
 
-Indexing remains pending with no model or dimension. A future indexing job must validate the same immutable source and publish version-filtered chunks before setting ready. Verification alone never enables AI or payment.
+Newly verified policies start pending. The authorized indexing service validates the immutable source and publishes version-filtered chunks before setting ready. Development CareShield v1 is ready with 77 chunks and 384 dimensions. Verification alone never enables AI or payment.
 
 ## Route reference
 

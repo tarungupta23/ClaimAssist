@@ -1,6 +1,57 @@
 # CareShield policy retrieval
 
-Phase 4 provides a Python service and an isolated operator demonstration. The populated development database still has the Phase 3 schema. Ordinary application startup does not load model weights or migrate anything. No public search, evaluation endpoint, answer generator or coverage decision is included.
+Phase 4 is complete. Development has the Phase 4 schema and a ready CareShield v1 index. Use inspect mode for routine searches. Ordinary application startup does not load model weights or migrate anything. No public search, evaluation endpoint, answer generator or coverage decision is included.
+
+## Development acceptance
+
+On 2 January 2027 independent direct and pooled read-only checks confirmed the approved policy, revision d4b32790ac61, matching source and pipeline, one indexing timestamp and 77 unique keys, clauses and vectors. The 384-dimensional unit vectors matched local MiniLM recomputation within 0.000001. All English search vectors matched PostgreSQL regeneration. The owner completed the activation command. Its second indexing call must skip replacement and preserve row digests before measurement can start. The read-only check did not trigger another build.
+
+The sanitized development report contains 16 rankings per mode after two warm-ups. All 48 ordered top-five clause lists matched the isolated run. Recalculation from the unchanged labels reproduced every reported metric. Hit@3, Hit@5 and macro Recall@5 were 1.0 for every mode. This small answerable set cannot establish generalization or abstention quality.
+
+| Mode | Hit@1 | MRR@5 | Isolated median ms | Development median ms | Development p95 ms |
+|---|---:|---:|---:|---:|---:|
+| Keyword | 13/16 | 0.8958 | 705.0 | 534.8 | 962.4 |
+| Semantic | 15/16 | 0.9583 | 690.8 | 544.0 | 613.9 |
+| Hybrid RRF | 16/16 | 1.0000 | 863.1 | 618.6 | 746.3 |
+
+Hybrid median / p95 in milliseconds by stage, with 16 observations each.
+
+| Stage | Median | p95 |
+|---|---:|---:|
+| Preparation | 0.23 | 0.28 |
+| Query embedding | 6.08 | 7.35 |
+| Session, policy authorization, locking and timeout setup | 332.06 | 467.50 |
+| Full manifest integrity | 68.50 | 74.33 |
+| Semantic ranking | 71.66 | 83.70 |
+| Keyword ranking | 70.22 | 82.83 |
+| Fusion | 0.26 | 0.45 |
+| Transaction finish | 65.64 | 73.44 |
+
+Timings include network and client work. Stage medians need not sum to the end-to-end median. With 16 samples nearest-rank p95 is the maximum. The main cost is sequential database work in the authorization path. Compare a single locked, refreshed policy lookup with the current lock and subsequent policy lookup before considering vector acceleration. Preserve account revocation, scope and source checks. Network conditions, connections and harness differ across runs. Do not attribute the entire observed reduction to timeout batching.
+
+**Technical debt.** The business event allowlist has no policy indexing action. The persisted generation timestamp, model metadata and operator checks establish state but do not provide a dedicated actor-attributed indexing history. If required in a later approved change, add one transactional event for each successful new generation and none for a no-op or rollback. Never synthesize events for this activation.
+
+## Development console
+
+From the project root, use a private interactive PowerShell terminal. Follow [steward configuration](POLICY_MANAGEMENT_GUIDE.md#manual-development-procedure) for the existing designated reviewer. Set only the process variable in that guide. The following activation procedure has already run. Skip it for inspection. Leave the web server stopped for any future authorized activation. Do not pass passwords, connection strings or tokens as arguments.
+
+~~~powershell
+Set-Location D:\ClaimAssist\backend
+.\.venv\Scripts\python.exe -m tools.retrieval_console activate --development
+~~~
+
+Enter the designated synthetic reviewer email and password at the hidden prompts. Select 1 for the verified CareShield v1. Activation runs the existing indexer twice, validates the stored evidence, normalized embeddings and manifest, compares protected row fingerprints, then measures all three modes. The command refuses to rebuild inconsistent or partial state. If an error occurs after activation, check the actual state before another attempt. Sign-in and logout use the normal session service. The schema has no indexing event code. Do not fabricate policy verification history.
+
+For a ready index use these commands separately from backend.
+
+~~~powershell
+.\.venv\Scripts\python.exe -m tools.retrieval_console measure --development
+.\.venv\Scripts\python.exe -m tools.retrieval_console inspect --development
+~~~
+
+Measurement uses the unchanged 16 development questions, two warm-up searches per mode, and one timed search per question per mode. It writes only clause IDs and aggregate measurements in ignored tmp/phase4/development.json. Timings include preparation, embedding where applicable, authorization and policy locking, integrity, ranking including network and materialization, fusion and transaction completion. The p95 uses nearest rank. The interactive inspector accepts a synthetic policy question, keyword, semantic or hybrid mode and a top count from 1 to 10. An empty question exits. Only policy evidence is displayed. Do not enter any claim or account details. Sign in again after session expiry.
+
+During pre-index verification, four direct connection setups including server identity checks had median 2,537 ms and p95 13,720 ms. SELECT 1 across 20 warmed samples had median 107 ms and p95 521 ms. Two separate timeout statements measured 267/951 ms median/p95 versus 91/349 ms for one statement setting both transaction-local values. The service uses the combined form. Neither timeout changed. These are network-inclusive probes, not retrieval metrics. The manifest is still checked on each search. Avoid caching permissions or policy readiness across requests.
 
 ## Reproduce the demonstration
 
@@ -54,7 +105,7 @@ Missing or corrupt cache files block model use. Check the pinned revision and ne
 
 The [development labels](../backend/tests/retrieval_dev.json) are 16 answerable smoke questions with explicit source anchors. The separate 50-question evaluation, held-out split, unanswerable cases, reranking, grounded generation and local monitoring remain future work. No measurements here estimate production accuracy.
 
-## Development baseline on 1 January 2027
+## Isolated baseline on 1 January 2027
 
 The approved PDF yielded 16 nonempty pages. All 4,232 words and table cells on the evidence pages matched in order after whitespace normalization. All 77 clauses in 20 sections matched their map on pages 3–16. No missing, duplicated, split or multi-page clauses. The 77 chunks ranged from 57 to 231 WordPiece tokens, mean 83.70 and median 80.
 
