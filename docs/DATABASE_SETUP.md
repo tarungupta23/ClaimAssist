@@ -2,11 +2,15 @@
 
 **Phase 2.4 complete.** Both Python connections passed SELECT 1 and returned PostgreSQL 18.7, pgvector 0.8.7 and distance 5 on 30 December 2026.
 
+## Retrieval setup
+
+Development and the established migration-test application database remain on b741ec68d309. Use [the Phase 4 guide](RETRIEVAL.md) for optional CPU dependencies, pinned model cache, local checks and the isolated test database. Do not apply d4b32790ac61 to a populated database in this phase.
+
 ## Fresh checkout and initialization
 
 1. Copy the HTTPS clone URL from GitHub and run `git clone <repository-url> ClaimAssist` with the placeholder replaced, then `Set-Location ClaimAssist`. Follow the [Windows setup](../README.md#run-locally-on-windows) to create the Python 3.11 environment, install pinned development requirements, check packages and copy the placeholder configuration once.
 2. Keep pooled and direct development URLs and the distinct direct migration-test URL in the private environment file. Confirm both expected branch IDs from Neon. For authenticated local use set development explicitly, enable authentication, configure the loopback origin and supply separate random signing secrets. Never reuse keys or put secrets on a command line.
-3. For an existing development database confirm its reviewed head before starting. For an isolated fresh rehearsal follow the [acceptance procedure](MIGRATIONS_GUIDE.md#fresh-postgresql-acceptance). It creates the temporary logical database, enables vector, runs all three migrations and repeats the seed. No separate reference rows are required. The rehearsal removes its database and cannot initialize persistent development. A new permanent environment requires a separately reviewed target and migration authorization. Do not repoint the rehearsal at it.
+3. For an existing development database confirm the reviewed application revision before starting. For an isolated fresh rehearsal follow the [acceptance procedure](MIGRATIONS_GUIDE.md#fresh-postgresql-acceptance). It creates the temporary logical database, enables vector, runs all three migrations and repeats the seed. No separate reference rows are required. The rehearsal removes its database and cannot initialize persistent development. A new permanent environment requires a separately reviewed target and migration authorization. Do not repoint the rehearsal at it.
 4. On a prepared development database follow the [administrator bootstrap](ADMIN_GUIDE.md#first-administrator) once. Applicants register normally. An administrator promotes a registered reviewer. Configure the designated steward and follow [policy publication and verification](POLICY_MANAGEMENT_GUIDE.md). The versioned configuration and PDF are inputs, never automatic approval. Applications create claims, documents, revisions and events through services.
 5. Use the [local startup and test commands](../README.md#run-locally-on-windows). Check both health endpoints. Ordinary pytest runs block PostgreSQL. Keep isolated acceptance credentials separate from any deployment.
 

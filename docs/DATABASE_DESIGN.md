@@ -40,11 +40,9 @@ These conventions are part of every table definition below.
 - UNIQUE(version), UNIQUE(storage_key). CHECK ordered inclusive dates, positive limit, 32-byte hash, size 1–5,000,000 bytes, status in pending/indexing/ready/failed/retired, paired verifier and time, paired model and positive dimension. Ready requires verification and model metadata. Index (index_status,version) and verified_by. Require a JSON object for rules_json.
 - Share only approved read-only versions across demo scopes. Freeze source, dates, rules and model configuration on publication. Corrections create a new version. Retire from new selection while retaining old versions for referenced claims. One version owns many chunks, claims and balances.
 
-### policy_chunks — page-bound evidence
+### policy_chunks — verified in isolation
 
-- Columns: `policy_id UUID → policies, chunk_key TEXT, page INTEGER, clause TEXT, start_offset INTEGER, end_offset INTEGER, body TEXT, embedding VECTOR(d), search_vector TSVECTOR`. Generate search_vector from body with a fixed PostgreSQL text-search configuration, proposed english.
-- UNIQUE(policy_id,chunk_key). CHECK start_offset ≥ 0 and end_offset > start_offset. Use page-local half-open character offsets. Index (policy_id,page), GIN(search_vector). Begin with exact filtered cosine search. Add a cosine vector index only after comparing filtered results against exact search.
-- **d is unresolved.** Choose and pin the model, verify its actual output length and pgvector support, then use that fixed dimension in both the migration and SQLAlchemy Vector(d). Reject incompatible vectors. Preserve older indexes during a model change via a separately reviewed migration. No vector column in Phase 3. Retain with version.
+The [mapped table](../backend/app/models/policy_chunk.py) has a composite primary key (policy_id, chunk_key) and unique position per policy. Its parent supplies the version, source fingerprint, verification and active model. Children preserve headings, clause ID, page range, page-local half-open body offsets, body, retrieval text, content digest, token count, pipeline and indexing time. Vector(384) has a unit-length check. A page lookup index and GIN on the generated English tsvector accompany exact cosine search. See [index lifecycle and metrics](RETRIEVAL.md).
 
 ### claims — current submission and workflow state
 
@@ -74,7 +72,7 @@ These conventions are part of every table definition below.
 
 ### check_citations — exact sources supporting a check
 
-- Columns: `check_id UUID → claim_checks, chunk_id UUID → policy_chunks, rank INTEGER`. UNIQUE(check_id,chunk_id) and UNIQUE(check_id,rank). CHECK rank between 1 and 5. Index chunk_id.
+- Columns: `check_id UUID → claim_checks, policy_id UUID, chunk_key TEXT, rank INTEGER`. Reference policy_chunks by both key fields. UNIQUE(check_id,policy_id,chunk_key) and UNIQUE(check_id,rank). CHECK rank between 1 and 5. Index both reference fields.
 - This junction connects many checks to many chunks. Verify run membership and policy version in the service. Read page and clause from the immutable chunk. Keep with checks for case retention.
 
 ### reviews — append-only reviewer decisions

@@ -15,6 +15,7 @@ TEST = ("target=migration-test",)
 INITIAL = "eb06819c63cc"
 CLAIMS = "ae636941ade2"
 HISTORY = "b741ec68d309"
+SEARCH = "d4b32790ac61"
 
 
 class TargetError(ValueError):

@@ -15,6 +15,10 @@ Laptop only
   sanitized views ← TLS SELECT by dedicated monitoring reader ─────┴→ local dashboard
 ```
 
+## Policy retrieval
+
+[Phase 4](RETRIEVAL.md) exposes a Python service behind the existing authenticated intake boundary. A policy steward explicitly indexes the approved fixture. Exact pgvector cosine search and English PostgreSQL keyword ranking return separate candidate lists. RRF combines their ranks. The isolated demonstration adds no public endpoint, background worker, answer model or change to deterministic claim rules.
+
 ## Request flow
 
 - Follow the [frontend decision](ARCHITECTURE_DECISIONS.md). app/routers/web.py renders app/templates, while /static serves only app/static. Resolve both from the application directory. GET /app serves the home page and GET /app/health is registered only for development. It reuses application_health and the database_health dependency without internal HTTP. Rendering the landing page never runs the query. HTML routes stay outside the OpenAPI schema.

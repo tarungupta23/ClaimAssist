@@ -27,7 +27,7 @@ with patch('alembic.context', context):
     env = runpy.run_path('alembic/env.py')
 target_metadata = context.configure.call_args.kwargs['target_metadata']
 assert target_metadata is env['Base'].metadata
-assert set(target_metadata.tables) == {'users', 'auth_sessions', 'audit_logs', 'policies', 'claims', 'claim_documents', 'business_events', 'claim_revisions'}
+assert set(target_metadata.tables) == {'users', 'auth_sessions', 'audit_logs', 'policies', 'claims', 'claim_documents', 'business_events', 'claim_revisions', 'policy_chunks'}
 """
     subprocess.run([sys.executable, "-B", "-c", script], check=True,
                    cwd=Path(__file__).resolve().parents[1])
@@ -114,6 +114,7 @@ def test_postgres_names_and_indexes():
             assert index.name == f"ix_{table.name}_{'_'.join(index.columns.keys())}"
             indexes[index.name] = str(CreateIndex(index).compile(dialect=pg))
     assert set(indexes) == {
+        "ix_policy_chunks_policy_id_page", "ix_policy_chunks_search_vector",
         "ix_claim_revisions_scope_id_owner_id", "ix_business_events_scope_id_actor_id",
         "ix_business_events_scope_id_claim_id_created_at", "ix_business_events_policy_id_created_at",
         "ix_users_scope_id_role_active", "ix_auth_sessions_scope_id_user_id",

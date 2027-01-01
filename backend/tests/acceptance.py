@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.migration_review import inventory, verify_schema
 from app.core.migration_target import (
-    CLAIMS, HISTORY, INITIAL, TEST, TargetError, verified_connection,
+    CLAIMS, HISTORY, INITIAL, SEARCH, TEST, TargetError, verified_connection,
 )
 from app.main import create_app
 from app.schemas.auth import RegistrationRequest
@@ -59,8 +59,8 @@ def empty_database(conn):
 def upgrade(conn, fresh):
     inventory()
     scripts = ScriptDirectory(str(Path(__file__).resolve().parents[1] / "alembic"))
-    require(scripts.get_heads() == [HISTORY])
-    require([r.revision for r in scripts.walk_revisions()] == [HISTORY, CLAIMS, INITIAL])
+    require(scripts.get_heads() == [SEARCH])
+    require([r.revision for r in scripts.walk_revisions()] == [SEARCH, HISTORY, CLAIMS, INITIAL])
 
     def steps(current, context):
         require(current == (() if fresh else (HISTORY,)))
@@ -137,7 +137,7 @@ def exercise(conn, settings):
     print("Temporary storage removed", flush=True)
 
 
-def run(settings):
+def run(settings, *, scenario=exercise):
     inventory()
     name = "ca_accept_" + uuid4().hex
     with verified_connection(list(TEST), settings) as control:
@@ -158,7 +158,7 @@ def run(settings):
         with verified_connection(list(TEST), temp) as conn:
             require(identity(conn, name) == oid)
             outer = conn.get_transaction()
-            exercise(conn, temp)
+            scenario(conn, temp)
             require(outer.is_active)
             outer.rollback()
     finally:

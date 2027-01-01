@@ -1,5 +1,15 @@
 # ClaimAssist progress
 
+**1 January 2027 · Phase 4.1–4.9 verified in isolation · populated integration pending**
+
+- Started clean on main at 85f7141. Added backend retrieval services clauses.py, embedding.py and retrieval.py, model policy_chunk.py, migration d4b32790ac61, requirements-retrieval.txt, tests retrieval_dev.json, retrieval_run.py and test_retrieval.py, and the [retrieval guide](docs/RETRIEVAL.md). Updated model registry, migration inventory, target and historical guard, development requirements, acceptance harness and migration and model tests. Updated README, PROJECT_PLAN, this log and architecture, database design, setup and migration guides.
+- Pinned CPU MiniLM ONNX. All 16 PDF pages extracted and all 77 mapped clauses preserved in 77 chunks. Genuine 384-dimensional embeddings. Separate 16-question development smoke baseline with keyword, semantic and hybrid Hit@1 of 13/16, 15/16 and 16/16 respectively. All had clause Recall@5 of 1 on these labels only. Reports and model cache ignored. No held-out data used.
+- Two temporary PostgreSQL runs on verified migration-test. First run passed, then corrected a GIN index naming mismatch caught by the offline conventions test. Repeated on final migration with prior row comparisons, metadata, duplicate prevention, scope/version denial, stale/incomplete index and injected replacement rollback checks. Both temporary databases removed after independent verification. No existing application database writes. No private originals used.
+- Final offline 515 passed, 74 opt-in PostgreSQL skips, existing TestClient warning. pip check, migration SQL, ignored files, source inventory and normal startup import checked. No browser change or public endpoint. No Git writes.
+- Development remains at b741ec68d309. Next separately review populated migration, backup, steward indexing and recovery. No Phase 5 work, generation or reranking.
+
+### Phase 3 handoff
+
 **1 January 2027 · Phase 3.14 passed · Phase 3 complete · Phase 4 ready, not started**
 
 - Owner confirmed manual application verification after Phase 3.13C and the eleventh commit and GitHub push. Local main started clean at 8271a98. Remote push was owner-reported. No Git writes.

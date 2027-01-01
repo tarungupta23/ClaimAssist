@@ -1,0 +1,238 @@
+[
+  {
+    "id": "DEV01",
+    "version": 1,
+    "category": "cost sharing",
+    "question": "Does version 1 apply a deductible or copayment?",
+    "expected": [
+      {
+        "clause": "CSHP-V1-02.04",
+        "page": 4,
+        "anchor": "no deductible",
+        "reason": "Version 1 specifies no deductible, copayment, percentage reimbursement or proportional reduction of other services when a bed charge exceeds its limit."
+      }
+    ]
+  },
+  {
+    "id": "DEV02",
+    "version": 1,
+    "category": "numerical",
+    "question": "How much annual coverage does one person start with?",
+    "expected": [
+      {
+        "clause": "CSHP-V1-05.01",
+        "page": 6,
+        "anchor": "500,000.00",
+        "reason": "The starting amount for the covered person is INR 500,000.00 for the stated policy period."
+      }
+    ]
+  },
+  {
+    "id": "DEV03",
+    "version": 1,
+    "category": "boundary",
+    "question": "Does a stay of 1,439 minutes qualify under the ordinary duration rule?",
+    "expected": [
+      {
+        "clause": "CSHP-V1-06.02",
+        "page": 7,
+        "anchor": "1,439 minutes",
+        "reason": "A duration of 1,439 minutes does not."
+      }
+    ]
+  },
+  {
+    "id": "DEV04",
+    "version": 1,
+    "category": "numerical",
+    "question": "What is the daily cap for a general room?",
+    "expected": [
+      {
+        "clause": "CSHP-V1-07.01",
+        "page": 8,
+        "anchor": "5,000.00",
+        "reason": "For one documented general-room day, include the lesser of the net room charge and INR 5,000.00."
+      }
+    ]
+  },
+  {
+    "id": "DEV05",
+    "version": 1,
+    "category": "exact",
+    "question": "What limit applies to a documented ICU day?",
+    "expected": [
+      {
+        "clause": "CSHP-V1-07.02",
+        "page": 8,
+        "anchor": "10,000.00",
+        "reason": "For one documented ICU day, include the lesser of the net ICU bed charge and INR 10,000.00."
+      }
+    ]
+  },
+  {
+    "id": "DEV06",
+    "version": 1,
+    "category": "transfer",
+    "question": "How are general and ICU intervals combined when the bed changes on one date?",
+    "expected": [
+      {
+        "clause": "CSHP-V1-07.04",
+        "page": 8,
+        "anchor": "combined result",
+        "reason": "Cap their combined result at INR 10,000.00 for that date."
+      }
+    ]
+  },
+  {
+    "id": "DEV07",
+    "version": 1,
+    "category": "numerical",
+    "question": "What is the inbound ambulance ceiling for one hospitalization?",
+    "expected": [
+      {
+        "clause": "CSHP-V1-10.01",
+        "page": 10,
+        "anchor": "2,000.00",
+        "reason": "Add all supported net inbound ambulance charges for that episode across invoices, then take the lesser of the sum and INR 2,000.00."
+      }
+    ]
+  },
+  {
+    "id": "DEV08",
+    "version": 1,
+    "category": "exception",
+    "question": "Which procedures can qualify during short formal admissions?",
+    "expected": [
+      {
+        "clause": "CSHP-V1-11.01",
+        "page": 10,
+        "anchor": "cataract surgery",
+        "reason": "These are cataract surgery and a dialysis session."
+      }
+    ]
+  },
+  {
+    "id": "DEV09",
+    "version": 1,
+    "category": "dates",
+    "question": "Is 2026-01-31 inside the initial wait?",
+    "expected": [
+      {
+        "clause": "CSHP-V1-12.01",
+        "page": 11,
+        "anchor": "2026-01-31",
+        "reason": "The first ordinary qualifying admission date is 2026-01-31."
+      }
+    ]
+  },
+  {
+    "id": "DEV10",
+    "version": 1,
+    "category": "multi",
+    "question": "How long is the initial wait and what is the accidental injury exception?",
+    "expected": [
+      {
+        "clause": "CSHP-V1-12.01",
+        "page": 11,
+        "anchor": "initial wait",
+        "reason": "The initial wait covers admissions from 2026-01-01 through 2026-01-30 inclusive."
+      },
+      {
+        "clause": "CSHP-V1-12.02",
+        "page": 11,
+        "anchor": "accidental injury",
+        "reason": "The only exception to the initial wait is a documented admission for accidental injury."
+      }
+    ]
+  },
+  {
+    "id": "DEV11",
+    "version": 1,
+    "category": "paraphrase",
+    "question": "What if the illness was known before the policy began?",
+    "expected": [
+      {
+        "clause": "CSHP-V1-12.03",
+        "page": 11,
+        "anchor": "known before",
+        "reason": "Ask whether the episode relates to a condition known before the start of this version."
+      }
+    ]
+  },
+  {
+    "id": "DEV12",
+    "version": 1,
+    "category": "exclusion",
+    "question": "Are television rental and visitor meals excluded?",
+    "expected": [
+      {
+        "clause": "CSHP-V1-13.03",
+        "page": 12,
+        "anchor": "visitor meals",
+        "reason": "Exclude separately identified television rental, visitor meals and attendant accommodation."
+      }
+    ]
+  },
+  {
+    "id": "DEV13",
+    "version": 1,
+    "category": "exclusion",
+    "question": "Can a procedure name alone establish solely cosmetic purpose?",
+    "expected": [
+      {
+        "clause": "CSHP-V1-13.04",
+        "page": 12,
+        "anchor": "solely cosmetic",
+        "reason": "Exclude a charge only where the records explicitly describe its purpose as solely cosmetic and the reviewer confirms that description."
+      }
+    ]
+  },
+  {
+    "id": "DEV14",
+    "version": 1,
+    "category": "multi",
+    "question": "What details must the final hospital invoice and discharge summary contain?",
+    "expected": [
+      {
+        "clause": "CSHP-V1-14.02",
+        "page": 13,
+        "anchor": "itemized hospital invoice",
+        "reason": "Provide at least one final itemized hospital invoice."
+      },
+      {
+        "clause": "CSHP-V1-14.03",
+        "page": 13,
+        "anchor": "discharge reference",
+        "reason": "Identify the patient, hospital, discharge reference, admission status, times under CSHP-V1-06.01 and treatment performed."
+      }
+    ]
+  },
+  {
+    "id": "DEV15",
+    "version": 1,
+    "category": "calculation",
+    "question": "Is the line discount subtracted before tax is added?",
+    "expected": [
+      {
+        "clause": "CSHP-V1-16.02",
+        "page": 14,
+        "anchor": "discount",
+        "reason": "Subtract the separately stated nonnegative discount, which cannot exceed gross, then add the stated nonnegative tax amount."
+      }
+    ]
+  },
+  {
+    "id": "DEV16",
+    "version": 1,
+    "category": "identifier",
+    "question": "What does CSHP-V1-17.02 say about invoice numbers?",
+    "expected": [
+      {
+        "clause": "CSHP-V1-17.02",
+        "page": 14,
+        "anchor": "leading zeros",
+        "reason": "Keep leading zeros and meaningful punctuation."
+      }
+    ]
+  }
+]

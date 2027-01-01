@@ -81,10 +81,11 @@ def test_pooler_alias_and_environment_override(settings, monkeypatch):
 
 def test_initial_revision():
     scripts = ScriptDirectory.from_config(Config(INI))
-    third, second, revision = scripts.walk_revisions()
+    fourth, third, second, revision = scripts.walk_revisions()
     assert third.revision == "b741ec68d309" and third.down_revision == HEAD
     assert second.revision == HEAD and second.down_revision == INITIAL
-    assert scripts.get_heads() == [third.revision]
+    assert fourth.revision == "d4b32790ac61" and fourth.down_revision == third.revision
+    assert scripts.get_heads() == [fourth.revision]
     assert revision.revision == INITIAL and revision.down_revision is None
 
 

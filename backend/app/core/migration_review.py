@@ -8,11 +8,12 @@ from sqlalchemy import Connection, MetaData
 
 from app.core.database import Base
 from app.core.migration_target import (
-    HISTORY, CLAIMS, DEVELOPMENT, INITIAL, TEST, TargetError,
+    HISTORY, CLAIMS, DEVELOPMENT, INITIAL, SEARCH, TEST, TargetError,
 )
 
 HISTORY_TABLES = ("claim_revisions", "business_events")
 FILES = {
+    SEARCH: "0c18458a181936dd0929faf4a2dc09ee087418a2cd4185a7971a456057fd1093",
     HISTORY: "bcae7bba4128f91fdfac096463b28972c1ee29751395c286cf87f38db19fb9f1",
     INITIAL: "743dcee30879f502c0f8a44ec8ee91be43b5b501f549a15589a0deeceb6eb0bd",
     CLAIMS: "f778076da89d5955496bbbf22a0aed683b5dda8d1ebd01decb44e45e7bb43e99",
@@ -25,7 +26,7 @@ def inventory() -> None:
     files = (Path(__file__).resolve().parents[2] / "alembic" / "versions").glob("*.py")
     found = [(p.name.split("_")[0], sha256(p.read_text(encoding="utf8").encode()).hexdigest())
              for p in files]
-    if len(found) != 3 or dict(found) != FILES:
+    if len(found) != len(FILES) or dict(found) != FILES:
         raise TargetError("Unreviewed revision inventory.")
 
 
