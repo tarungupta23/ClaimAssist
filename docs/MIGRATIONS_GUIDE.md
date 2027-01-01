@@ -1,6 +1,6 @@
 # ClaimAssist migration review
 
-SQLAlchemy models describe the structure we want. Alembic records steps to reach that structure so each installation can follow the same path. A revision is one versioned Python file. Its ID identifies the step, and down_revision identifies its parent. The [initial revision](../backend/alembic/versions/eb06819c63cc_create_users_sessions_and_audit_logs.py) has ID `eb06819c63cc`, no parent and no side branches. The [second revision](../backend/alembic/versions/ae636941ade2_create_policy_claim_and_document_tables.py) is its only child and the sole head, ae636941ade2. Base means no applied revision.
+SQLAlchemy models describe the structure we want. Alembic records steps to reach that structure so each installation can follow the same path. A revision is one versioned Python file. Its ID identifies the step, and down_revision identifies its parent. The [initial revision](../backend/alembic/versions/eb06819c63cc_create_users_sessions_and_audit_logs.py) has ID `eb06819c63cc`, no parent and no side branches. The [second revision](../backend/alembic/versions/ae636941ade2_create_policy_claim_and_document_tables.py) is its only child. The [third revision](../backend/alembic/versions/b741ec68d309_business_history.py) follows ae636941ade2 and is the sole source head b741ec68d309. Migration-test permanently reached this head on 1 January 2027. Development advanced from ae636941ade2 to b741ec68d309 on the same day. All six original tables matched the preflight fingerprints after commit. Three migration snapshots matched submitted claims and no historical events were generated. Do not replay this step. The restricted [operator function](../backend/app/core/history_preservation.py) requires verified backups and explicit approval. Stop on any uncertain commit and inspect independently before any retry. See the [populated upgrade checklist](BUSINESS_HISTORY_GUIDE.md). Base means no applied revision.
 
 ## Initial account revision
 
@@ -16,7 +16,7 @@ Normal FastAPI requests still use DATABASE_URL. Online Alembic requires one expl
 
 | Target | Access |
 |---|---|
-| `-x target=development` | Only the explicit upgrade from eb06819c63cc to ae636941ade2 may pass the populated-data guard. No downgrade or stamp. |
+| `-x target=development` | Disabled. Historical instructions do not authorize an upgrade. |
 | `-x target=migration-test` | MIGRATION_TEST_DATABASE_URL for separately authorized disposable rehearsals and integration checks. |
 | Production | No supported target. |
 
@@ -58,7 +58,7 @@ The initial upgrade on development succeeded after the pooled and direct connect
 
 The second revision was generated offline from the three new SQLAlchemy tables with Alembic operations and reviewed against PostgreSQL DDL. The upgrade creates policies, claims and claim_documents in that order, adds nine explicit indexes and updates the tracking row. Its reverse drops only those indexes and tables in child-first order and restores eb06819c63cc. See the [column reference](CLAIM_MODELS_GUIDE.md). No account table, extension or audit change is included.
 
-Rehearsal commands require the explicit migration-test target. The only allowed changes are upgrade to ae636941ade2 from eb06819c63cc and downgrade to eb06819c63cc from ae636941ade2. Symbolic targets, stamp, reset and unreviewed history fail closed. Read-only current and check are available for the disposable target. The CLI does not restrict unrelated SQL clients.
+Rehearsal commands require the explicit migration-test target. The only enabled online change is the explicit upgrade from ae636941ade2 to b741ec68d309 on the empty disposable branch after authorization. The new revision refuses downgrade. Symbolic targets, stamp, reset and unreviewed history fail closed. Read-only current and check are available for the disposable target. The CLI does not restrict unrelated SQL clients.
 
 The guard verifies the configured database and branch in the transaction, then checks the public schema, pgvector, relations, dependencies and empty state. Existing tables are locked before migration. Alembic compares metadata including defaults. Catalog fingerprints additionally cover named checks, index definitions and column characteristics. They depend on PostgreSQL catalog formatting. Investigate a mismatch on a server upgrade before reviewing new fingerprints. Never replace a digest simply to make a check pass. A post-check failure rolls back the transaction.
 

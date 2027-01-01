@@ -6,4 +6,6 @@ from .policy import Policy
 from .claim import Claim
 from .claim_document import ClaimDocument
 
-__all__ = ["User", "AuthSession", "AuditLog", "Policy", "Claim", "ClaimDocument"]
+from .history import BusinessEvent, ClaimRevision
+
+__all__ = ["BusinessEvent", "ClaimRevision", "User", "AuthSession", "AuditLog", "Policy", "Claim", "ClaimDocument"]

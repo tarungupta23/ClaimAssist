@@ -40,7 +40,10 @@ def test_change(staff, action, event):
     assert (row.actor_id, row.subject_user_id, row.scope_id, row.event_code) == (
         actor.id, target.id, scope, event)
     assert not admin.change(*args)
-    db.add.assert_called_once()
+    assert db.add.call_count == (2 if event == "role_changed" else 1)
+    if event == "role_changed":
+        history = db.add.call_args_list[0].args[0]
+        assert history.new_role == action and history.old_role != action
 
 
 @pytest.mark.parametrize("case", ["self", "admin", "missing", "other_scope", "disabled",

@@ -1,5 +1,44 @@
 # ClaimAssist progress
 
+**1 January 2027 · Phase 3.13C verified on development · Phase 3 closeout remains open**
+
+- Rechecked owner-confirmed backup-before-history-v3 from development, created 16:50:50 IST, within 24 hours. Archived 14 original Windows security descriptors privately outside Git. Restricted only the backup tree to the owner, SYSTEM and Administrators. Windows shell reported BitLocker On for the volume. Administrative status unavailable. No encryption changes. All ten files matched database metadata and isolated restore passed.
+- Both development paths matched before and after. Direct guarded upgrade ae636941ade2 → b741ec68d309 committed. Independent catalog and ORM checks passed with pgvector 0.8.7. Preserved four active users, ten sessions, twelve audit records, one verified policy, three submitted claims, one assignment and nine documents by full row comparisons. Three accurate migration snapshots and zero business events. No other branch connected.
+- Updated backend/app/core/history_preservation.py and backend/tests/test_history_upgrade.py to pin account counts. Updated README, PROJECT_PLAN, this log and history, migrations, database design, lifecycle, submission and policy management guides.
+- Targeted 48 passed. Offline 487 passed, 74 skipped, existing TestClient warning. Dependency check and sole source head passed. Independent direct and pooled history and document reads passed. Uvicorn returned 200 for health, database readiness, login, registration and OpenAPI. Isolated Chrome rendered both public forms. Server stopped. No authenticated live browser actions to avoid new sessions and audit changes. No Git writes.
+- Safe for local synthetic use. Before Phase 4 demonstrate the planned fresh database setup and repeat seed without duplicates on a separately authorized isolated target. No processing or retrieval implementation begun.
+
+### Prior pause resolved
+
+**1 January 2027 · Phase 3.13C paused before any development write**
+
+- Owner authorized the pinned development step and confirmed stopped writers and checkpoint backup-before-history-v3 from development at 16:50:50 IST on 1 January 2027. Within 24 hours at inspection. Recheck freshness before execution. No local listener on port 8000.
+- Direct and pooled read-only identity, catalog and row fingerprints matched at ae636941ade2 with pgvector 0.8.7. Four active accounts, ten sessions, twelve audit rows, one verified policy, three submitted claims, one assignment and nine documents. No migration attempted.
+- Ten originals matched the backup and database. Isolated restricted restore matched and temporary copies were removed. Backup ACL permits broad read and modify access. Encryption unconfirmed. Do not start this build. Resolve access and confirm encryption, then recheck all gates.
+- Added backend/app/core/history_recovery.py and backend/tests/test_history_upgrade.py. Updated backend/app/core/history_preservation.py, PROJECT_PLAN, this log and business history and migration guides. Offline operator entry point pins the reviewed Alembic step. Normal startup and general CLI cannot apply it.
+- Targeted 31 passed. Full offline 486 passed, 74 skipped, existing TestClient warning. Dependency, source head, Git exclusions and local links checked. No live browser, postcommit or startup checks while blocked. No other branch accessed. Phase 3 remains open pending verification and repeatable fresh setup evidence.
+
+### Previous checkpoint
+
+**1 January 2027 · Phase 3.13B complete on migration-test only · Phase 3.13C awaits separate authorization**
+
+- Owner superseded the earlier pause for migration-test only. Verified server branch ID and logical database, reviewed migration hashes and sole linear head. Six empty tables at ae636941ade2. Transactional upgrade to b741ec68d309 committed. Independent catalog and ORM checks before and after fixtures confirmed eight empty tables, pgvector 0.8.7 and no drift. Final check found no other open transactions for the test role.
+- One live test passed in 202.72 seconds. All seven lock waits and expected losing outcomes passed (draft, submit, assign, release, snapshot, deactivate, resubmit). Event counts, revisions and assignment passed. Scoped exact-ID cleanup succeeded. In-memory documents only. Ignored recovery journal retained.
+- Added backend/app/core/history_preservation.py and backend/tests/test_history_preservation.py. Extended backend/app/core/migration_review.py for explicit populated checks. Updated README, PROJECT_PLAN, this log and docs BUSINESS_HISTORY_GUIDE, MIGRATIONS_GUIDE, DATABASE_DESIGN, CLAIM_LIFECYCLE, CLAIM_SUBMISSION_GUIDE and POLICY_MANAGEMENT_GUIDE.
+- 22 guard tests passed. Full offline suite 477 passed, 74 skipped (opt-in checks), one existing TestClient warning. pip check passed. No development, production or recovery connections or development file checks. No Git writes.
+- Next follow [development preparation](docs/BUSINESS_HISTORY_GUIDE.md#development-preparation). Keep the previous compatible build. The local guard requires a reviewed pinned integration and fresh backups before use. No development upgrade enabled.
+
+### Earlier Phase 3.13 checkpoint (superseded by 3.13B)
+
+**1 January 2027 · Phase 3.13 implemented offline · persistent migration and live tests pending**
+
+- Owner confirmed CareShield v1 upload and verification, three synthetic submissions, nine supporting uploads, applicant ownership checks, reviewer assignment, development verification and personal tenth commit and GitHub push. Owner-reported development counts are four users, one policy, three claims and nine documents. No development connection, private file inspection, remote Git verification or Git writes during this phase.
+- Added backend/app/models/history.py, services/history.py, services/storage/inspection.py, revision b741ec68d309, tests/test_history.py, tests/test_history_live.py and the [business history guide](docs/BUSINESS_HISTORY_GUIDE.md). Updated Alembic env, migration target and review guards, model registry, intake router, schemas, services and partial, administration service, test fixtures and migration, model, admin and database tests. Updated README, PROJECT_PLAN, this log and database design, migrations, lifecycle, submission, access, storage and policy management guides.
+- Kept account audit and the two previous revisions unchanged. Added transactional business events, scoped revision snapshots, role history, release, assignment removal, controlled correction and complete replacement. Normal submissions still stop before processing. Fixed repeated-clock stale versions.
+- Migration-test before the pause: verified exact empty prior schema ae636941ade2. Transactional rehearsal retained all five users, five sessions, one audit row, one policy, two claims and two document rows. One known submission copied, draft excluded, zero invented events. Rolled back schema and fixtures. Independent verification confirmed the original six tables empty and the old head. Automatic approval review rejected the persistent upgrade. Owner explicitly kept the migration and live tests pending. No further database actions. The new tables are absent on that branch. Seven competing transaction scenarios prepared but unexecuted. No populated development backfill.
+- Final offline suite 455 passed, 74 opt-in skips, existing TestClient warning. Isolated Chrome with SQLite and temporary files verified release, reassignment, controlled under_review fixture, owner replacement, two revisions and mobile layout. 23 screenshots and offline SQL in ignored tmp/phase-3.13. Server stopped. No live processing, settlement, production or backup access.
+- Next wait for explicit migration-test approval. Verify the new head and all live checks before a separately authorized populated development upgrade. Keep the previous compatible build for development. Offline retrieval experiments may use approved samples only.
+
 **31 December 2026 · 3.11E, 3.11F and 3.12 non-AI intake implemented and verified within the existing schema**
 
 - Owner confirmed personally completing the ninth Git commit and GitHub push. No remote verification or Git writes. Started clean. No changes to private settings, schema or development data.

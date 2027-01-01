@@ -38,4 +38,4 @@ The same handlers use /app for HTML and /api/v1 for JSON. All mutations require 
 | GET /policies/{id}/document | Authorized attachment |
 | POST /policies/{id}/verify | Steward confirmation with confirm=yes |
 
-The account audit table cannot represent policy creation or verification. A future reviewed migration must add policy references, actor scope and suitable business event constraints. Until then verified_by and verified_at record current verification only.
+The account audit table cannot represent policy creation or verification. The [business history migration](BUSINESS_HISTORY_GUIDE.md), installed on development, journals future creation and verification separately. Existing verifier fields remain authoritative.

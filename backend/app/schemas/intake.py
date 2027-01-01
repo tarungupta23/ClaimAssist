@@ -44,3 +44,18 @@ class Verify(Input):
 
 class Submit(Revision, Verify):
     pass
+
+class Release(Submit):
+    reason: Literal["workload", "conflict"]
+
+
+class Correction(Submit):
+    reason: Literal["missing_information", "clarification"]
+    requested: Literal["claim_form", "hospital_bill", "discharge_summary",
+                       "requested_amount", "treatment_dates"]
+
+
+class Replacement(Details, Verify):
+    requested_amount: str = Field(pattern=r"^[0-9]{1,12}(\.[0-9]{1,2})?$")
+    treatment_start: date
+    treatment_end: date

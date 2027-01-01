@@ -91,7 +91,8 @@ async def multipart(request: Request, identity: Authenticated):
     if ("content-encoding" in headers or len(headers.getlist("content-type")) != 1 or
             not headers["content-type"].lower().startswith("multipart/form-data;")):
         raise HTTPException(415)
-    limit = MAX_BYTES + 16384
+    replacing = request.scope["route"].path.endswith("/resubmit")
+    limit = MAX_BYTES * (7 if replacing else 1) + 16384
     length = headers.get("content-length", "0")
     if len(headers.getlist("content-length")) > 1 or not length.isdecimal() or len(length) > 10:
         raise HTTPException(400)
@@ -108,11 +109,24 @@ async def multipart(request: Request, identity: Authenticated):
         yield b""
 
     try:
-        form = await MultiPartParser(headers, chunks(), max_files=1, max_fields=3,
+        form = await MultiPartParser(headers, chunks(), max_files=7 if replacing else 1, max_fields=6 if replacing else 3,
                                      max_part_size=1024).parse()
     except Exception:
         raise HTTPException(400) from None
     try:
+        if replacing:
+            inputs = {}
+            files = []
+            for field, value in form.multi_items():
+                if isinstance(value, UploadFile):
+                    files.append((field, value))
+                elif field not in inputs:
+                    inputs[field] = value
+                else:
+                    raise HTTPException(422)
+            proof(request, identity, inputs)
+            yield files, inputs
+            return
         data = dict(form)
         file = data.pop("file", None)
         if (len(form) != len(form.multi_items()) or not isinstance(file, UploadFile)
@@ -245,3 +259,20 @@ def submit(request: Request, flow: Flow, cid: UUID, data=Depends(values)):
 def assign(request: Request, flow: Flow, cid: UUID, data=Depends(values)):
     parse(schema.Verify, data)
     return result(request, f"/claims/{cid}", flow.assign(cid))
+
+
+@router.post("/claims/{cid}/release", dependencies=[Reviewer])
+def release(request: Request, flow: Flow, cid: UUID, data=Depends(values)):
+    return result(request, "/review-queue", flow.release(cid, parse(schema.Release, data)))
+
+
+@router.post("/claims/{cid}/correction", dependencies=[Reviewer])
+def correction(request: Request, flow: Flow, cid: UUID, data=Depends(values)):
+    return result(request, f"/claims/{cid}", flow.request_correction(cid, parse(schema.Correction, data)))
+
+
+@router.post("/claims/{cid}/resubmit", dependencies=[Applicant])
+def resubmit(request: Request, flow: Flow, cid: UUID, parts=Depends(multipart)):
+    files, data = parts
+    flow.storage = storage()
+    return result(request, f"/claims/{cid}", flow.resubmit(cid, parse(schema.Replacement, data), files))

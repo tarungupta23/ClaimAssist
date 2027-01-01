@@ -43,6 +43,10 @@
 {% if claim is defined %}
 {% set c = claim %}{% set path = '/app/claims/' ~ c.id %}
 {% set editing = c.status=='draft' and page!='confirm' %}
+{% if c.status=='needs_information' and c.correction %}
+<div class="alert alert-warning">Information requested · {{ c.correction.reason|replace('_',' ')|capitalize }}.
+Please check the {{ c.correction.requested|replace('_',' ') }} and provide a complete replacement set.</div>
+{% endif %}
 {% if c.status=='submitted' %}<div class="alert alert-success">{{ 'Assigned to you' if reviewer else 'Claim submitted successfully' }} · Awaiting processing. No eligibility decision has been made.</div>{% endif %}
 <section class="panel inset">
 <span class="tag teal">{{ c.status|title }} · Revision {{ c.revision }}</span>
@@ -83,6 +87,44 @@
 </form>
 {% endif %}
 </section>
+{% if c.history %}
+<section class="panel inset"><h2>Submission history</h2>
+{% for r in c.history %}
+<div class="py-2 border-top"><strong>Revision {{ r.revision }} · INR {{ r.amount }}</strong>
+<p>Submitted {{ r.submitted_at.strftime('%d %b %Y · %H:%M UTC') }} · Policy v{{ r.policy_version }}<br>
+Treatment {{ r.treatment_start }} – {{ r.treatment_end }}</p>
+{% if r.origin=='migration' %}<small>Preserved from the existing submission.</small>{% endif %}</div>
+{% endfor %}</section>
+{% endif %}
+{% if reviewer and c.status=='submitted' %}
+<section class="panel inset"><h2>Release assignment</h2>
+<form method="post" action="{{ path }}/release">{{ token(c) }}
+<label class="d-block mb-3">Reason
+<select class="form-select" required name="reason"><option value="">Choose a reason</option><option value="workload">Workload</option><option value="conflict">Conflict of interest</option></select></label>
+<label class="d-block mb-3"><input type="checkbox" required name="confirm" value="yes"> Return this claim to the queue and end my access.</label>
+<button class="btn btn-outline-primary">Release claim</button></form></section>
+{% elif reviewer and c.status=='under_review' %}
+<section class="panel inset"><h2>Request a correction</h2>
+<form method="post" action="{{ path }}/correction">{{ token(c) }}
+<label class="d-block mb-3">Reason<select class="form-select" name="reason"><option value="missing_information">Missing information</option><option value="clarification">Clarification</option></select></label>
+<label class="d-block mb-3">Check this item<select class="form-select" name="requested">
+{% for item in ['claim_form','hospital_bill','discharge_summary','requested_amount','treatment_dates'] %}<option value="{{ item }}">{{ item|replace('_',' ')|title }}</option>{% endfor %}
+</select></label><button name="confirm" value="yes" class="btn btn-primary">Request correction</button>
+</form></section>
+{% elif not reviewer and c.status=='needs_information' and c.correction %}
+<section class="panel inset"><h2>Replace submission</h2>
+<p>Include all three document types, even if only one changed. Previous originals stay in history.</p>
+<form action="{{ path }}/resubmit" method="post" enctype="multipart/form-data">{{ token(c) }}
+{% for name, label, type in [('requested_amount','Requested INR','text'), ('treatment_start','Treatment start','date'), ('treatment_end','Treatment end','date')] %}
+<label class="d-block mb-3">{{ label }}<input class="form-control" required name="{{ name }}" type="{{ type }}" value="{{ c[name] }}"></label>
+{% endfor %}
+{% for item in ['claim_form','hospital_bill','discharge_summary'] %}
+<label class="d-block mb-3">{{ item|replace('_',' ')|title }}{{ ' (up to five)' if item=='hospital_bill' else '' }}
+<input class="form-control" type="file" required accept=".pdf" name="{{ item }}" {% if item=='hospital_bill' %}multiple{% endif %}></label>
+{% endfor %}
+<label class="d-block mb-3"><input type="checkbox" required name="confirm" value="yes"> Confirm this complete replacement revision.</label>
+<button class="btn btn-primary">Resubmit claim</button></form></section>
+{% endif %}
 {% if editing %}
 <a class="btn btn-primary" href="{{ path }}/review">4 · Review submission</a>
 {% elif page=='confirm' %}

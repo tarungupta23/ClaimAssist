@@ -18,6 +18,12 @@ The development adapter creates its dedicated subtree under ignored backend/uplo
 
 The filesystem cannot join a PostgreSQL transaction. After interruption suspend writes and compare private namespace keys with committed policy and document storage keys in the correct database. Include unmarked files because a crash could precede marker creation. Keep referenced bytes, verify their size and digest and clear only resolved markers. Quarantine unmatched objects until a grace period, backup review and explicit operator cleanup. No automated reaper. Never infer rollback from a timeout. Missing originals block reads.
 
+## Read-only inspection
+
+The internal [inspection utility](../backend/app/services/storage/inspection.py) accepts the trusted private subtree and Stored metadata. An authorized operator can pass an existing read-only session and that subtree to inspect_database. It does not instantiate the writable adapter, change permissions or perform deletion. Match all policy and document records across revisions. Counts distinguish missing, unexpected, pending, temporary, unsafe, unreadable, size and checksum findings. A marker can indicate interrupted publication or an ambiguous commit. Do not expose file identifiers through HTTP. Reconcile privately with backups and committed metadata before any operator decision. Only isolated test fixtures are removed automatically through their temporary directory lifetime.
+
+A correction request may carry up to seven files plus 16,384 bytes overhead. Each still has the same individual cap. Stage all originals before the short publication transaction and retain previous revisions. A known failure discards only the replacement batch.
+
 ## Full ingestion and cleanup design
 
 1. Require active authentication, CSRF, role, owner, scope, editable state, policy and expected revision before accepting content. Recheck before final publication. Policy upload is limited to authorized reviewers. Use total request, file-count, rate and processing budgets.

@@ -81,9 +81,10 @@ def test_pooler_alias_and_environment_override(settings, monkeypatch):
 
 def test_initial_revision():
     scripts = ScriptDirectory.from_config(Config(INI))
-    second, revision = scripts.walk_revisions()
+    third, second, revision = scripts.walk_revisions()
+    assert third.revision == "b741ec68d309" and third.down_revision == HEAD
     assert second.revision == HEAD and second.down_revision == INITIAL
-    assert scripts.get_heads() == [HEAD]
+    assert scripts.get_heads() == [third.revision]
     assert revision.revision == INITIAL and revision.down_revision is None
 
 
@@ -105,6 +106,8 @@ def test_offline_round_trip(monkeypatch):
     assert sql.count("CREATE INDEX ") == 16 and reverse.count("DROP INDEX ") == 9
     assert "WHERE revoked_at IS NULL" in sql
     for table in Base.metadata.sorted_tables:
+        if table.name not in tables + added:
+            continue  # History SQL is checked separately.
         # Constraint order can differ. Compare every column and constraint separately.
         ddl = str(CreateTable(table).compile(dialect=dialect()))
         actual = sql.split(f"CREATE TABLE {table.name} (")[1].split(");")[0]
@@ -119,3 +122,20 @@ def test_offline_round_trip(monkeypatch):
                 assert index.name not in reverse
                 continue
             assert reverse.index(f"DROP INDEX {index.name};") < reverse.index(f"DROP TABLE {table.name};")
+
+def test_history_sql():
+    output = StringIO()
+    command.upgrade(Config(INI, output_buffer=output), HEAD+":b741ec68d309", sql=True)
+    sql = output.getvalue()
+    assert sql.count("CREATE TABLE") == 2 and sql.count("CREATE INDEX") == 4
+    assert "INSERT INTO claim_revisions" in sql and "INSERT INTO business_events" not in sql
+    assert not any(verb in sql for verb in ("DROP ", "ALTER ", "TRUNCATE ", "DELETE FROM"))
+    for name in ("claim_revisions", "business_events"):
+        t = Base.metadata.tables[name]
+        ddl = str(CreateTable(t).compile(dialect=dialect()))
+        def parts(text):
+            body = text.split(f"CREATE TABLE {name} (")[1].split("\n)")[0]
+            return sorted(l.strip().rstrip(",") for l in body.splitlines() if l.strip())
+        assert parts(ddl) == parts(sql)
+        for index in t.indexes:
+            assert str(CreateIndex(index).compile(dialect=dialect())) in sql

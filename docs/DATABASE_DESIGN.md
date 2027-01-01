@@ -1,10 +1,10 @@
 # ClaimAssist database design
 
-**Phase 3.10B, 31 December 2026.** The [three account mappings](MODELS_GUIDE.md) share one [reviewed revision](MIGRATIONS_GUIDE.md). Development now contains users, auth_sessions, account-only audit_logs, policies, claims and claim_documents plus alembic_version. The [incremental revision](CLAIM_MODELS_GUIDE.md) ae636941ade2 preserved the existing account schema and data. Seven application tables, additional audit references and monitoring remain planned. [Isolated enforcement tests](../PROJECT_PLAN.md) passed on migration-test only. See [connection setup](DATABASE_SETUP.md) for existing infrastructure.
+**Phase 3.13C, 1 January 2027.** The [three account mappings](MODELS_GUIDE.md) share one [reviewed revision](MIGRATIONS_GUIDE.md). Development now contains users, auth_sessions, account-only audit_logs, policies, claims, claim_documents, business_events and claim_revisions plus alembic_version. The [incremental revision](CLAIM_MODELS_GUIDE.md) ae636941ade2 preserved the existing account schema and data. Processing, review, settlement and monitoring tables remain planned. [Isolated enforcement tests](../PROJECT_PLAN.md) passed on migration-test only. See [connection setup](DATABASE_SETUP.md) for existing infrastructure.
 
 ## How this maps to the specification
 
-Physical page 7 lists ten core tables. Keep users, policies, policy_chunks, claims, claim_documents, reviews, coverage_balances and settlements. Represent findings and risk flags as typed claim_checks with resolution history in reviews. Add auth_sessions for revocation, claim_extractions for repeatable per-run snapshots, check_citations for multiple sources per check and audit_logs for transitions and administrative actions. That gives **13 application tables**. Pages 19–20 add one isolated metrics table. Defer optional run_events until a specific diagnostic gap exists.
+Physical page 7 lists ten core tables. Keep users, policies, policy_chunks, claims, claim_documents, reviews, coverage_balances and settlements. Represent findings and risk flags as typed claim_checks with resolution history in reviews. Add auth_sessions for revocation, claim_extractions for repeatable per-run snapshots, check_citations for multiple sources per check and audit_logs for account activity. Phase 3.13 adds business_events and claim_revisions for a planned total of **15 application tables**. Pages 19–20 add one isolated metrics table. Defer optional run_events until a specific diagnostic gap exists.
 
 One assignment column plus audited changes suffices for one active reviewer. Build reports from the selected run, checks, citations and reviews. A separate report copy, flag table, assignment table, lookup table for three roles and persistent refresh tokens would duplicate state. The uploaded policy belongs to its version. Claim files belong to a claim.
 
@@ -98,9 +98,13 @@ These conventions are part of every table definition below.
 
 **Implemented subset.** Only common id and created_at plus scope_id, actor_id, subject_user_id, event_code and reason_code. Subject is required until other targets exist. Actor and subject each reference users(scope_id,id) with scope first and matching indexes. Also index (scope_id,created_at). Restrict key changes and deletion. See the [audit rules](MODELS_GUIDE.md).
 
-- Future full columns: `scope_id UUID, actor_id UUID? → users, subject_user_id UUID? → users, claim_id UUID? → claims, policy_id UUID? → policies, revision INTEGER?, event_code TEXT, from_status TEXT?, to_status TEXT?, reason_code TEXT?, run_id UUID? → claim_extractions`.
-- CHECK at least one subject user, policy or claim present. Claim events require revision. State changes require a claim, valid lifecycle codes and a destination. Allow absent actor only for identified system actions. Use allowlisted event codes for bootstrap, account, assignment, submission, processing, review, simulation and access. No additional unique key. Index (claim_id,created_at), (scope_id,created_at) and other FKs per convention.
-- Store opaque references and codes only. No document contents, tokens or arbitrary error text. Append in the business transaction. Preserve through case retention. Add optional claim, policy and run references only when their tables exist.
+### business_events — history revision installed on migration-test and development
+
+The scoped event id and UTC timestamp distinguish actions and order the journal. Actor, subject, current policy and optional claim, revision and document identify what changed. Previous and new status, reviewer or role preserve transitions. Event, reason and requested item use controlled values. Scoped foreign keys protect claim and account references. Document membership is derived from the locked claim by the service. Index scope with claim and time, policy with time, and scope with actor. No full evidence or free text. Preserve the existing account event contract.
+
+### claim_revisions — history revision installed on migration-test and development
+
+One snapshot per unique claim and revision freezes owner, policy id and version, amount, treatment dates and original submission time. Origin distinguishes migration from normal submission. The scoped key and creation timestamp identify the copy. Index owner by scope and reference the immutable document set through existing scope, claim and revision fields. No extra assignment or file-copy table. See [history design](BUSINESS_HISTORY_GUIDE.md).
 
 ## Cross-table invariants
 
@@ -132,9 +136,16 @@ erDiagram
     coverage_balances ||--o{ settlements : funds
     users o|--o{ audit_logs : acts
     users o|--o{ audit_logs : subject
-    claims o|--o{ audit_logs : traces
-    policies o|--o{ audit_logs : concerns
-    claim_extractions o|--o{ audit_logs : correlates
+    claims o|--o{ business_events : traces
+    policies o|--o{ business_events : concerns
+    users ||--o{ business_events : acts
+    users o|--o{ business_events : subject
+    users o|--o{ business_events : previous_reviewer
+    users o|--o{ business_events : new_reviewer
+    claim_documents o|--o{ business_events : original
+    users ||--o{ claim_revisions : owns
+    claims ||--o{ claim_revisions : preserves
+    policies ||--o{ claim_revisions : governs
     monitoring_run_metrics
 ```
 

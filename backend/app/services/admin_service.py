@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session, aliased
 
 from app.core import security, tokens
 from app.services.session_service import _active
+from app.services.history import record
 from app.models import AuditLog, AuthSession, Claim, User
 from app.schemas.auth import RegistrationRequest
 
@@ -164,13 +165,19 @@ def change(db: Session, access: tokens.Access, scope: UUID, uid: UUID, action: s
         if user.updated_at.isoformat() != version or access.expires <= tokens.now():
             raise Refused()
         if event == "role_changed":
+            record(db, actor, "role_changed", subject_id=user.id, reason="role_change",
+                   old_role=user.role, new_role=action)
             user.role = action
         else:
             user.active = action == "enable"
         user.updated_at = datetime.now(timezone.utc)
         if action in ("disable", "applicant"):
-            db.execute(update(Claim).where(Claim.scope_id == scope, Claim.reviewer_id == user.id,
-                                           Claim.status == "submitted").values(reviewer_id=None))
+            outstanding = select(Claim).where(Claim.scope_id == scope, Claim.reviewer_id == user.id,
+                                              Claim.status.in_(("submitted", "under_review", "needs_information")))
+            for row in db.scalars(outstanding.order_by(Claim.id).with_for_update()):
+                row.reviewer_id = None
+                record(db, actor, "assignment_removed", row, previous_reviewer=user.id,
+                       reason="deactivation" if action == "disable" else "role_change")
         _revoke(db, user)
         _audit(db, user, event, reason, actor.id)
         return True

@@ -5,9 +5,8 @@ from alembic.util import CommandError
 from app import models  # noqa: F401 - register all mappings
 from app.core.config import Settings
 from app.core.database import Base
-from app.core.development_upgrade import apply_development
 from app.core.migration_review import inventory, operation, verify_schema
-from app.core.migration_target import DEVELOPMENT, TargetError, verified_connection
+from app.core.migration_target import HISTORY, TargetError, verified_connection
 
 target_metadata = Base.metadata
 
@@ -27,9 +26,8 @@ def run_online() -> None:
         with context.begin_transaction():
             context.run_migrations()
 
-    if tuple(arguments) == DEVELOPMENT:
-        apply_development(settings, migrate)
-        return
+    if expected and revision != HISTORY:
+        raise TargetError("Only the reviewed history upgrade is enabled.")
     with verified_connection(arguments, settings, read_only=expected is None) as connection:
         verify_schema(connection, expected, lock=expected is not None)
         migrate(connection)

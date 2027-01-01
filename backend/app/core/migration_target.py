@@ -14,6 +14,7 @@ DEVELOPMENT = ("target=development",)
 TEST = ("target=migration-test",)
 INITIAL = "eb06819c63cc"
 CLAIMS = "ae636941ade2"
+HISTORY = "b741ec68d309"
 
 
 class TargetError(ValueError):

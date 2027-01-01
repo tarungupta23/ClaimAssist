@@ -6,13 +6,13 @@ from uuid import uuid4
 
 import pytest
 from fastapi import HTTPException
-from sqlalchemy import Column, JSON, MetaData, Table, create_engine, event, select
+from sqlalchemy import UniqueConstraint, Column, JSON, MetaData, Table, create_engine, event, select
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
 from app.core import csrf, tokens
-from app.models import AuditLog, AuthSession, Claim, ClaimDocument, Policy, User
+from app.models import BusinessEvent, ClaimRevision, AuditLog, AuthSession, Claim, ClaimDocument, Policy, User
 from app.services.auth_service import DEVELOPMENT_SCOPE as SCOPE
 from app.services.intake import Intake, SOURCE, approved
 from app.services.storage.base import Metadata, Stored
@@ -22,11 +22,12 @@ from tools.policy import PDF
 def mirror():
     engine = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
     meta = MetaData()
-    for model in (User, AuthSession, AuditLog, Claim, ClaimDocument, Policy):
+    for model in (User, AuthSession, AuditLog, Claim, ClaimDocument, Policy, BusinessEvent, ClaimRevision):
         Table(model.__tablename__, meta, *[
             Column(c.name, JSON() if isinstance(c.type, JSONB) else c.type,
                    primary_key=c.primary_key, server_default=c.server_default)
             for c in model.__table__.columns])
+    meta.tables["claim_revisions"].append_constraint(UniqueConstraint("claim_id", "revision"))
     meta.create_all(engine)
     return engine
 

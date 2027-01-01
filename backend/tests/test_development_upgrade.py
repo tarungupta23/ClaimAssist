@@ -35,7 +35,9 @@ def test_pooled_mismatch_stops_before_write(monkeypatch):
 
 
 def test_direct_step_only():
-    assert review.operation(list(DEVELOPMENT), "upgrade", CLAIMS) == INITIAL
+    for revision in (CLAIMS, review.HISTORY):
+        with pytest.raises(TargetError):
+            review.operation(list(DEVELOPMENT), "upgrade", revision)
     assert review.operation(list(TEST), "downgrade", INITIAL) == CLAIMS
 
 

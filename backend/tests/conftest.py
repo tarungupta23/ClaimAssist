@@ -15,6 +15,8 @@ def offline_connection_guard(request, monkeypatch):
 
 
 def pytest_addoption(parser):
+    parser.addoption("--history-races", action="store_true", default=False,
+                     help="Allow scoped temporary commits on verified migration-test only")
     parser.addoption(
         "--live-target", choices=["migration-test"], default=None,
         help="Explicitly enable the isolated PostgreSQL rehearsal tests.",
