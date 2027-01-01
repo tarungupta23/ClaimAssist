@@ -1,6 +1,6 @@
 # ClaimAssist
 
-**Phase 3.13C verified on development.** Read the [business history guide](docs/BUSINESS_HISTORY_GUIDE.md) before authenticated use. This checkout requires b741ec68d309. Development and migration-test both have this revision. The Phase 3 fresh setup and repeat seeding check remains open.
+**Phase 3 complete.** Read the [business history guide](docs/BUSINESS_HISTORY_GUIDE.md) before authenticated use. This checkout requires b741ec68d309. Development and migration-test both have this revision. [Fresh PostgreSQL acceptance](docs/MIGRATIONS_GUIDE.md#fresh-postgresql-acceptance) passed twice through initialization in one isolated transaction. No default account or mandatory database seed is installed.
 
 ClaimAssist focuses exclusively on hospitalization claim verification for health insurers and Third-Party Administrators (TPAs). This AI/GenAI portfolio project uses one fictional product. The owner approved [CareShield v1](docs/policy/CARESHIELD_POLICY_V1.md), its [document matrix](docs/policy/DOCUMENT_REQUIREMENTS.md), [structured rules](docs/policy/POLICY_RULE_SPECIFICATION.md), [worked examples](docs/policy/WORKED_CLAIM_EXAMPLES.md) and [retrieval plan](docs/policy/RAG_READINESS.md). Phases 3.11B–D provide the [policy PDF](samples/policies/CareShield_Hospitalization_Protect_v1.pdf), [typed configuration](docs/POLICY_CONFIGURATION_GUIDE.md), [demo documents](docs/SYNTHETIC_DATA_GUIDE.md) and [private storage foundation](docs/PDF_STORAGE_GUIDE.md). Run the offline commands in these guides before use. Authenticated local development now supports [policy stewardship](docs/POLICY_MANAGEMENT_GUIDE.md) and [claim submission and assignment](docs/CLAIM_SUBMISSION_GUIDE.md). No AI or claim decisions are enabled.
 
@@ -66,7 +66,7 @@ docs/                        Design, setup and learning guides
 
 ## Run locally on Windows
 
-Use PowerShell at the repository root. Prerequisites are Python 3.11 with the Windows Python launcher, pip, a browser and network access for the initial package installation. Git is useful for obtaining the source. A PostgreSQL server is optional for the preview.
+Follow [fresh checkout and database setup](docs/DATABASE_SETUP.md#fresh-checkout-and-initialization) for cloning, the isolated migration rehearsal and first administrator provisioning. Use PowerShell at the repository root. Prerequisites are Python 3.11 with the Windows Python launcher, pip, a browser and network access for the initial package installation. Git is useful for obtaining the source. A PostgreSQL server is optional for the preview.
 
 ### 1. Create the environment and install dependencies
 

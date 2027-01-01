@@ -2,6 +2,37 @@
 
 SQLAlchemy models describe the structure we want. Alembic records steps to reach that structure so each installation can follow the same path. A revision is one versioned Python file. Its ID identifies the step, and down_revision identifies its parent. The [initial revision](../backend/alembic/versions/eb06819c63cc_create_users_sessions_and_audit_logs.py) has ID `eb06819c63cc`, no parent and no side branches. The [second revision](../backend/alembic/versions/ae636941ade2_create_policy_claim_and_document_tables.py) is its only child. The [third revision](../backend/alembic/versions/b741ec68d309_business_history.py) follows ae636941ade2 and is the sole source head b741ec68d309. Migration-test permanently reached this head on 1 January 2027. Development advanced from ae636941ade2 to b741ec68d309 on the same day. All six original tables matched the preflight fingerprints after commit. Three migration snapshots matched submitted claims and no historical events were generated. Do not replay this step. The restricted [operator function](../backend/app/core/history_preservation.py) requires verified backups and explicit approval. Stop on any uncertain commit and inspect independently before any retry. See the [populated upgrade checklist](BUSINESS_HISTORY_GUIDE.md). Base means no applied revision.
 
+## Fresh PostgreSQL acceptance
+
+With explicit permission to create and remove a temporary logical database on migration-test, run from the repository root after [setup](DATABASE_SETUP.md#fresh-checkout-and-initialization).
+
+~~~powershell
+Push-Location backend
+try {
+    .\.venv\Scripts\python.exe -B -m tests.acceptance --create-temporary-on-migration-test
+} finally {
+    Pop-Location
+}
+~~~
+
+The [acceptance runner](../backend/tests/acceptance.py) requires the development test dependencies, a direct migration-test role with CREATEDB and vector installation privileges, and distinct trusted branch identities. It accepts no database name. A new random name, owner and database OID distinguish the run from pre-existing databases. Database creation and removal are separate from transactional tests.
+
+The runner uses Alembic's upgrade planner on the verified connection from base to the sole pinned head, then runs it again at head. Both passes share a PostgreSQL transaction. A savepoint isolates the registration seed. One synthetic scoped applicant registers twice using fresh discarded credentials. The existing scoped email constraint and registration service retain the first account and its single audit row. The runner compares full row digests and counts, then rolls back the seed before exercising separate administrator and intake fixtures. No production seed command or default login exists.
+
+The outer rollback removes all test schema and data. A fresh connection checks emptiness before removal. Missing ownership evidence, unexpected objects or open sessions block removal. If interrupted, preserve any residual database for independent review. Never guess ownership from its name or force disconnects.
+
+### Verified 1 January 2027
+
+| State | Application tables | Users | Account audit | Each other table |
+|---|---:|---:|---:|---:|
+| Fresh catalog | 0 | absent | absent | absent |
+| First upgrade before seed | 8 | 0 | 0 | 0 |
+| First seed | 8 | 1 | 1 | 0 |
+| Repeat upgrade and seed | 8 | 1 | 1 | 0 |
+| Seed savepoint rolled back | 8 | 0 | 0 | 0 |
+
+Both row fingerprints matched. Separate service fixtures exercised registration, authentication, administration, policy review, three submissions, nine documents and three assignments. Each claim had one submission snapshot. The fresh database and temporary uploads were removed after checks. This demonstrates transactional repeatability. Permanent commit and reconnect evidence is recorded separately for Phases 3.13B and 3.13C.
+
 ## Initial account revision
 
 - upgrade() defines users first. It adds the scoped email and ID keys, normalization and role checks, server defaults and account lookup index. The composite ID key lets each child reference scope and user together.

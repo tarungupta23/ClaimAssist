@@ -1,5 +1,16 @@
 # ClaimAssist progress
 
+**1 January 2027 · Phase 3.14 passed · Phase 3 complete · Phase 4 ready, not started**
+
+- Owner confirmed manual application verification after Phase 3.13C and the eleventh commit and GitHub push. Local main started clean at 8271a98. Remote push was owner-reported. No Git writes.
+- Added backend/tests/acceptance.py and backend/tests/test_acceptance.py. Updated README, PROJECT_PLAN, this log, docs/ARCHITECTURE.md, docs/MIGRATIONS_GUIDE.md and docs/DATABASE_SETUP.md. Phase 3 needs no mandatory reference rows. Production demo population remains future work.
+- Real PostgreSQL on verified migration-test, unique new logical database from template0. Empty catalog, vector 0.8.7, reviewed three-step Alembic chain to b741ec68d309, eight empty tables and ORM/catalog match. Two upgrade and synthetic registration passes in one outer transaction produced one applicant and one account audit row each time. Identical ordered content, no business events or revisions. Seed savepoint rollback returned all tables to zero.
+- Startup and database health, registration, authentication, administrator provisioning and reviewer permissions passed. Separate temporary fixtures exercised policy publication and explicit verification, three assigned submissions, nine documents, access denials, three submission events, three assignments and three snapshots. Temporary storage removed. Outer rollback and independent empty catalog check passed. Only the new verified database was removed. Original database list matched. No existing application database writes or private originals accessed.
+- Offline 494 passed, zero failed, 74 opt-in PostgreSQL skips, existing TestClient warning. Seven new offline checks. Dependency and revision checks passed. Original policy verification found 16 text pages and 77 unique mapped clauses. Earlier seven contention checks and populated migration remain recorded below. No new live browser session or repeat of those separate tests.
+- Next Phase 4 begins with clause extraction and traceable page evidence, followed by isolated retrieval verification. No AI, retrieval or settlement implementation in this phase.
+
+### Previous Phase 3.13C handoff
+
 **1 January 2027 · Phase 3.13C verified on development · Phase 3 closeout remains open**
 
 - Rechecked owner-confirmed backup-before-history-v3 from development, created 16:50:50 IST, within 24 hours. Archived 14 original Windows security descriptors privately outside Git. Restricted only the backup tree to the owner, SYSTEM and Administrators. Windows shell reported BitLocker On for the volume. Administrative status unavailable. No encryption changes. All ten files matched database metadata and isolated restore passed.

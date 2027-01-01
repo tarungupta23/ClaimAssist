@@ -73,7 +73,7 @@ Local tools/local_dashboard.py reads backend/evaluation/reports and sanitized vi
 ## Native release runbook (future Stage A)
 
 1. Pin dependencies and model IDs in one GitHub repository. Separate development, evaluation and managed demo databases and credentials. Check current prices, quotas, cold starts, extension support and private storage durability before choosing providers.
-2. Enable vector, run `alembic upgrade head`, then `python -m scripts.seed_demo` twice to verify idempotency. Index fictional clauses and seed isolated synthetic accounts, balances, verified fields and known cases.
+2. Plan a reviewed deployment migration and repeatable isolated demo setup for fictional clauses, accounts, balances, verified fields and known cases. The proposed release seed command is future work. For Phase 3 use the [temporary PostgreSQL acceptance procedure](MIGRATIONS_GUIDE.md#fresh-postgresql-acceptance).
 3. Native service such as Render, root backend, build `pip install -r requirements.txt`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Set DATABASE_URL, JWT_SECRET, GEMINI_API_KEY and provider secrets server-side. Use one origin without cross-origin middleware. Verify GET /health.
 4. Package app/templates and app/static with the native service. Require HTTPS, short-lived isolated sessions, request limits, per-session and global AI budgets. Provide a clearly labelled fallback walkthrough.
 5. Test fresh browser, restart persistence, denied access and provider failures. Verify dashboard, reports and evaluation paths return real 404s on the single host. See [release gates](../PROJECT_PLAN.md). Docker stays deferred.
