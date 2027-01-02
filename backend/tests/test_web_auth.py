@@ -160,11 +160,9 @@ def test_home(browser):
 
 
 def test_logout_leaves_other_session_active(browser):
-    from httpx import Cookies
-
     sign_in(browser)
     first = browser.db.grant
-    first_cookies = Cookies(browser.cookies)
+    first_cookies = type(browser.cookies)(browser.cookies)
     browser.cookies.clear()
     sign_in(browser)
     second = browser.db.grant

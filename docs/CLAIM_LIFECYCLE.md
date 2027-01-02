@@ -2,6 +2,8 @@
 
 The [claim model](CLAIM_MODELS_GUIDE.md) enforces eight states, submission completeness and reviewer requirements. The [intake service](CLAIM_SUBMISSION_GUIDE.md) implements creation, edits, draft → submitted, under_review → needs_information and needs_information → submitted. The [history migration](BUSINESS_HISTORY_GUIDE.md) is installed on development. Acquisition and reasoned release leave status unchanged. No normal processing path reaches under_review yet. Phase 3.10A defines the optional reason codes missing_evidence, discrepancy, processing_failed, correction_requested, review_required and reviewer_declined. These describe workflow events and do not establish coverage. Validate the reason against the action and evidence when implementing transitions.
 
+The [Phase 6A extraction foundation](EXTRACTION.md) accepts only an assigned submitted revision in isolated rehearsal. Attempts are separate from claim status. Even a complete extraction can contain findings requiring clarification. No automatic transition is enabled.
+
 Proposed workflow for the synthetic demo. The state belongs to the claim. Each processing attempt has its own running, complete or failed result. This avoids separate claim states for extraction, retrieval and every rule. See [database keys](DATABASE_DESIGN.md) and [settlement safeguards](BUSINESS_RULES.md).
 
 ```mermaid

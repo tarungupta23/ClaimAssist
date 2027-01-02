@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.development_upgrade import Baseline, capture, limits
 from app.core.migration_review import BUSINESS, inventory, verify_schema
-from app.core.migration_target import CLAIMS, DEVELOPMENT, HISTORY, SEARCH, TargetError, verified_connection
+from app.core.migration_target import CLAIMS, DEVELOPMENT, HISTORY, SEARCH, EXTRACTION, TargetError, verified_connection
 from app.models import Policy
 from app.services.auth_service import DEVELOPMENT_SCOPE
 from app.services.intake import approved
@@ -117,7 +117,8 @@ def _pinned_step(db: Connection, previous: str, target: str):
     scripts = ScriptDirectory(str(Path(__file__).resolve().parents[2] / "alembic"))
     revision = scripts.get_revision(target)
     context = MigrationContext.configure(db)
-    if (scripts.get_heads() != [SEARCH] or scripts.get_revision(SEARCH).down_revision != HISTORY
+    if (scripts.get_heads() != [EXTRACTION] or scripts.get_revision(EXTRACTION).down_revision != SEARCH
+            or scripts.get_revision(SEARCH).down_revision != HISTORY
             or not revision or revision.down_revision != previous
             or context.get_current_heads() != (previous,) or not db.in_transaction()):
         raise TargetError("Unexpected migration path.")

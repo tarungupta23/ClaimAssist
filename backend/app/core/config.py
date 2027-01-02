@@ -1,6 +1,7 @@
 from pathlib import Path
 
-from pydantic import SecretStr, model_validator
+from typing import Literal
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
@@ -35,6 +36,14 @@ class Settings(BaseSettings):
     csrf_secret: SecretStr | None = None
     jwt_secret: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
+    extraction_enabled: bool = False
+    extraction_provider: Literal["gemini"] = "gemini"
+    gemini_model: str = Field("gemini-3.5-flash-lite", pattern=r"^gemini-[a-z0-9.-]{1,60}$")
+    gemini_timeout: int = Field(40, ge=5, le=90)
+    gemini_output_tokens: int = Field(4096, ge=256, le=8192)
+    extraction_max_chars: int = Field(12000, ge=100, le=20000)
+    extraction_retries: int = Field(0, ge=0, le=1)
+    extraction_concurrency: int = Field(1, ge=1, le=1)
 
     @model_validator(mode="after")
     def validate_auth(self) -> "Settings":

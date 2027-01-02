@@ -2,6 +2,8 @@
 
 **Phase 3.13C, 1 January 2027.** The [three account mappings](MODELS_GUIDE.md) share one [reviewed revision](MIGRATIONS_GUIDE.md). Development now contains users, auth_sessions, account-only audit_logs, policies, claims, claim_documents, business_events and claim_revisions plus alembic_version. The [incremental revision](CLAIM_MODELS_GUIDE.md) ae636941ade2 preserved the existing account schema and data. Processing, review, settlement and monitoring tables remain planned. [Isolated enforcement tests](../PROJECT_PLAN.md) passed on migration-test only. See [connection setup](DATABASE_SETUP.md) for existing infrastructure.
 
+**Phase 6A · 2 January 2027.** Development remains on d4b32790ac61 with policy_chunks. [Claim extraction attempts](EXTRACTION.md) add a tenth application table in isolated rehearsal only. The private attempt fields are keyed by document UUID. Correlation with monitoring is deferred to Phase 8.
+
 ## How this maps to the specification
 
 Physical page 7 lists ten core tables. Keep users, policies, policy_chunks, claims, claim_documents, reviews, coverage_balances and settlements. Represent findings and risk flags as typed claim_checks with resolution history in reviews. Add auth_sessions for revocation, claim_extractions for repeatable per-run snapshots, check_citations for multiple sources per check and audit_logs for account activity. Phase 3.13 adds business_events and claim_revisions for a planned total of **15 application tables**. Pages 19–20 add one isolated metrics table. Defer optional run_events until a specific diagnostic gap exists.

@@ -16,6 +16,7 @@ INITIAL = "eb06819c63cc"
 CLAIMS = "ae636941ade2"
 HISTORY = "b741ec68d309"
 SEARCH = "d4b32790ac61"
+EXTRACTION = "f630c47db291"
 
 
 class TargetError(ValueError):

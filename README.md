@@ -1,5 +1,7 @@
 # ClaimAssist
 
+**Phase 6A accepted for synthetic extraction.** [Synthetic extraction setup and measurements](docs/EXTRACTION.md) cover offline parsing, Gemini configuration and isolated persistence. Live Gemini verification used all 12 authorized attempts. Five structured responses succeeded. See the guide for failure rates and source checks. No processing route or development migration.
+
 **Phase 5 complete.** Reviewers can use **Policy evidence** at `/app/evidence`. [Run the local models, inspect citations and compare results](docs/EVIDENCE.md). Hybrid search is the default. Local reranking is optional.
 
 **Phase 4 complete. CareShield v1 is indexed on development.** See [local model setup and measured retrieval](docs/RETRIEVAL.md). Development is at d4b32790ac61. Use the authenticated [inspection console](docs/RETRIEVAL.md#development-console) to search the 77 verified chunks. No migration or reindex is needed.
@@ -21,7 +23,7 @@ ClaimAssist is a student engineering project exploring how a reviewer could veri
 | [Authentication forms and role-protected workspaces](docs/AUTH_FRONTEND_GUIDE.md) | Normal processing entry to corrections |
 | [Private administrator provisioning, reviewer management and audit history](docs/ADMIN_GUIDE.md) | Business history deployment |
 | Verified policy library, private uploads, scoped claim history, atomic assignment | Processing and review history |
-| JSON health endpoints and a development-only HTMX status panel | Structured extraction and generated claim explanations |
+| JSON health endpoints and a development-only HTMX status panel | Cross-document verification and generated claim explanations |
 | Development database with [three account tables](docs/MODELS_GUIDE.md), three claim-domain tables and readiness checks | Additional business tables and deterministic claim rules |
 | Automated tests for routing, safety boundaries and failures | Offline benchmarks, sanitized monitoring, private dashboard and native release |
 

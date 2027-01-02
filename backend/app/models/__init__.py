@@ -9,4 +9,6 @@ from .claim_document import ClaimDocument
 
 from .history import BusinessEvent, ClaimRevision
 
-__all__ = ["PolicyChunk", "BusinessEvent", "ClaimRevision", "User", "AuthSession", "AuditLog", "Policy", "Claim", "ClaimDocument"]
+from .extraction import ClaimExtraction
+
+__all__ = ["ClaimExtraction", "PolicyChunk", "BusinessEvent", "ClaimRevision", "User", "AuthSession", "AuditLog", "Policy", "Claim", "ClaimDocument"]

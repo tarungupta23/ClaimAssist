@@ -1,4 +1,4 @@
-"""Single-use child. Return only a page count or a fixed exit code."""
+"""Single-use child. Return count or bounded lines on the private pipe."""
 import os
 import re
 import sys
@@ -36,7 +36,8 @@ def inspect():
     memory_limit()
     import pymupdf
 
-    pages, characters = map(int, sys.argv[1:])
+    pages, characters = map(int, sys.argv[1:3])
+    lines = []
     pymupdf.TOOLS.mupdf_display_errors(False)
     pymupdf.TOOLS.mupdf_display_warnings(False)
     with pymupdf.open(stream=sys.stdin.buffer.read(), filetype="pdf") as doc:
@@ -61,7 +62,13 @@ def inspect():
                 return 4
             if sum(ch.isalnum() for ch in text) < 20:
                 return 2
-        print(len(doc), end="")
+            if sys.argv[3:] == ["lines"]:
+                lines.append([" ".join(s.split()) for s in text.splitlines() if s.strip()])
+        if lines:
+            import json
+            print(json.dumps(lines), end="")
+        else:
+            print(len(doc), end="")
         return 0
 
 

@@ -78,7 +78,7 @@ def measure(reader, target, model, cases):
 def fingerprints(conn):
     return [tuple(conn.exec_driver_sql(
         f"SELECT sha256(convert_to(to_jsonb(r)::text,'UTF8')) FROM {name} r ORDER BY id").scalars())
-        for name in sorted(set(Base.metadata.tables) - {"policy_chunks"})]
+        for name in sorted(set(Base.metadata.tables) - {"policy_chunks","claim_extractions"})]
 
 
 def migrate(conn):
@@ -97,7 +97,12 @@ def migrate(conn):
     context = MigrationContext.configure(conn)
     require(context.get_current_heads() == (SEARCH,))
     require(conn.exec_driver_sql("SELECT count(*) FROM policy_chunks").scalar_one() == 0)
-    differences = compare_metadata(context, Base.metadata)
+    from sqlalchemy import MetaData
+    metadata = MetaData(naming_convention=Base.metadata.naming_convention)
+    for table in Base.metadata.sorted_tables:
+        if table.name != "claim_extractions":
+            table.to_metadata(metadata)
+    differences = compare_metadata(context, metadata)
     if differences:
         print("Drift", [d[0] if isinstance(d, tuple) else "column" for d in differences])
     require(not differences)
