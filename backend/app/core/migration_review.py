@@ -8,7 +8,7 @@ from sqlalchemy import Connection, MetaData
 
 from app.core.database import Base
 from app.core.migration_target import (
-    HISTORY, CLAIMS, DEVELOPMENT, INITIAL, SEARCH, TEST, TargetError,
+    EXTRACTION, VERIFICATION, HISTORY, CLAIMS, DEVELOPMENT, INITIAL, SEARCH, TEST, TargetError,
 )
 
 HISTORY_TABLES = ("claim_revisions", "business_events")
@@ -65,9 +65,27 @@ def catalog_signature(db: Connection, names: tuple[str, ...]) -> str:
     return sha256(repr(entries).encode()).hexdigest()
 
 
+INDEXED = (SEARCH, EXTRACTION, VERIFICATION)
+
+
+def tables_at(revision):
+    names = ACCOUNTS
+    if revision in (CLAIMS, HISTORY, *INDEXED):
+        names += BUSINESS
+    if revision in (HISTORY, *INDEXED):
+        names += HISTORY_TABLES
+    if revision in INDEXED:
+        names += ("policy_chunks",)
+    if revision in (EXTRACTION, VERIFICATION):
+        names += ("claim_extractions",)
+    if revision == VERIFICATION:
+        names += ("claim_checks", "check_citations")
+    return names
+
+
 def verify_schema(db: Connection, expected: str | None, *, lock: bool = False,
                   development: bool = False, populated_history: bool = False) -> str:
-    if populated_history and (not development or expected not in (CLAIMS, HISTORY, SEARCH)):
+    if populated_history and (not development or expected not in (CLAIMS, HISTORY, *INDEXED)):
         raise TargetError("Populated checks require an explicit development history step.")
     if not db.exec_driver_sql("""
         SELECT current_schema()='public'
@@ -94,22 +112,14 @@ def verify_schema(db: Connection, expected: str | None, *, lock: bool = False,
         raise TargetError("Unexpected schema, dependencies or extension state.")
     if lock:
         db.exec_driver_sql("SET LOCAL lock_timeout = '5s'")
-        locked = ACCOUNTS + (BUSINESS if expected in (CLAIMS, HISTORY, SEARCH) else ())
-        if expected in (HISTORY, SEARCH):
-            locked += HISTORY_TABLES
-        if expected == SEARCH:
-            locked += ("policy_chunks",)
+        locked = tables_at(expected)
         db.exec_driver_sql("LOCK TABLE alembic_version, " + ", ".join(locked)
                            + " IN ACCESS EXCLUSIVE MODE")
     revisions = list(db.exec_driver_sql("SELECT version_num FROM alembic_version").scalars())
-    if revisions not in ([INITIAL], [CLAIMS], [HISTORY], [SEARCH]) or (expected and revisions != [expected]):
+    if revisions not in ([INITIAL], [CLAIMS], [HISTORY], [SEARCH], [EXTRACTION], [VERIFICATION]) or (expected and revisions != [expected]):
         raise TargetError("Unexpected revision.")
     current = revisions[0]
-    names = ACCOUNTS + (BUSINESS if current in (CLAIMS, HISTORY, SEARCH) else ())
-    if current in (HISTORY, SEARCH):
-        names += HISTORY_TABLES
-    if current == SEARCH:
-        names += ("policy_chunks",)
+    names = tables_at(current)
     tables = set(db.exec_driver_sql("""
         SELECT relname FROM pg_class WHERE relnamespace='public'::regnamespace
         AND relkind NOT IN ('i','I')
@@ -135,11 +145,11 @@ def verify_schema(db: Connection, expected: str | None, *, lock: bool = False,
         "a9f3dd39e3da132f4f719a01066f3dfb0d015caf920c03073df64ad9ef05d2a8"
     ):
         raise TargetError("Account catalog differs from the reviewed initial revision.")
-    if current in (CLAIMS, HISTORY, SEARCH) and catalog_signature(db, BUSINESS) != (
+    if current in (CLAIMS, HISTORY, *INDEXED) and catalog_signature(db, BUSINESS) != (
         "43f9a8952c0c8d2dcfaef0f3a92de994b2fb2aa3ca9d4c33b75c32b7a62db54e"
     ):
         raise TargetError("Policy or claim catalog differs from the reviewed revision.")
-    if current in (HISTORY, SEARCH) and catalog_signature(db, HISTORY_TABLES) != (
+    if current in (HISTORY, *INDEXED) and catalog_signature(db, HISTORY_TABLES) != (
         "4d3a087c6fa67436a8188a23321fe6ab30bc65b662d97dbbf74a6e272063d176"
     ):
         raise TargetError("Unexpected history catalog.")

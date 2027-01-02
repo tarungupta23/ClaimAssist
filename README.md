@@ -1,12 +1,12 @@
 # ClaimAssist
 
-**Phase 6B · Verification foundation accepted in isolation.** [Run the synthetic verification demonstration and inspect all 29 bindings](docs/VERIFICATION.md). Development remains at d4b32790ac61. The assigned reviewer report requires two pending revisions and compatible extraction data. No settlement operation is enabled.
+**Phase 6B.9 · Development upgrade verified.** [Run the synthetic verification demonstration and inspect all 29 bindings](docs/VERIFICATION.md). [Development reached a65be47209cf](docs/MIGRATIONS_GUIDE.md#development-verification-window). All three new tables are empty. The assigned reviewer report requires a compatible extraction. No settlement operation is enabled.
 
-**Phase 6A accepted for synthetic extraction.** [Synthetic extraction setup and measurements](docs/EXTRACTION.md) cover offline parsing, Gemini configuration and isolated persistence. Live Gemini verification used all 12 authorized attempts. Five structured responses succeeded. See the guide for failure rates and source checks. No processing route or development migration.
+**Phase 6A accepted for synthetic extraction.** [Synthetic extraction setup and measurements](docs/EXTRACTION.md) cover offline parsing, Gemini configuration and isolated persistence. Live Gemini verification used all 12 authorized attempts. Five structured responses succeeded. See the guide for failure rates and source checks. No processing route is enabled.
 
 **Phase 5 complete.** Reviewers can use **Policy evidence** at `/app/evidence`. [Run the local models, inspect citations and compare results](docs/EVIDENCE.md). Hybrid search is the default. Local reranking is optional.
 
-**Phase 4 complete. CareShield v1 is indexed on development.** See [local model setup and measured retrieval](docs/RETRIEVAL.md). Development is at d4b32790ac61. Use the authenticated [inspection console](docs/RETRIEVAL.md#development-console) to search the 77 verified chunks. No migration or reindex is needed.
+**Phase 4 complete. CareShield v1 is indexed on development.** See [local model setup and measured retrieval](docs/RETRIEVAL.md). The index survived both subsequent migrations. Use the authenticated [inspection console](docs/RETRIEVAL.md#development-console) to search the 77 verified chunks. No migration or reindex is needed.
 
 **Phase 3 complete.** Read the [business history guide](docs/BUSINESS_HISTORY_GUIDE.md) before authenticated use. The existing migration-test application database remains at b741ec68d309. [Fresh PostgreSQL acceptance](docs/MIGRATIONS_GUIDE.md#fresh-postgresql-acceptance) passed twice through initialization in one isolated transaction. No default account or mandatory database seed is installed.
 

@@ -115,9 +115,24 @@ On 31 December 2026 development advanced from eb06819c63cc to ae636941ade2. All 
 
 ## Proposed verification maintenance window
 
-Development stays at d4b32790ac61. Do not use a generic upgrade to head. The existing development guards do not authorize the two new steps. Prepare a separately reviewed guarded operator before an authorized window.
+Historical plan, executed below. Do not use a generic upgrade to head.
 
 1. Stop writers and confirm a fresh recovery checkpoint, verified development branch and logical database, reviewed source inventory and expected predecessor. Validate current schema, policy index, storage metadata and private original fingerprints. Establish fresh per-table counts and ordered row fingerprints, including legitimate session and audit activity.
 2. In one externally owned transaction acquire bounded locks, recheck the baseline, apply f630c47db291 only, verify the ten-table intermediate schema, empty extraction table, revision and preserved records. Stop on drift.
 3. Apply a65be47209cf separately in the same transaction. Check all twelve mapped tables, constraint definitions, composite keys, empty additions, current revision, existing policy generation, assignment, history and original hashes. Roll back on any discrepancy before commit.
 4. Commit once. On uncertainty inspect independently before considering a retry. Validate direct and pooled read-only access, migration state and application compatibility before resuming writers. Recovery requires a separately approved plan. Never downgrade or silently reset an existing branch. See [isolated rehearsal](VERIFICATION.md#rehearsal-and-historical-results).
+
+## Development verification window
+
+Completed 2 January 2027. Do not replay the [one-window operator](../backend/tools/verification_window.py). The owner confirmed stopped writers and backup-before-verification-v6 from development at 23:11:13 IST (UTC+05:30). The guard verified freshness within 24 hours, local listener inactivity, volume protection, restricted ownership and access, exact roots, ten matching file names, sizes, SHA-256 values and database associations. A separate private restore matched and was removed. No backup branch was queried.
+
+| Boundary | Revision | Application tables | Extractions | Checks | Citations |
+|---|---|---:|---:|---:|---:|
+| Locked baseline | d4b32790ac61 | 9 | absent | absent | absent |
+| Intermediate | f630c47db291 | 10 | 0 | absent | absent |
+| Before commit | a65be47209cf | 12 | 0 | 0 | 0 |
+| Fresh direct and pooled | a65be47209cf | 12 | 0 | 0 | 0 |
+
+Both upgrades contained only transactional table and index creation. One direct transaction locked the original tables and version row via exclusive table locks and committed once. Each boundary checked the pinned revision, mapped schema, keys, indexes, constraints, protected files and ordered full-row hashes. Counts stayed at four users, twelve sessions, fourteen account audits, one policy, three submitted claims with one assignment, nine documents, three snapshots, zero business events and 77 chunks. pgvector 0.8.7, 384-dimensional normalized vectors, approved source spans, English search vectors and keyword lookup passed. No reindex or provider request.
+
+Fresh repeatable-read inspections used server branch identity and the configured database on each endpoint. On precommit failure connection closure rolls back, followed by independent inspection. On ambiguous commit inspect the durable revision and compare the original baseline without retry. Keep writers stopped on unresolved outcomes. No automatic downgrade or restore.

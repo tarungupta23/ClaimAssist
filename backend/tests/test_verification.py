@@ -152,6 +152,11 @@ def presentation(actors,unsafe=False):
         mock.assert_not_called()
         mock.side_effect=v.Unavailable("schema_pending")
         assert "not installed" in client.get(path).text
+        for code, message in (("missing_extraction", "No compatible completed extraction"),
+                              ("not_run", "ready for verification")):
+            mock.side_effect=v.Unavailable(code)
+            notice=client.get(path)
+            assert notice.status_code==200 and message in notice.text
         mock.side_effect=None
         mock.return_value=(report,case.docs,sources)
         partial=client.post(path,data={"csrf_token":"a"*43},headers={"HX-Request":"true"})

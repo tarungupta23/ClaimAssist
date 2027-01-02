@@ -92,7 +92,8 @@ def development_operation(action: str, revision: str | None) -> None:
 
 @contextmanager
 def verified_connection(arguments: list[str], settings: Settings, *,
-                        read_only: bool = False, pooled: bool = False) -> Iterator[Connection]:
+                        read_only: bool = False, pooled: bool = False,
+                        consistent: bool = False) -> Iterator[Connection]:
     """Check the server on the very transaction used by the caller. Roll back by default."""
     secret = migration_url(arguments, settings)
     if pooled:
@@ -104,7 +105,8 @@ def verified_connection(arguments: list[str], settings: Settings, *,
     try:
         with engine.connect() as connection:
             if read_only:
-                connection.exec_driver_sql("SET TRANSACTION READ ONLY")
+                connection.exec_driver_sql("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY"
+                                           if consistent else "SET TRANSACTION READ ONLY")
             try:
                 actual = connection.exec_driver_sql(
                     "SELECT pg_catalog.current_setting('neon.branch_id', true)"

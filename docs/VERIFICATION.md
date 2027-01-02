@@ -16,7 +16,7 @@ Set-Location D:\ClaimAssist\backend
 Start-Process (Resolve-Path ..\tmp\verification\preview.html).Path
 ```
 
-The preview is a local, inert rendering using synthetic test sessions and a fixture report. It includes a trusted synthetic owner mapping for the calculation demonstration. Links are disabled. No user login or private record is saved. The actual assigned-reviewer page is linked under a submitted claim. Without the two pending migrations it explains that verification is unavailable. It cannot invoke Gemini or extract new uploads.
+The preview is a local, inert rendering using synthetic test sessions and a fixture report. It includes a trusted synthetic owner mapping for the calculation demonstration. Links are disabled. No user login or private record is saved. The actual assigned-reviewer page is linked under a submitted claim. Development now has both migrations. A claim without a compatible extraction shows an empty state. It cannot invoke Gemini or extract new uploads.
 
 ## Data flow
 
@@ -90,4 +90,26 @@ The [24 expected cases](../backend/tools/verification_cases.json) predate execut
 
 Operational metrics are confined to duration, engine version, check counts, categories, outcomes and validated reference counts. The HTTP adapter stores the event on request state only. No dashboard, applicant data, money or medical text is logged. The final evaluation questions and bundles are untouched.
 
-The [migration plan](MIGRATIONS_GUIDE.md#proposed-verification-maintenance-window) requires separate approval. Later work must supply trusted subject mappings, explicit service confirmations and authoritative balances, preserve reviewer resolutions and recheck stale claims before any simulation. No Phase 6C actions exist here.
+The [development upgrade](MIGRATIONS_GUIDE.md#development-verification-window) passed on 2 January 2027. All three new tables were empty. Later work must supply trusted subject mappings, explicit service confirmations and authoritative balances, preserve reviewer resolutions and recheck stale claims before any simulation. No Phase 6C actions exist here.
+
+## Phase 6C recommendation only
+
+Keep the [approved gates](BUSINESS_RULES.md) and [history protocol](BUSINESS_HISTORY_GUIDE.md). No processing or settlement is authorized by this design.
+
+1. Authorize only the assigned active reviewer in the same scope. Accept a submitted revision and expected attempt, never a client file path or owner. Lock the claim, validate policy version, registered document set, digests and extraction configuration. Allocate a unique running attempt and commit before external work. Reuse an identical completed result on retry. Add a leased processing key, expiry and fenced completion to claim_extractions. Reconcile abandoned attempts under lock, record failure and require an explicit retry for uncertain provider outcomes.
+2. Start with doubles. Require new owner approval of the precise synthetic document set, Gemini model, request budget, disclosure and quota before genuine use. Send only approved synthetic evidence. Validate structured output, source positions and hashes before accepting a versioned provider adapter alongside the template adapter. Reject instructions, unverifiable values and stale completions. Keep provider calls outside database locks. Persist failures separately from unknown facts.
+3. Recheck the latest attempt and revision before publishing immutable checks and citations. Store signed-off confirmations and reasons in append-only reviews tied to reviewer, run and revision. With the current unique run/rule constraint, preserve original results by creating a new linked assessment attempt for revised inputs, reusing validated extraction evidence without another provider call. Append processing and decision events atomically. Request information with a reason, preserve prior documents and decisions, and require a fresh submitted revision after correction. Decline requires an authorized reason. Verification requires complete confirmed evidence and cannot waive a gate.
+4. Add separately reviewed migrations for trusted synthetic enrollment per owner and policy version, reviews, coverage_balances and settlements. Extend business event constraints and references. Seed balances only from approved fictional coverage and prior activity. Never infer available balance from the printed annual limit. Lock claim and coverage in consistent order, serialize overlapping invoice checks, reauthorize, return an existing authorized simulation on retry, then recheck latest inputs, unresolved flags, confirmations and evidence. Require positive Decimal eligible amount no greater than the request, each at most INR 25,000 before applying the balance. In one transaction insert a unique settlement per claim, deduct the positive minimum of eligible and remaining with a conditional update, store the resulting balance, update status and append history. Roll back together. No payment.
+5. Show applicants safe status, corrections and simulated outcomes. Give reviewers an assigned queue, attempt status, originals, cited evidence, detailed arithmetic and explicit decisions with CSRF protection. Exercise the whole sequence on isolated PostgreSQL, including stale callbacks, interrupted work, corrections, duplicate invoices, concurrent retries, competing claims, injected rollback, missing balance and both sides of the inclusive cap. Keep evaluation labels outside the workflow.
+
+| Unresolved input | Required authority or experiment |
+|---|---|
+| Person and coverage | Owner-approved fictional enrollment fixture and structured mapping, independent of extracted names. Confirm the source of opening balances and prior usage. |
+| Admission, short stay, accident, prior conditions | Extract explicit episode, declarations, timing and performed procedures. Reviewer confirms exceptions and requests clarification on conflict. |
+| Required files, dates, repeated invoices, replacement chains | Structured revision and replacement links, extraction of invoice and service dates, reviewer disposition and corrected evidence. |
+| Classification, exclusions, packages, ward intervals and units | Extract item purpose, package boundaries, timed transfers and units. Require reviewer confirmation of ambiguous allocation. No inferred split. |
+| Doctor, nursing, surgery, drugs, tests and ambulance | Extract performance, orders, administration, inpatient linkage, journey, destination and components. Reviewer confirms corresponding sources. |
+| Review and balance | Persist assigned-reviewer confirmation and trusted ledger state. Unknowns remain blocked. |
+| Generalization | Later isolated evaluation of provider reliability, abstention, citation support and duplicate detection on unseen synthetic layouts. Never substitute metrics for missing evidence. |
+
+Owner decisions before implementation include who certifies enrollment and opening balances, which supplementary synthetic forms and clarification evidence are accepted, and whether simulation needs a separate reviewer action after verification. Future provider use needs distinct authorization.

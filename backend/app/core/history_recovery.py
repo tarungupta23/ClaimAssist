@@ -42,6 +42,7 @@ $items = @(Get-Item -LiteralPath $env:CHECK_ROOT) + @(Get-ChildItem -LiteralPath
 foreach ($item in $items) {
     if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {exit 1}
     $acl = $item.GetAccessControl()
+    if ($acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -notin @($me,'S-1-5-18','S-1-5-32-544')) {exit 1}
     foreach ($rule in $acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier])) {
         if ($rule.AccessControlType -eq 'Allow' -and
             $rule.IdentityReference.Value -notin @($me,'S-1-5-18','S-1-5-32-544')) {exit 1}

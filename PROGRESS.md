@@ -1,5 +1,13 @@
 # ClaimAssist progress
 
+**2 January 2027 · Phase 6B.9 complete · Phase 6C not started**
+
+- Owner confirmed seventeenth push, paused writes and fresh development recovery branch. Started clean at f385194. [Window results](docs/MIGRATIONS_GUIDE.md#development-verification-window) record the private restore, two guarded steps and one commit. All 123 existing rows survived including 77 vectors. Fresh direct and pooled checks verified a65be47209cf and three empty additions.
+- Added tools/verification_window.py and tests/test_verification_window.py. Updated history_preservation, history_recovery, migration_review, migration_target, test_verification, README, PROJECT_PLAN, database design, migration, extraction and verification guides. Historical migrations unchanged.
+- Offline suite 692 passed, 74 opt-in skips, zero failures or warnings. Dependency check passed. FastAPI TestClient with Gemini absent and extraction disabled returned 200 for both health routes, home, registration and login. Five protected pages redirected anonymous requests to login. Authenticated states and missing reports tested offline. No live login, processing, reindex, external AI, migration-test or recovery branch access. Server remains stopped.
+- Next review [Phase 6C inputs and decisions](docs/VERIFICATION.md#phase-6c-recommendation-only). No processing or settlement authorization.
+
+
 **2 January 2027 · Phase 6B accepted for isolated evidence-backed verification · Phase 6C not started**
 
 - Owner confirmed sixteenth push. Started clean at 7b086ba. Added verification finance, rules, publication service, SQLAlchemy mappings, a65be47209cf migration, reviewer router, templates, CSS, CLI, labelled development cases, preview and tests. Updated migration guards, historical rehearsal metadata selection, model inventory, main, navigation, README, PROJECT_PLAN, architecture, database, lifecycle, migration and policy guides. See [verification and all 29 rule bindings](docs/VERIFICATION.md).

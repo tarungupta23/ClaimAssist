@@ -107,7 +107,8 @@ def _apply_revision(db: Connection):
 
 
 def _pinned_step(db: Connection, previous: str, target: str):
-    if (previous, target) not in ((CLAIMS, HISTORY), (HISTORY, SEARCH)):
+    if (previous, target) not in ((CLAIMS, HISTORY), (HISTORY, SEARCH),
+                                   (SEARCH, EXTRACTION), (EXTRACTION, VERIFICATION)):
         raise TargetError("Unreviewed step.")
     from alembic.migration import MigrationContext
     from alembic.operations import Operations

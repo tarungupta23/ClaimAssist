@@ -1,8 +1,10 @@
 # ClaimAssist database design
 
-**Phase 3.13C, 1 January 2027.** The [three account mappings](MODELS_GUIDE.md) share one [reviewed revision](MIGRATIONS_GUIDE.md). Development now contains users, auth_sessions, account-only audit_logs, policies, claims, claim_documents, business_events and claim_revisions plus alembic_version. The [incremental revision](CLAIM_MODELS_GUIDE.md) ae636941ade2 preserved the existing account schema and data. Processing, review, settlement and monitoring tables remain planned. [Isolated enforcement tests](../PROJECT_PLAN.md) passed on migration-test only. See [connection setup](DATABASE_SETUP.md) for existing infrastructure.
+**Phase 3.13C, 1 January 2027.** The [three account mappings](MODELS_GUIDE.md) share one [reviewed revision](MIGRATIONS_GUIDE.md). At that point development contained users, auth_sessions, account-only audit_logs, policies, claims, claim_documents, business_events and claim_revisions plus alembic_version. The [incremental revision](CLAIM_MODELS_GUIDE.md) ae636941ade2 preserved the existing account schema and data. Processing, review, settlement and monitoring tables remain planned. [Isolated enforcement tests](../PROJECT_PLAN.md) passed on migration-test only. See [connection setup](DATABASE_SETUP.md) for existing infrastructure.
 
-**Phase 6A · 2 January 2027.** Development remains on d4b32790ac61 with policy_chunks. [Claim extraction attempts](EXTRACTION.md) add a tenth application table in isolated rehearsal only. The private attempt fields are keyed by document UUID. Correlation with monitoring is deferred to Phase 8.
+**Phase 6A · 2 January 2027.** Development then ran d4b32790ac61 with policy_chunks. [Claim extraction attempts](EXTRACTION.md) add a tenth application table in isolated rehearsal only. The private attempt fields are keyed by document UUID. Correlation with monitoring is deferred to Phase 8.
+
+**Phase 6B.9 · 2 January 2027.** Development now has twelve application tables plus alembic_version at a65be47209cf. The [controlled upgrade](MIGRATIONS_GUIDE.md#development-verification-window) added claim_extractions, claim_checks and check_citations without populating them. Extraction references the scoped claim and submitted revision. Checks reference an extraction by run ID. Citations reference a scoped check and a policy/chunk pair. Services must still enforce scope and policy alignment across those references. Reviews, balances and settlements remain proposals.
 
 ## How this maps to the specification
 
