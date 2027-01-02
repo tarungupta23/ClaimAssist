@@ -23,38 +23,39 @@ class Provider(Protocol):
     def encode(self, texts: list[str]) -> list[list[float]]: ...
 
 
-def artifact(name: str) -> Path:
-    path = CACHE / name
+def artifact(name: str, cache=None, files=None) -> Path:
+    files = files or FILES
+    path = (cache or CACHE) / name
     if path.is_file():
         with path.open("rb") as stream:
-            if hashlib.file_digest(stream, "sha256").hexdigest() == FILES[name]:
+            if hashlib.file_digest(stream, "sha256").hexdigest() == files[name]:
                 return path
     raise RuntimeError("Missing or invalid MiniLM artifact. Run the explicit download command.")
 
 
-def download():
+def download(cache=CACHE, files=FILES, model=MODEL, revision=REV):
     from urllib.request import urlopen
     from tempfile import NamedTemporaryFile
 
-    CACHE.mkdir(parents=True, exist_ok=True)
-    for name in FILES:
-        if (CACHE / name).exists():
-            artifact(name)
+    cache.mkdir(parents=True, exist_ok=True)
+    for name in files:
+        if (cache / name).exists():
+            artifact(name, cache, files)
             continue
         resource = "onnx/model.onnx" if name == "model.onnx" else name
-        with NamedTemporaryFile(dir=CACHE, delete=False) as out:
+        with NamedTemporaryFile(dir=cache, delete=False) as out:
             temp = Path(out.name)
         try:
-            with urlopen(f"https://huggingface.co/{MODEL}/resolve/{REV}/{resource}", timeout=90) as src:
+            with urlopen(f"https://huggingface.co/{model}/resolve/{revision}/{resource}", timeout=90) as src:
                 with temp.open("wb") as out:
                     while block := src.read(1024 * 1024):
                         out.write(block)
-                        if out.tell() > 91_000_000:
+                        if out.tell() > 92_000_000:
                             raise ValueError("Unexpected artifact size")
             with temp.open("rb") as stream:
-                if hashlib.file_digest(stream, "sha256").hexdigest() != FILES[name]:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != files[name]:
                     raise ValueError("Artifact checksum mismatch")
-            temp.replace(CACHE / name)
+            temp.replace(cache / name)
         finally:
             temp.unlink(missing_ok=True)
 

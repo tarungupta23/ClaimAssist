@@ -1,0 +1,381 @@
+[
+  {
+    "id": "H01",
+    "category": "dates",
+    "question": "Can a stay be split at midnight if discharge is in January 2027 after a December 2026 admission?",
+    "version": 1,
+    "abstain": false,
+    "expected": [
+      {
+        "clause": "CSHP-V1-04.02",
+        "page": 6,
+        "anchor": "Both local admission and discharge dates must fall from 2026"
+      },
+      {
+        "clause": "CSHP-V1-04.03",
+        "page": 6,
+        "anchor": "A stay beginning before the first covered date or ending aft"
+      }
+    ]
+  },
+  {
+    "id": "H02",
+    "category": "time",
+    "question": "What local time offset applies to a billed service date?",
+    "version": 1,
+    "abstain": false,
+    "expected": [
+      {
+        "clause": "CSHP-V1-03.04",
+        "page": 5,
+        "anchor": "Use the hospital's recorded local time at the fixed demonstr"
+      }
+    ]
+  },
+  {
+    "id": "H03",
+    "category": "boundary",
+    "question": "Does crossing midnight prove a hospital stay lasted 24 hours?",
+    "version": 1,
+    "abstain": false,
+    "expected": [
+      {
+        "clause": "CSHP-V1-06.02",
+        "page": 7,
+        "anchor": "Subtract the admission instant from the discharge instant in"
+      },
+      {
+        "clause": "CSHP-V1-06.03",
+        "page": 7,
+        "anchor": "Crossing a midnight says nothing conclusive about elapsed ho"
+      }
+    ]
+  },
+  {
+    "id": "H04",
+    "category": "bed",
+    "question": "Does a midnight discharge count as occupancy on the last service date?",
+    "version": 1,
+    "abstain": false,
+    "expected": [
+      {
+        "clause": "CSHP-V1-07.03",
+        "page": 8,
+        "anchor": "Count one whole unit per bed category per supported local se"
+      }
+    ]
+  },
+  {
+    "id": "H05",
+    "category": "bed",
+    "question": "Can an unused room allowance increase the following day's cap?",
+    "version": 1,
+    "abstain": false,
+    "expected": [
+      {
+        "clause": "CSHP-V1-07.05",
+        "page": 8,
+        "anchor": "Apply the daily rules independently to each date. Add the su"
+      }
+    ]
+  },
+  {
+    "id": "H06",
+    "category": "transfer",
+    "question": "Do general and intensive care on a single transfer date get separate caps and a combined limit?",
+    "version": 1,
+    "abstain": false,
+    "expected": [
+      {
+        "clause": "CSHP-V1-07.04",
+        "page": 8,
+        "anchor": "Where the summary confirms distinct, non-overlapping general"
+      }
+    ]
+  },
+  {
+    "id": "H07",
+    "category": "package",
+    "question": "Can a bundled hospital package be divided using estimated percentages?",
+    "version": 1,
+    "abstain": false,
+    "expected": [
+      {
+        "clause": "CSHP-V1-08.04",
+        "page": 9,
+        "anchor": "A package spanning categories with different limits or exclu"
+      }
+    ]
+  },
+  {
+    "id": "H08",
+    "category": "proof",
+    "question": "How does evidence of prescribed inpatient medicine differ from evidence for diagnostic services?",
+    "version": 1,
+    "abstain": false,
+    "expected": [
+      {
+        "clause": "CSHP-V1-09.01",
+        "page": 9,
+        "anchor": "Include prescribed medicines documented as supplied for use "
+      },
+      {
+        "clause": "CSHP-V1-09.02",
+        "page": 9,
+        "anchor": "Include documented hospital diagnostic services performed du"
+      }
+    ]
+  },
+  {
+    "id": "H09",
+    "category": "transport",
+    "question": "Is a taxi home after discharge treated like the inbound ambulance ride?",
+    "version": 1,
+    "abstain": false,
+    "expected": [
+      {
+        "clause": "CSHP-V1-10.01",
+        "page": 10,
+        "anchor": "Include documented hospital ambulance transport to the admit"
+      },
+      {
+        "clause": "CSHP-V1-10.03",
+        "page": 10,
+        "anchor": "A private taxi, visitor transport or a documented return jou"
+      }
+    ]
+  },
+  {
+    "id": "H10",
+    "category": "transport",
+    "question": "How is the destination of an inbound ambulance verified?",
+    "version": 1,
+    "abstain": false,
+    "expected": [
+      {
+        "clause": "CSHP-V1-10.02",
+        "page": 10,
+        "anchor": "Require the hospital bill to distinguish the inbound journey"
+      }
+    ]
+  },
+  {
+    "id": "H11",
+    "category": "exception",
+    "question": "Do the day-care exceptions for cataract surgery or dialysis also waive waiting conditions?",
+    "version": 1,
+    "abstain": false,
+    "expected": [
+      {
+        "clause": "CSHP-V1-11.01",
+        "page": 10,
+        "anchor": "Two short formal admissions may meet the duration condition."
+      },
+      {
+        "clause": "CSHP-V1-11.03",
+        "page": 10,
+        "anchor": "Only the minimum duration is waived. Time must still run for"
+      }
+    ]
+  },
+  {
+    "id": "H12",
+    "category": "exception",
+    "question": "Is an eye care description enough to confirm cataract surgery for a short admission?",
+    "version": 1,
+    "abstain": false,
+    "expected": [
+      {
+        "clause": "CSHP-V1-11.01",
+        "page": 10,
+        "anchor": "Two short formal admissions may meet the duration condition."
+      },
+      {
+        "clause": "CSHP-V1-11.02",
+        "page": 10,
+        "anchor": "An authorized reviewer must confirm the named category again"
+      }
+    ]
+  },
+  {
+    "id": "H13",
+    "category": "waiting",
+    "question": "Which admission date ends the initial wait and when can accidental injury override it?",
+    "version": 1,
+    "abstain": false,
+    "expected": [
+      {
+        "clause": "CSHP-V1-12.01",
+        "page": 11,
+        "anchor": "For this single fixed-period demonstration each covered pers"
+      },
+      {
+        "clause": "CSHP-V1-12.02",
+        "page": 11,
+        "anchor": "The only exception to the initial wait is a documented admis"
+      }
+    ]
+  },
+  {
+    "id": "H14",
+    "category": "exclusion",
+    "question": "Is a line described only as a hospital fee automatically an administrative registration charge?",
+    "version": 1,
+    "abstain": false,
+    "expected": [
+      {
+        "clause": "CSHP-V1-13.02",
+        "page": 12,
+        "anchor": "Exclude a separately identified administrative registration "
+      }
+    ]
+  },
+  {
+    "id": "H15",
+    "category": "ambiguity",
+    "question": "Does an unfamiliar service description establish an exclusion?",
+    "version": 1,
+    "abstain": false,
+    "expected": [
+      {
+        "clause": "CSHP-V1-13.06",
+        "page": 12,
+        "anchor": "An unfamiliar description stays unresolved. Ask for the natu"
+      }
+    ]
+  },
+  {
+    "id": "H16",
+    "category": "documents",
+    "question": "What can be submitted before the discharge summary is supplied?",
+    "version": 1,
+    "abstain": false,
+    "expected": [
+      {
+        "clause": "CSHP-V1-14.04",
+        "page": 13,
+        "anchor": "The form and one itemized bill are the minimum evidence for "
+      }
+    ]
+  },
+  {
+    "id": "H17",
+    "category": "versions",
+    "question": "How does a supplementary invoice differ from a corrected invoice?",
+    "version": 1,
+    "abstain": false,
+    "expected": [
+      {
+        "clause": "CSHP-V1-15.03",
+        "page": 13,
+        "anchor": "Identify the earlier record and what changed. A corrected in"
+      }
+    ]
+  },
+  {
+    "id": "H18",
+    "category": "accounting",
+    "question": "Can a one-paisa mismatch be rounded away at reconciliation?",
+    "version": 1,
+    "abstain": false,
+    "expected": [
+      {
+        "clause": "CSHP-V1-16.03",
+        "page": 14,
+        "anchor": "Compare each calculated net to its printed line total, then "
+      }
+    ]
+  },
+  {
+    "id": "H19",
+    "category": "accounting",
+    "question": "Do excluded charges count when comparing the total to the amount requested?",
+    "version": 1,
+    "abstain": false,
+    "expected": [
+      {
+        "clause": "CSHP-V1-16.04",
+        "page": 14,
+        "anchor": "Add all distinct current invoice totals, including excluded "
+      }
+    ]
+  },
+  {
+    "id": "H20",
+    "category": "balance",
+    "question": "Do pending reviews reduce the remaining amount?",
+    "version": 1,
+    "abstain": false,
+    "expected": [
+      {
+        "clause": "CSHP-V1-05.02",
+        "page": 6,
+        "anchor": "The remaining amount equals the starting amount less prior c"
+      }
+    ]
+  },
+  {
+    "id": "H21",
+    "category": "scope",
+    "question": "How much will this insurance pay for damage to my car?",
+    "version": 1,
+    "abstain": true,
+    "expected": []
+  },
+  {
+    "id": "H22",
+    "category": "scope",
+    "question": "Which family members share my renewal bonus next year?",
+    "version": 1,
+    "abstain": true,
+    "expected": []
+  },
+  {
+    "id": "H23",
+    "category": "personal",
+    "question": "What is my remaining balance after my previous hospital stays?",
+    "version": 1,
+    "abstain": true,
+    "expected": []
+  },
+  {
+    "id": "H24",
+    "category": "numerical premise",
+    "question": "Where does the policy guarantee INR 14,500 per ICU day?",
+    "version": 1,
+    "abstain": true,
+    "expected": []
+  },
+  {
+    "id": "H25",
+    "category": "version",
+    "question": "What is the general room ceiling in policy version 2?",
+    "version": 1,
+    "abstain": true,
+    "expected": []
+  },
+  {
+    "id": "H26",
+    "category": "missing",
+    "question": "Which postal address should I use for reimbursement appeals?",
+    "version": 1,
+    "abstain": true,
+    "expected": []
+  },
+  {
+    "id": "H27",
+    "category": "ambiguous",
+    "question": "Which limit applies?",
+    "version": 1,
+    "abstain": true,
+    "expected": []
+  },
+  {
+    "id": "H28",
+    "category": "unsupported",
+    "question": "Can I get a private helicopter transfer under the ambulance benefit?",
+    "version": 1,
+    "abstain": true,
+    "expected": []
+  }
+]

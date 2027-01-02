@@ -1,0 +1,22 @@
+{% extends "workspace.html" %}
+{% block workspace %}
+{% if policies %}
+<form class="evidence-form" method="post" action="/app/evidence" hx-post="/app/evidence"
+      hx-target="#evidence-result" hx-disabled-elt="find button" hx-sync="this:drop">
+  <input type="hidden" name="csrf_token" value="{{ session_proof }}">
+  <label>Verified policy
+    <select name="policy" class="form-select">{% for p in policies %}<option value="{{ p.id }}">{{ p.title }} · v{{ p.version }}</option>{% endfor %}</select>
+  </label>
+  <label>Search method
+    <select name="strategy" class="form-select"><option value="hybrid">Hybrid search</option><option value="cross" {% if strategy == 'cross' %}selected{% endif %}>Hybrid + reranking</option></select>
+  </label>
+  <label class="question">Policy question
+    <input class="form-control" name="question" value="{{ question }}" placeholder="What is the initial waiting period?" minlength="3" maxlength="300" required aria-describedby="search-help">
+  </label>
+  <button class="btn btn-primary" type="submit">{{ ui.icon('search') }} Find evidence</button>
+  <small id="search-help">Use fictional policy terms only. Leave out personal details and claim numbers.</small>
+  <strong role="status">Checking sources…</strong>
+</form>
+<section id="evidence-result" aria-live="polite">{% include "partials/evidence.html" %}</section>
+{% else %}<p>No verified policy index is ready. Contact the policy steward.</p>{% endif %}
+{% endblock %}

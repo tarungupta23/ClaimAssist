@@ -1,0 +1,32 @@
+{% if result %}
+<div class="finding {{ 'verified' if result.status == 'Supported passages' }}">
+  <h2>{{ result.status }}</h2>
+  {% if question %}<p><strong>{{ question }}</strong></p>{% endif %}
+  <p>{{ result.note }}</p>
+  {% if result.missing %}<p>Missing references · {{ result.missing|join(', ') }}</p>{% endif %}
+  <small>{{ result.method }}{% if result.fallback %} · {{ result.fallback }}{% endif %} · Human review required</small>
+</div>
+{% for citation in result.citations %}
+{% set c = citation.chunk %}
+<article class="passage">
+  <span class="tag teal">{{ citation.kind }}</span> <small>{{ c.clause }} · PDF page {{ c.page }}{% if c.end_page != c.page %}–{{ c.end_page }}{% endif %}</small>
+  <h3>{{ c.title }}</h3>
+  <blockquote>{{ c.body }}</blockquote>
+  {% for i in range(c.page, c.end_page+1) %}
+    <details><summary>View source page {{ i }} · {{ c.section }}</summary><p>{{ pages[i] }}</p></details>
+  {% endfor %}
+  <details><summary>Technical details</summary>
+    <p>Verified against policy v{{ citation.target.version }} · {{ c.chunk_key }} · Indexed {{ citation.indexed_at }}</p>
+    {% set r = citation.ranked %}
+    {% if r %}
+    <p>Vector {{ r.hit.dense_rank or '—' }} · Keyword {{ r.hit.keyword_rank or '—' }} · Hybrid {{ r.hybrid_rank }} · RRF {{ '%.5f'|format(r.hit.fused) }} · Final {{ r.rank }}</p>
+    {% if r.logit is not none %}<p>Relevance logit {{ '%.3f'|format(r.logit) }} (ranking only) · {{ r.model }} @ {{ r.revision }}</p>{% endif %}
+    {% else %}<p>Linked from a policy reference or shared rule.</p>{% endif %}
+    <p>Source SHA-256 {{ citation.source }}<br>Content SHA-256 {{ c.digest.hex() }}</p>
+  </details>
+</article>
+{% endfor %}
+{% if result.elapsed_ms %}<small>Search and validation · {{ result.elapsed_ms|round|int }} ms</small>{% endif %}
+{% else %}
+<div class="finding empty"><h2>Find a policy clause</h2><p>Ask about a limit, waiting period or exception to see the original passages here.</p></div>
+{% endif %}

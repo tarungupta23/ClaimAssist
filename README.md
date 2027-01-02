@@ -1,10 +1,12 @@
 # ClaimAssist
 
+**Phase 5 complete.** Reviewers can use **Policy evidence** at `/app/evidence`. [Run the local models, inspect citations and compare results](docs/EVIDENCE.md). Hybrid search is the default. Local reranking is optional.
+
 **Phase 4 complete. CareShield v1 is indexed on development.** See [local model setup and measured retrieval](docs/RETRIEVAL.md). Development is at d4b32790ac61. Use the authenticated [inspection console](docs/RETRIEVAL.md#development-console) to search the 77 verified chunks. No migration or reindex is needed.
 
 **Phase 3 complete.** Read the [business history guide](docs/BUSINESS_HISTORY_GUIDE.md) before authenticated use. The existing migration-test application database remains at b741ec68d309. [Fresh PostgreSQL acceptance](docs/MIGRATIONS_GUIDE.md#fresh-postgresql-acceptance) passed twice through initialization in one isolated transaction. No default account or mandatory database seed is installed.
 
-ClaimAssist focuses exclusively on hospitalization claim verification for health insurers and Third-Party Administrators (TPAs). This AI/GenAI portfolio project uses one fictional product. The owner approved [CareShield v1](docs/policy/CARESHIELD_POLICY_V1.md), its [document matrix](docs/policy/DOCUMENT_REQUIREMENTS.md), [structured rules](docs/policy/POLICY_RULE_SPECIFICATION.md), [worked examples](docs/policy/WORKED_CLAIM_EXAMPLES.md) and [retrieval plan](docs/policy/RAG_READINESS.md). Phases 3.11B–D provide the [policy PDF](samples/policies/CareShield_Hospitalization_Protect_v1.pdf), [typed configuration](docs/POLICY_CONFIGURATION_GUIDE.md), [demo documents](docs/SYNTHETIC_DATA_GUIDE.md) and [private storage foundation](docs/PDF_STORAGE_GUIDE.md). Run the offline commands in these guides before use. Authenticated local development now supports [policy stewardship](docs/POLICY_MANAGEMENT_GUIDE.md) and [claim submission and assignment](docs/CLAIM_SUBMISSION_GUIDE.md). No AI or claim decisions are enabled.
+ClaimAssist focuses exclusively on hospitalization claim verification for health insurers and Third-Party Administrators (TPAs). This AI/GenAI portfolio project uses one fictional product. The owner approved [CareShield v1](docs/policy/CARESHIELD_POLICY_V1.md), its [document matrix](docs/policy/DOCUMENT_REQUIREMENTS.md), [structured rules](docs/policy/POLICY_RULE_SPECIFICATION.md), [worked examples](docs/policy/WORKED_CLAIM_EXAMPLES.md) and [retrieval plan](docs/policy/RAG_READINESS.md). Phases 3.11B–D provide the [policy PDF](samples/policies/CareShield_Hospitalization_Protect_v1.pdf), [typed configuration](docs/POLICY_CONFIGURATION_GUIDE.md), [demo documents](docs/SYNTHETIC_DATA_GUIDE.md) and [private storage foundation](docs/PDF_STORAGE_GUIDE.md). Run the offline commands in these guides before use. Authenticated local development now supports [policy stewardship](docs/POLICY_MANAGEMENT_GUIDE.md) and [claim submission and assignment](docs/CLAIM_SUBMISSION_GUIDE.md). No claim extraction or automated decisions are enabled.
 
 ClaimAssist is a student engineering project exploring how a reviewer could verify a health insurance claim against specific clauses in one fictional policy. The current application is a working web prototype with an operational database readiness check.
 
@@ -19,7 +21,7 @@ ClaimAssist is a student engineering project exploring how a reviewer could veri
 | [Authentication forms and role-protected workspaces](docs/AUTH_FRONTEND_GUIDE.md) | Normal processing entry to corrections |
 | [Private administrator provisioning, reviewer management and audit history](docs/ADMIN_GUIDE.md) | Business history deployment |
 | Verified policy library, private uploads, scoped claim history, atomic assignment | Processing and review history |
-| JSON health endpoints and a development-only HTMX status panel | Structured extraction, hybrid policy search, reranking and cited explanations |
+| JSON health endpoints and a development-only HTMX status panel | Structured extraction and generated claim explanations |
 | Development database with [three account tables](docs/MODELS_GUIDE.md), three claim-domain tables and readiness checks | Additional business tables and deterministic claim rules |
 | Automated tests for routing, safety boundaries and failures | Offline benchmarks, sanitized monitoring, private dashboard and native release |
 

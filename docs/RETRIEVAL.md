@@ -97,13 +97,13 @@ Call [search](../backend/app/services/retrieval.py) with an authenticated Intake
 
 - Exact dense search ranks by one minus pgvector cosine distance. Greater similarity means closer wording or meaning. It gives no probability of eligibility. With 77 rows an approximate HNSW or IVFFlat index would introduce avoidable recall and filtering tradeoffs. Reconsider after measuring larger filtered workloads against exact results.
 - English full-text search uses a generated tsvector and GIN index. Bound word tokens joined with OR support natural questions. Cover-density rank with normalization 32 rewards lexical overlap. Exact clause IDs receive a separate boost. Stemming and token boundaries can obscure abbreviations, punctuation, dates, percentages and comma-separated amounts. Never use matching as numeric validation.
-- RRF adds 1/(60 + one-based rank) for each list containing the same policy and chunk. Missing candidates contribute zero. Rank 1 and rank 2 give 1/61 + 1/62. Stable chunk keys resolve ties. Original ranks and scores remain available. Cosine and text scores do not share a scale. A later reranker can compare the question and each candidate jointly after retrieval.
+- RRF adds 1/(60 + one-based rank) for each list containing the same policy and chunk. Missing candidates contribute zero. Rank 1 and rank 2 give 1/61 + 1/62. Stable chunk keys resolve ties. Original ranks and scores remain available. Cosine and text scores do not share a scale. The [optional cross-encoder](EVIDENCE.md) jointly scores each question and candidate after retrieval.
 
 ## Safety and troubleshooting
 
 Missing or corrupt cache files block model use. Check the pinned revision and network, quarantine only the invalid cache artifact and repeat download. A changed source or page mismatch needs review against the approved wording. Never change the evidence to force a match. A database timeout or missing privilege requires operator review. If cleanup cannot verify ownership, preserve any residual database for investigation. Never reset a shared branch. If application tables lack policy_chunks, continue using the existing Phase 3 application until a separately approved migration. Do not use a generic upgrade command on development.
 
-The [development labels](../backend/tests/retrieval_dev.json) are 16 answerable smoke questions with explicit source anchors. The separate 50-question evaluation, held-out split, unanswerable cases, reranking, grounded generation and local monitoring remain future work. No measurements here estimate production accuracy.
+The [development labels](../backend/tests/retrieval_dev.json) are 16 answerable smoke questions with explicit source anchors. [Phase 5](EVIDENCE.md) adds 28 development cases including abstentions. The separate 50-question evaluation, held-out split, grounded generation and local monitoring remain future work. No measurements here estimate production accuracy.
 
 ## Isolated baseline on 1 January 2027
 

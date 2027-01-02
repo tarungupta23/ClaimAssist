@@ -1,0 +1,189 @@
+{
+  "source": "4f9bbc7c8fecab5dbc4a049efaf1a37852f30e02cb9e0a7dbc14c6a07fecd1d9",
+  "version": 1,
+  "pipeline": "pdf1-clause1-mean1",
+  "clauses": [
+    "CSHP-V1-01.01",
+    "CSHP-V1-01.02",
+    "CSHP-V1-01.03",
+    "CSHP-V1-01.04",
+    "CSHP-V1-02.01",
+    "CSHP-V1-02.02",
+    "CSHP-V1-02.03",
+    "CSHP-V1-02.04",
+    "CSHP-V1-03.01",
+    "CSHP-V1-03.02",
+    "CSHP-V1-03.03",
+    "CSHP-V1-03.04",
+    "CSHP-V1-03.05",
+    "CSHP-V1-03.06",
+    "CSHP-V1-04.01",
+    "CSHP-V1-04.02",
+    "CSHP-V1-04.03",
+    "CSHP-V1-04.04",
+    "CSHP-V1-05.01",
+    "CSHP-V1-05.02",
+    "CSHP-V1-05.03",
+    "CSHP-V1-05.04",
+    "CSHP-V1-06.01",
+    "CSHP-V1-06.02",
+    "CSHP-V1-06.03",
+    "CSHP-V1-06.04",
+    "CSHP-V1-07.01",
+    "CSHP-V1-07.02",
+    "CSHP-V1-07.03",
+    "CSHP-V1-07.04",
+    "CSHP-V1-07.05",
+    "CSHP-V1-08.01",
+    "CSHP-V1-08.02",
+    "CSHP-V1-08.03",
+    "CSHP-V1-08.04",
+    "CSHP-V1-09.01",
+    "CSHP-V1-09.02",
+    "CSHP-V1-09.03",
+    "CSHP-V1-10.01",
+    "CSHP-V1-10.02",
+    "CSHP-V1-10.03",
+    "CSHP-V1-11.01",
+    "CSHP-V1-11.02",
+    "CSHP-V1-11.03",
+    "CSHP-V1-12.01",
+    "CSHP-V1-12.02",
+    "CSHP-V1-12.03",
+    "CSHP-V1-13.01",
+    "CSHP-V1-13.02",
+    "CSHP-V1-13.03",
+    "CSHP-V1-13.04",
+    "CSHP-V1-13.05",
+    "CSHP-V1-13.06",
+    "CSHP-V1-14.01",
+    "CSHP-V1-14.02",
+    "CSHP-V1-14.03",
+    "CSHP-V1-14.04",
+    "CSHP-V1-15.01",
+    "CSHP-V1-15.02",
+    "CSHP-V1-15.03",
+    "CSHP-V1-16.01",
+    "CSHP-V1-16.02",
+    "CSHP-V1-16.03",
+    "CSHP-V1-16.04",
+    "CSHP-V1-17.01",
+    "CSHP-V1-17.02",
+    "CSHP-V1-17.03",
+    "CSHP-V1-18.01",
+    "CSHP-V1-18.02",
+    "CSHP-V1-18.03",
+    "CSHP-V1-18.04",
+    "CSHP-V1-19.01",
+    "CSHP-V1-19.02",
+    "CSHP-V1-19.03",
+    "CSHP-V1-20.01",
+    "CSHP-V1-20.02",
+    "CSHP-V1-20.03"
+  ],
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "dimensions": 384,
+  "fts": "english",
+  "pool": 20,
+  "rrf": 60,
+  "labels": "c9436de1509270ab16530d1fc3343159a119254290b2bc4eeadf03ae6d3ccd49",
+  "questions": {
+    "DEV01": [
+      "CSHP-V1-02.04"
+    ],
+    "DEV02": [
+      "CSHP-V1-05.01"
+    ],
+    "DEV03": [
+      "CSHP-V1-06.02"
+    ],
+    "DEV04": [
+      "CSHP-V1-07.01"
+    ],
+    "DEV05": [
+      "CSHP-V1-07.02"
+    ],
+    "DEV06": [
+      "CSHP-V1-07.04"
+    ],
+    "DEV07": [
+      "CSHP-V1-10.01"
+    ],
+    "DEV08": [
+      "CSHP-V1-11.01"
+    ],
+    "DEV09": [
+      "CSHP-V1-12.01"
+    ],
+    "DEV10": [
+      "CSHP-V1-12.01",
+      "CSHP-V1-12.02"
+    ],
+    "DEV11": [
+      "CSHP-V1-12.03"
+    ],
+    "DEV12": [
+      "CSHP-V1-13.03"
+    ],
+    "DEV13": [
+      "CSHP-V1-13.04"
+    ],
+    "DEV14": [
+      "CSHP-V1-14.02",
+      "CSHP-V1-14.03"
+    ],
+    "DEV15": [
+      "CSHP-V1-16.02"
+    ],
+    "DEV16": [
+      "CSHP-V1-17.02"
+    ]
+  },
+  "historical": {
+    "keyword": {
+      "metrics": {
+        "hit1": 0.8125,
+        "hit3": 1.0,
+        "hit5": 1.0,
+        "recall": 1.0,
+        "mrr": 0.8958333333333334
+      },
+      "ms": {
+        "n": 16,
+        "median": 534.808,
+        "p95": 962.404
+      }
+    },
+    "semantic": {
+      "metrics": {
+        "hit1": 0.9375,
+        "hit3": 1.0,
+        "hit5": 1.0,
+        "recall": 1.0,
+        "mrr": 0.9583333333333333
+      },
+      "ms": {
+        "n": 16,
+        "median": 544.044,
+        "p95": 613.948
+      }
+    },
+    "hybrid": {
+      "metrics": {
+        "hit1": 1.0,
+        "hit3": 1.0,
+        "hit5": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0
+      },
+      "ms": {
+        "n": 16,
+        "median": 618.598,
+        "p95": 746.331
+      }
+    }
+  },
+  "unit": "First five distinct clauses. Any relevant hit at K, macro recall and reciprocal first rank, zero on miss.",
+  "challenge": "e38ecb9bdf3ad0465d44545438e273782d0c7644f0c1dfa2c477a65dc26aa1ca"
+}

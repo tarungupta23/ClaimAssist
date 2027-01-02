@@ -1,6 +1,7 @@
 {% set items = [('admin','shield-lock','Overview'),('admin/users','people','Accounts'),('admin/audit','clock-history','Audit history')] if administration else [('reviewer','grid','Reviewer overview'),('review-queue','inbox','Review queue')] if reviewer else [
  ('dashboard','grid','Dashboard'),('policies','journal-text','Policies'),
  ('claims','files','My claims'),('claims/new','plus-circle','New Claim')] %}
+{% if reviewer and identity %}{% set items = items + [('evidence','search','Policy evidence')] %}{% endif %}
 {% if steward %}{% set items = items + [('manage-policies','journal-text','Policy management')] %}{% endif %}
 {% macro menu() %}
 <nav aria-label="{{ space }}">

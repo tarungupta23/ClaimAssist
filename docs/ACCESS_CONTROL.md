@@ -1,5 +1,9 @@
 # Least-privilege access control
 
+## Policy evidence
+
+Only a signed-in local reviewer can open or submit [policy evidence](EVIDENCE.md) at `/app/evidence`. The form requires session CSRF proof. A fresh catalogue limits selection to verified ready policies. The service verifies scope, version and manifest before displaying sources. No stewardship, claim access or mutation permission is implied.
+
 ## Implemented intake boundary
 
 [Policy management](POLICY_MANAGEMENT_GUIDE.md) requires a server allowlisted reviewer. [Intake](CLAIM_SUBMISSION_GUIDE.md) rechecks the active session, development scope and current role. Owners see their own claims. Reviewers see minimal free summaries and their own assigned submitted cases. Admin has no file access. Deactivation or demotion clears submitted assignments while revoking sessions. [Business history](BUSINESS_HISTORY_GUIDE.md) adds controlled release without a reviewer picker. Assigned reviewers may see the correction exchange. Applicants see only the requested item and controlled reason. Document access ends on release. Other matrix operations below remain future work.

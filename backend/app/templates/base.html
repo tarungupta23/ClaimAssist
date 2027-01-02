@@ -11,6 +11,10 @@
   {% endfor %}
   {% if request.app.state.auth_enabled %}
   <link rel="stylesheet" href="/static/css/auth.css">
+  {% if page == 'evidence' %}
+  <link rel="stylesheet" href="/static/css/evidence.css">
+  <script defer src="/static/js/evidence.js"></script>
+  {% endif %}
   {% if administration %}<link rel="stylesheet" href="/static/css/admin.css">{% endif %}
   <script defer src="/static/js/auth.js"></script>
   {% endif %}
