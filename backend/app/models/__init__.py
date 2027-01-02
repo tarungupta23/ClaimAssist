@@ -11,4 +11,6 @@ from .history import BusinessEvent, ClaimRevision
 
 from .extraction import ClaimExtraction
 
-__all__ = ["ClaimExtraction", "PolicyChunk", "BusinessEvent", "ClaimRevision", "User", "AuthSession", "AuditLog", "Policy", "Claim", "ClaimDocument"]
+from .verification import ClaimCheck, CheckCitation
+
+__all__ = ["ClaimCheck", "CheckCitation", "ClaimExtraction", "PolicyChunk", "BusinessEvent", "ClaimRevision", "User", "AuthSession", "AuditLog", "Policy", "Claim", "ClaimDocument"]

@@ -27,7 +27,7 @@ with patch('alembic.context', context):
     env = runpy.run_path('alembic/env.py')
 target_metadata = context.configure.call_args.kwargs['target_metadata']
 assert target_metadata is env['Base'].metadata
-assert set(target_metadata.tables) == {'users', 'auth_sessions', 'audit_logs', 'policies', 'claims', 'claim_documents', 'business_events', 'claim_revisions', 'policy_chunks', 'claim_extractions'}
+assert set(target_metadata.tables) == {'users', 'auth_sessions', 'audit_logs', 'policies', 'claims', 'claim_documents', 'business_events', 'claim_revisions', 'policy_chunks', 'claim_extractions', 'claim_checks', 'check_citations'}
 """
     subprocess.run([sys.executable, "-B", "-c", script], check=True,
                    cwd=Path(__file__).resolve().parents[1])

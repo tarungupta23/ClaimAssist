@@ -1,5 +1,7 @@
 # ClaimAssist
 
+**Phase 6B · Verification foundation accepted in isolation.** [Run the synthetic verification demonstration and inspect all 29 bindings](docs/VERIFICATION.md). Development remains at d4b32790ac61. The assigned reviewer report requires two pending revisions and compatible extraction data. No settlement operation is enabled.
+
 **Phase 6A accepted for synthetic extraction.** [Synthetic extraction setup and measurements](docs/EXTRACTION.md) cover offline parsing, Gemini configuration and isolated persistence. Live Gemini verification used all 12 authorized attempts. Five structured responses succeeded. See the guide for failure rates and source checks. No processing route or development migration.
 
 **Phase 5 complete.** Reviewers can use **Policy evidence** at `/app/evidence`. [Run the local models, inspect citations and compare results](docs/EVIDENCE.md). Hybrid search is the default. Local reranking is optional.
@@ -23,7 +25,7 @@ ClaimAssist is a student engineering project exploring how a reviewer could veri
 | [Authentication forms and role-protected workspaces](docs/AUTH_FRONTEND_GUIDE.md) | Normal processing entry to corrections |
 | [Private administrator provisioning, reviewer management and audit history](docs/ADMIN_GUIDE.md) | Business history deployment |
 | Verified policy library, private uploads, scoped claim history, atomic assignment | Processing and review history |
-| JSON health endpoints and a development-only HTMX status panel | Cross-document verification and generated claim explanations |
+| JSON health endpoints and a development-only HTMX status panel | Reviewer sign-off and generated claim explanations |
 | Development database with [three account tables](docs/MODELS_GUIDE.md), three claim-domain tables and readiness checks | Additional business tables and deterministic claim rules |
 | Automated tests for routing, safety boundaries and failures | Offline benchmarks, sanitized monitoring, private dashboard and native release |
 

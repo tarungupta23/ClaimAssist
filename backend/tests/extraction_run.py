@@ -40,7 +40,12 @@ def scenario(conn,_):
     require(conn.exec_driver_sql("UPDATE alembic_version SET version_num=%s WHERE version_num=%s RETURNING version_num",
                                  (EXTRACTION,SEARCH)).scalar_one()==EXTRACTION)
     require(context.get_current_heads()==(EXTRACTION,) and fingerprints(conn)==before)
-    require(not compare_metadata(context,Base.metadata))
+    from sqlalchemy import MetaData
+    previous = MetaData(naming_convention=Base.metadata.naming_convention)
+    for table in Base.metadata.sorted_tables:
+        if table.name not in {"claim_checks","check_citations"}:
+            table.to_metadata(previous)
+    require(not compare_metadata(context,previous))
     print("Extraction revision and full metadata passed",flush=True)
     with TemporaryDirectory() as tmp, Session(conn,join_transaction_mode="create_savepoint",
                                              expire_on_commit=False) as db:

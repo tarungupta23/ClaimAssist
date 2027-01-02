@@ -48,3 +48,7 @@ Draft edits stay in draft. Assignment and reassignment are audited under lock. R
 - Claim the run in a short transaction. Release locks before calling providers. Publish results only if revision, attempt and processing state still match. Discard late responses. A bounded deadline and a recovery action mark an abandoned run failed and return it to review under lock. No unbounded retries.
 - Treat invalid dates or expiry as eligibility problems. Treat conflicting identifiers, names and repeated documents as discrepancies. Use neutral reasons. Missing evidence or uncertain outputs require review or correction. AI cannot authorize settlement or independently decline a claim.
 - A failed write rolls back state, review and any deduction together. After a timeout reload committed state before retry. Append actor or system, trusted scope, claim, revision, run if any, old and new status, action, time and reason code for every committed change. Store human notes only in protected reviews. Record authorization failures separately as safe event codes without disclosing hidden records.
+
+## Submitted revision inspection
+
+[Verification](VERIFICATION.md) creates findings only for an assigned submitted revision with a compatible extraction. The claim remains submitted. Repeated inspection uses the existing attempt. Correction invalidates the old current-revision selection while preserving historical checks. Review and simulation actions remain deferred.

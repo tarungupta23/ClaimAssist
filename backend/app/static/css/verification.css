@@ -1,0 +1,16 @@
+#verification { overflow-wrap:anywhere; }
+#verification section { margin:1.2rem 0; }
+#verification h2 { margin:.6rem 0 1rem; }
+#verification .summary-box { border-top:4px solid var(--teal); }
+.money-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:.7rem; }
+.money-grid div { background:var(--paper); border-radius:.65rem; padding:1rem; font-size:.9rem; color:var(--muted); }
+.money-grid strong { display:block; font-size:1.35rem; color:var(--navy); }
+#verification details { padding:.8rem 0; border-top:1px solid var(--line); }
+#verification details details { margin:.8rem 0 0 1rem; padding-bottom:0; }
+#verification summary { font-weight:600; color:var(--navy); }
+#verification .state { display:inline-block; font-size:.85rem; color:#92400e; background:#fff7df; border-radius:.4rem; padding:.25rem .6rem; margin-right:.6rem; }
+#verification .pass { color:#115e59; background:#ccfbf1; }
+#verification .fail { color:#991b1b; background:#fee2e2; }
+#verification p,#verification blockquote { margin:.65rem 0; }
+#verification .htmx-indicator { display:none; }
+#verification .htmx-request .htmx-indicator { display:inline; }

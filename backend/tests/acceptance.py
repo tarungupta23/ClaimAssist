@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.migration_review import inventory, verify_schema
 from app.core.migration_target import (
-    CLAIMS, HISTORY, INITIAL, SEARCH, EXTRACTION, TEST, TargetError, verified_connection,
+    CLAIMS, HISTORY, INITIAL, SEARCH, EXTRACTION, VERIFICATION, TEST, TargetError, verified_connection,
 )
 from app.main import create_app
 from app.schemas.auth import RegistrationRequest
@@ -59,8 +59,8 @@ def empty_database(conn):
 def upgrade(conn, fresh):
     inventory()
     scripts = ScriptDirectory(str(Path(__file__).resolve().parents[1] / "alembic"))
-    require(scripts.get_heads() == [EXTRACTION])
-    require([r.revision for r in scripts.walk_revisions()] == [EXTRACTION, SEARCH, HISTORY, CLAIMS, INITIAL])
+    require(scripts.get_heads() == [VERIFICATION])
+    require([r.revision for r in scripts.walk_revisions()] == [VERIFICATION, EXTRACTION, SEARCH, HISTORY, CLAIMS, INITIAL])
 
     def steps(current, context):
         require(current == (() if fresh else (HISTORY,)))

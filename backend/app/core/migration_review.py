@@ -13,6 +13,7 @@ from app.core.migration_target import (
 
 HISTORY_TABLES = ("claim_revisions", "business_events")
 FILES = {
+    "a65be47209cf": "fd150eb4e281a1562ce22e9f9b53729b04673e6dd34b93118cfbfa82254fe957",
     "f630c47db291": "10f5ee6f469ce4080ca894a56ca099f61960e3b80ef272a8877cb3e4a9804960",
     SEARCH: "0c18458a181936dd0929faf4a2dc09ee087418a2cd4185a7971a456057fd1093",
     HISTORY: "bcae7bba4128f91fdfac096463b28972c1ee29751395c286cf87f38db19fb9f1",

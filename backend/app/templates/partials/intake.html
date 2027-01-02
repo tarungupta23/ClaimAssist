@@ -97,6 +97,7 @@ Treatment {{ r.treatment_start }} – {{ r.treatment_end }}</p>
 {% endfor %}</section>
 {% endif %}
 {% if reviewer and c.status=='submitted' %}
+<a class="btn btn-outline-primary" href="{{ path }}/verification/{{ c.revision }}">View verification report</a>
 <section class="panel inset"><h2>Release assignment</h2>
 <form method="post" action="{{ path }}/release">{{ token(c) }}
 <label class="d-block mb-3">Reason

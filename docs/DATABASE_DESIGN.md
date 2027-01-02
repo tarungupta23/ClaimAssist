@@ -66,6 +66,8 @@ The [mapped table](../backend/app/models/policy_chunk.py) has a composite primar
 - UNIQUE(claim_id,revision,attempt). CHECK status in running/complete/failed, running iff unfinished, finish ≥ creation, failed requires a bounded error code, complete requires fields and retrieved_ids. The latter is an ordered JSON array of selected chunk UUIDs, possibly empty. Partial unique index (claim_id) where running. Index (status,created_at) for abandoned runs.
 - Snapshot request, dates, policy version, actual document ids and any correction inputs. Keep structured synthetic values and explicit unknowns, never raw prompts. Preserve attempts after finalization. Highest attempt for current revision is authoritative only if complete. Case retention.
 
+The following sections describe the target design. The [Phase 6B implementation](VERIFICATION.md) uses unique per-attempt rule checks with private JSONB detail, engine and severity. Citation position preserves binding order, including mappings with more than five clauses. A separate five-result limit applies to optional retrieval only. The new tables have been installed only in disposable rehearsals.
+
 ### claim_checks — rule findings, evidence and discrepancies
 
 - Columns: `run_id UUID → claim_extractions, rule_code TEXT, kind TEXT, result TEXT, detail TEXT, evidence_required BOOLEAN=true, explanation TEXT?`.

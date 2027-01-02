@@ -1,6 +1,6 @@
 # CareShield v1 rule design
 
-**Owner-approved bindings.** This is the approved contract for the [typed validator](../POLICY_CONFIGURATION_GUIDE.md). No policy has been published or loaded. Read the [wording](CARESHIELD_POLICY_V1.md), [evidence matrix](DOCUMENT_REQUIREMENTS.md) and [worked cases](WORKED_CLAIM_EXAMPLES.md) together.
+**Owner-approved bindings.** This is the approved contract for the [typed validator](../POLICY_CONFIGURATION_GUIDE.md). The approved policy is indexed on development. See the [Phase 6B implementation coverage](../VERIFICATION.md#rule-coverage). Read the [wording](CARESHIELD_POLICY_V1.md), [evidence matrix](DOCUMENT_REQUIREMENTS.md) and [worked cases](WORKED_CLAIM_EXAMPLES.md) together.
 
 ## Authoritative values
 

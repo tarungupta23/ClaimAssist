@@ -1,0 +1,55 @@
+<a href="/app/claims/{{ cid }}">← Back to submitted claim</a>
+{% if notice %}
+<section class="panel inset mt-3"><p>{{ notice }}</p>
+{% if ready %}<form method="post" hx-post="/app/claims/{{ cid }}/verification/{{ revision }}" hx-target="#verification" hx-disabled-elt="find button">
+<input type="hidden" name="csrf_token" value="{{ session_proof }}">
+<button class="btn btn-primary" type="submit">Verify extracted evidence</button>
+<span class="htmx-indicator" role="status">Checking sources…</span></form>{% endif %}</section>
+{% elif report %}
+{% set checks = report.checks.values()|list %}
+{% set issues = checks|rejectattr('result','equalto','pass')|list %}
+<section class="panel inset summary-box">
+<span class="tag teal">Reviewer verification required</span>
+<h2>{{ report.status|replace('_',' ')|capitalize }}</h2>
+<p>CareShield v{{ report.policy_version }} · {{ documents|length }} documents · {{ checks|length }} checks · {{ issues|length }} open</p>
+<div class="money-grid">
+{% for key,label in [('requested','Requested'),('reconciled','Reconciled'),('eligible','Provisional eligible')] %}
+<div>{{ label }}<strong>{{ '₹' ~ report.amounts[key] if report.amounts[key] is not none else 'Unresolved' }}</strong></div>
+{% endfor %}</div>
+<p class="mt-3 mb-0">No final decision. A verified balance, current evidence and human confirmation are required.</p>
+</section>
+{% if report.missing %}<p role="alert">Missing documents · {{ report.missing|join(', ') }}</p>{% endif %}
+{% if report.repeats %}<p role="alert">Inspect possible repeats · {{ report.repeats|join(', ')|replace('_',' ') }}</p>{% endif %}
+<section class="panel inset"><h2>Document agreement</h2>
+{% for field,outcome in report.identity.items() %}<p>{{ field|capitalize }} · {{ 'Consistent' if outcome else 'Missing evidence' if outcome is none else 'Conflicting values' }}</p>{% endfor %}
+{% for outcome in report.dates %}<p>{{ 'Admission' if loop.first else 'Discharge' }} · {{ 'Consistent' if outcome else 'Missing evidence' if outcome is none else 'Conflicting dates' }}</p>{% endfor %}
+</section>
+{% for group,items in [('Needs attention',issues),('Passing checks',checks|selectattr('result','equalto','pass')|list)] %}
+<section class="panel inset"><h2>{{ group }} · {{ items|length }}</h2>
+{% for c in items %}<details>
+<summary><span class="state {{ c.result }}">{{ 'Unresolved' if c.result=='unknown' else c.result|capitalize }}</span> {{ c.name }}</summary>
+<p>{{ c.reason }}</p>
+<small>{{ c.code }} · {{ c.inputs|join(' · ') }} · {{ c.severity }}</small>
+{% for did,indices in c.refs.items() %}<details><summary>{{ documents[did].kind|replace('_',' ') }} · {{ indices|length }} fields</summary>
+{% for i in indices %}{% set f=documents[did].fields[i] %}<p>{{ f.name }} {{ f.item or '' }} · {{ f.raw or 'Missing' }} · {{ f.state }} · p. {{ f.page or '—' }}, line {{ f.line or '—' }}</p>{% endfor %}</details>{% endfor %}
+{% for code in c.clauses %}{% set src=sources[code] %}<details><summary>{{ code }} · p. {{ src.page }} · {{ src.title }}</summary><blockquote>{{ src.body }}</blockquote></details>{% endfor %}
+</details>{% endfor %}</section>
+{% endfor %}
+<section class="panel inset"><h2>Financial breakdown</h2>
+<p>Quantity × unit price − discount + tax. All amounts in INR.</p>
+{% for line in report.lines %}<p>{{ line.day }} · {{ line.category }} · {{ line.quantity }} × {{ line.price }} − {{ line.discount }} + {{ line.tax }} = {{ line.net }}{% if line.exclusion %} · Exclusion {{ line.exclusion }}{% endif %}<br><small>{{ line.source }}</small></p>{% endfor %}
+{% for key,value in report.amounts.items() %}<p class="d-flex justify-content-between">{{ key|replace('_',' ')|capitalize }} <strong>{{ value if value is not none else 'Unresolved' }}</strong></p>{% endfor %}
+{% for step in report.steps %}<p>{{ step.rule }} · {{ step.before }} − {{ step.reduction }} = {{ step.after }}<br>{{ step.sources|join(', ') }}</p>{% endfor %}
+{% if report.unresolved %}<p>Service evidence required for {{ report.unresolved|join(', ') }}</p>{% endif %}
+<p>Threshold check · {{ 'Within both limits' if report.threshold else 'Unresolved' if report.threshold is none else 'Outside permitted range' }}</p>
+</section>
+<section class="panel inset"><h2>Original evidence</h2>
+{% for did,d in documents.items() %}<details><summary>{{ d.kind|replace('_',' ')|capitalize }} · {{ d.status }}</summary>
+<a href="/app/claims/{{ cid }}/documents/{{ did }}">Download authorized original</a>
+<p>{{ did }} · {{ d.findings|join(', ') }}</p>
+{% for f in d.fields %}<p>{{ f.name }} {{ f.item or '' }} · {{ f.raw or 'Missing' }} · {{ f.state }} · p. {{ f.page or '—' }}, line {{ f.line or '—' }}</p>{% endfor %}
+</details>{% endfor %}
+<details><summary>Additional policy context · {{ report.method }}</summary>
+{% for code in report.context %}<p>{{ code }} · p. {{ sources[code].page }} · {{ sources[code].title }}</p>{% endfor %}
+<small>{{ report.engine }} · {{ report.provider }}</small></details></section>
+{% endif %}

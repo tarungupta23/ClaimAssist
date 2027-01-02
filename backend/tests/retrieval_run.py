@@ -78,7 +78,7 @@ def measure(reader, target, model, cases):
 def fingerprints(conn):
     return [tuple(conn.exec_driver_sql(
         f"SELECT sha256(convert_to(to_jsonb(r)::text,'UTF8')) FROM {name} r ORDER BY id").scalars())
-        for name in sorted(set(Base.metadata.tables) - {"policy_chunks","claim_extractions"})]
+        for name in sorted(set(Base.metadata.tables) - {"policy_chunks","claim_extractions","claim_checks","check_citations"})]
 
 
 def migrate(conn):
@@ -100,7 +100,7 @@ def migrate(conn):
     from sqlalchemy import MetaData
     metadata = MetaData(naming_convention=Base.metadata.naming_convention)
     for table in Base.metadata.sorted_tables:
-        if table.name != "claim_extractions":
+        if table.name not in {"claim_extractions","claim_checks","check_citations"}:
             table.to_metadata(metadata)
     differences = compare_metadata(context, metadata)
     if differences:

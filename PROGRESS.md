@@ -1,5 +1,13 @@
 # ClaimAssist progress
 
+**2 January 2027 · Phase 6B accepted for isolated evidence-backed verification · Phase 6C not started**
+
+- Owner confirmed sixteenth push. Started clean at 7b086ba. Added verification finance, rules, publication service, SQLAlchemy mappings, a65be47209cf migration, reviewer router, templates, CSS, CLI, labelled development cases, preview and tests. Updated migration guards, historical rehearsal metadata selection, model inventory, main, navigation, README, PROJECT_PLAN, architecture, database, lifecycle, migration and policy guides. See [verification and all 29 rule bindings](docs/VERIFICATION.md).
+- The rule suite agreed on 24/24 designated results, 3/3 numeric amounts and 21/21 intentionally unresolved amounts. All 24 required human review. Pure rule median 0.836 ms. The application cannot assume a trusted owner mapping or balance. Conditional treatment links and reviewer confirmations remain unavailable unless separately established. No simulated deduction or final decision.
+- Fresh and populated disposable PostgreSQL paths passed through d4b32790ac61, f630c47db291 and a65be47209cf. Prior fingerprints preserved. Real RRF plus 29 checks and 88 mapped citations. Seven unresolved checks in the registered synthetic run. Final publication 7,617 ms, repeat 4,137 ms. Verified rollback, stale and role denials, separate-connection publication lock contention, scope-only invoice lookup, idempotence, historical second attempt and catalog cleanup. All four created databases removed after verified rollback. No development database access, existing record changes or Gemini calls.
+- Corrected generated test decorators after collection errors. Cancelled one stalled sandbox invocation. Targeted 64 passed, full 683 passed, 74 opt-in skips, zero failures or warnings. Chrome desktop and 390 px offline preview reviewed. Authenticated TestClient with fixture report tested denial, CSRF, escaping and HTMX responses. No live development browser session. pip check, startup, Alembic inventory, Git whitespace, local links, secret and ignored-path checks passed.
+- Development stays at d4b32790ac61. Two separate migrations await explicit approval and a guarded development operator. No staging, commit or push. Await owner instructions before development migration or Phase 6C.
+
 **2 January 2027 · Phase 6A accepted for synthetic extraction · Phase 6B not started**
 
 - Owner confirmed Free Tier with billing disabled. Used exactly 12/12 attempts with gemini-3.5-flash-lite and google-genai 3.11.0. Five structured STOP responses, two HTTP 400 rejections and five temporary provider failures. No more live requests authorized. Median SDK time 2,035 ms overall and 7,600 ms on successes. Observed 4,196 input and 5,380 output tokens.

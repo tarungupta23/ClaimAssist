@@ -81,3 +81,7 @@ Local tools/local_dashboard.py reads backend/evaluation/reports and sanitized vi
 3. Native service such as Render, root backend, build `pip install -r requirements.txt`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Set DATABASE_URL, JWT_SECRET, GEMINI_API_KEY and provider secrets server-side. Use one origin without cross-origin middleware. Verify GET /health.
 4. Package app/templates and app/static with the native service. Require HTTPS, short-lived isolated sessions, request limits, per-session and global AI budgets. Provide a clearly labelled fallback walkthrough.
 5. Test fresh browser, restart persistence, denied access and provider failures. Verify dashboard, reports and evaluation paths return real 404s on the single host. See [release gates](../PROJECT_PLAN.md). Docker stays deferred.
+
+## Verification
+
+[Phase 6B](VERIFICATION.md) adds deterministic comparison and calculation services with an assigned-reviewer report. The local FastAPI router remains behind enabled authentication. The report path checks installed schema explicitly. No startup migration, new provider request or claim transition is required.
